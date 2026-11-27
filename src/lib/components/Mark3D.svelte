@@ -145,9 +145,17 @@
 		const scene = new THREE.Scene();
 		const assetRoot = new THREE.Group();
 		const camera = new THREE.OrthographicCamera(-2.25, 2.25, 2.25, -2.25, 0.1, 100);
-		const ambientLight = new THREE.HemisphereLight(0xffffff, 0x332a24, 0.55);
-		const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-		const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
+		// Lighting was tuned on three r149: intensities are scaled by PI (r155 physical lights) and the
+		// ground color is kept linear, as it was before color management became the default in r152.
+		const groundColor = new THREE.Color().setRGB(
+			0x33 / 255,
+			0x2a / 255,
+			0x24 / 255,
+			THREE.LinearSRGBColorSpace
+		);
+		const ambientLight = new THREE.HemisphereLight(0xffffff, groundColor, 0.55 * Math.PI);
+		const keyLight = new THREE.DirectionalLight(0xffffff, 1.35 * Math.PI);
+		const fillLight = new THREE.DirectionalLight(0xffffff, 0.45 * Math.PI);
 		const renderTarget = new THREE.WebGLRenderTarget(1, 1, {
 			format: THREE.RGBAFormat,
 			depthBuffer: true,
@@ -183,9 +191,8 @@
 
 		renderer.setClearColor(0x000000, 0);
 		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-		renderer.outputEncoding = THREE.sRGBEncoding;
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
 		renderer.shadowMap.enabled = true;
-		renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 		let frame = 0;
 		let visible = true;
