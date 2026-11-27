@@ -3,6 +3,12 @@
 		"svelte": {
 			"type": "http",
 			"url": "https://mcp.svelte.dev/mcp"
+		},
+		"svelte-devtools": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["node_modules/@sveltejs/vite-devtools-svelte/bin/vite-devtools-svelte.mjs", "mcp"],
+			"env": {}
 		}
 	}
 }
