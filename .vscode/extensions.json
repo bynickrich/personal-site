@@ -1,3 +1,8 @@
 {
-	"recommendations": ["bradlc.vscode-tailwindcss", "oxc.oxc-vscode", "svelte.svelte-vscode"]
+	"recommendations": [
+		"bradlc.vscode-tailwindcss",
+		"oxc.oxc-vscode",
+		"svelte.svelte-vscode",
+		"VoidZero.vite-plus-extension-pack"
+	]
 }

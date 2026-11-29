@@ -24,11 +24,17 @@ After completing the code, ask the user if they want a playground link. Only cal
 
 ## Project Toolchain
 
-This project uses pnpm with upstream Vite, SvelteKit, and Oxfmt.
+This project uses [Vite+](https://viteplus.dev) (`vp`) on top of pnpm, with SvelteKit. Vite+ provides
+Vite (aliased to `@voidzero-dev/vite-plus-core` via the pnpm catalog), Oxfmt, `vp staged`
+pre-commit hooks, and Node/pnpm version pinning (`.node-version`, `packageManager`). Formatter
+settings live in the `fmt` block of `vite.config.ts`, not in `.oxfmtrc.json`.
+
+Oxlint is intentionally disabled (`check.lint: false`) because it does not support `.svelte` files
+well yet. Type checking is done by `svelte-check` through the `check` script.
 
 ### Review Checklist
 
-- [ ] Run `pnpm install` after pulling dependency changes.
-- [ ] Run `pnpm run lint` and `pnpm run check` after code or configuration changes.
-- [ ] Run `pnpm run build` for production validation.
-- [ ] If setup or runtime behavior looks wrong, check `node --version`, `pnpm --version`, and `pnpm exec vite --version` before changing configuration.
+- [ ] Run `vp install` after pulling dependency changes.
+- [ ] Run `vp check` (format) and `vp run check` (svelte-check) after code or configuration changes.
+- [ ] Run `vp build` for production validation.
+- [ ] If setup or runtime behavior looks wrong, check `vp toolchain` and `vp env current` before changing configuration.
