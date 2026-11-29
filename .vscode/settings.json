@@ -44,7 +44,9 @@
 	"[typescriptreact]": {
 		"editor.defaultFormatter": "oxc.oxc-vscode"
 	},
-	"oxc.fmt.configPath": "./.oxfmtrc.json",
+	"oxc.fmt.configPath": "./vite.config.ts",
 	"editor.formatOnSave": true,
-	"editor.formatOnSaveMode": "file"
+	"editor.formatOnSaveMode": "file",
+	"oxc.disableNestedConfig": true,
+	"oxc.fmt.disableNestedConfig": true
 }
