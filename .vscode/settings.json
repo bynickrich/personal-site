@@ -7,10 +7,6 @@
 	"oxc.enable.oxfmt": true,
 	"oxc.useExecPath": false,
 	"editor.defaultFormatter": "oxc.oxc-vscode",
-	"tailwindCSS.classFunctions": ["tv", "cx"],
-	"files.associations": {
-		"*.css": "tailwindcss"
-	},
 	"[svelte]": {
 		"editor.defaultFormatter": "oxc.oxc-vscode"
 	},

@@ -1,8 +1,6 @@
 import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
-import tailwindcss from '@tailwindcss/vite';
-import { mdsvex } from 'mdsvex';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -22,16 +20,11 @@ export default defineConfig({
 		trailingComma: 'none',
 		svelte: true,
 		sortImports: true,
-		sortTailwindcss: {
-			stylesheet: './src/routes/layout.css'
-		},
 		sortPackageJson: true,
 		ignorePatterns: [
 			'static/**',
 			'.claude/skills/**',
 			'.claude/agents/**',
-			'.github/skills/**',
-			'.github/agents/**',
 			'package-lock.json',
 			'pnpm-lock.yaml',
 			'yarn.lock',
@@ -42,8 +35,6 @@ export default defineConfig({
 	},
 	devtools: { apply: 'serve' },
 	plugins: lazyPlugins(() => [
-		tailwindcss(),
-		mdsvex({ extensions: ['.svx'] }),
 		svelteDevtools(),
 		sveltekit({
 			compilerOptions: {
@@ -51,8 +42,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
-			extensions: ['.svelte', '.svx']
+			adapter: adapter()
 		})
 	])
 });
