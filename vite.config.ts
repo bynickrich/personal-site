@@ -30,6 +30,8 @@ export default defineConfig({
 			'static/**',
 			'.claude/skills/**',
 			'.claude/agents/**',
+			'.github/skills/**',
+			'.github/agents/**',
 			'package-lock.json',
 			'pnpm-lock.yaml',
 			'yarn.lock',
