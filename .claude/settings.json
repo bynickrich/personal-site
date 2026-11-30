@@ -1,0 +1,20 @@
+{
+	"extraKnownMarketplaces": {
+		"chrome-devtools-plugins": {
+			"source": {
+				"source": "github",
+				"repo": "ChromeDevTools/chrome-devtools-mcp"
+			}
+		},
+		"googlechrome": {
+			"source": {
+				"source": "github",
+				"repo": "GoogleChrome/modern-web-guidance"
+			}
+		}
+	},
+	"enabledPlugins": {
+		"chrome-devtools-mcp@chrome-devtools-plugins": true,
+		"modern-web-guidance@googlechrome": true
+	}
+}
