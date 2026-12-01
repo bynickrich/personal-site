@@ -1,0 +1,77 @@
+/*
+ * Reset layer: lowest-priority author styles.
+ * Every selector is wrapped in :where() so it has zero specificity and any
+ * later layer (or unlayered style) overrides it without a fight.
+ */
+@layer reset {
+	/* Pseudo-elements aren't allowed inside :where(), so they sit outside it. */
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+	}
+
+	:where(html) {
+		line-height: 1.5;
+		hanging-punctuation: first last;
+	}
+
+	/* Allow transitions to/from intrinsic sizes like `height: auto`. */
+	@media (prefers-reduced-motion: no-preference) {
+		:where(html) {
+			interpolate-size: allow-keywords;
+		}
+	}
+
+	/* Remove default margins only from elements the UA gives them to. */
+	:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre, hr, fieldset, menu) {
+		margin: 0;
+	}
+
+	:where(h1, h2, h3, h4, h5, h6) {
+		text-wrap: balance;
+	}
+
+	:where(p, li, figcaption, blockquote) {
+		text-wrap: pretty;
+	}
+
+	:where(h1, h2, h3, h4, h5, h6, p, li, figcaption, blockquote) {
+		overflow-wrap: break-word;
+	}
+
+	/* Strip list styling only when the list opts in with role="list",
+	   which also keeps list semantics in Safari. */
+	:where(ul, ol, menu)[role='list'] {
+		list-style: none;
+		padding: 0;
+	}
+
+	:where(img, picture, video, canvas, svg) {
+		display: block;
+		max-inline-size: 100%;
+	}
+
+	:where(img, video) {
+		block-size: auto;
+	}
+
+	:where(input, button, textarea, select) {
+		font: inherit;
+		color: inherit;
+		letter-spacing: inherit;
+	}
+
+	:where(table) {
+		border-collapse: collapse;
+	}
+
+	:where(:target) {
+		scroll-margin-block: 5ex;
+	}
+
+	/* Keep `hidden` working on elements whose display is set above (e.g. img). */
+	:where([hidden]:not([hidden='until-found'])) {
+		display: none !important;
+	}
+}

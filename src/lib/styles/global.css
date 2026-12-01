@@ -1,0 +1,18 @@
+/*
+ * Layer order is declared once, up front. Later layers win over earlier ones;
+ * unlayered styles (e.g. Svelte component <style> blocks) win over all of them.
+ * Add new layers (base, components, utilities, ...) to this list as needed.
+ */
+@layer reset, tokens, layout;
+
+@import '@fontsource-variable/inter-tight/wght.css';
+@import './fonts.css';
+@import './reset.css';
+@import './tokens.css';
+@import './grid.css';
+
+body {
+	background-color: var(--color-ink);
+	color: var(--color-bone);
+	font-family: var(--font-sans);
+}

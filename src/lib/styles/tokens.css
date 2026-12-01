@@ -1,0 +1,66 @@
+@layer tokens {
+	:root {
+		--color-ink: #0a0a0a;
+		--color-graphite: #4a4a4a;
+		--color-concrete: #e3e0da;
+		--color-concrete-deep: #d3cfc6;
+		--color-rule-warm: #b5b0a6;
+		--color-graphite-band: #1b1a18;
+		--color-bone: #eae6de;
+		--color-rule-dark: #3a3834;
+		--color-ember: #c4511d;
+		--color-ember-hot: #e8692c;
+		--color-bone-dim: #a39e94;
+		--color-ember-ink: #9e3f14;
+		--color-focus-on-dark: var(--color-bone);
+		--color-focus-on-light: var(--color-ink);
+		--color-surface-hover-dark: #24221f;
+		--color-surface-hover-light: #d8d4cc;
+		--color-disabled: #6f6b64;
+		--color-panel-dark: #151413;
+		--color-pressed-dark: #2a1a12;
+
+		--radii-default: 0px;
+
+		--font-sans: 'Inter Tight Variable', system-ui, sans-serif;
+		--font-pixel: 'Departure Mono', ui-monospace, monospace;
+
+		--text-body: 1rem;
+		--text-lead: 1.25rem;
+		--text-h3: 1.5rem;
+		--text-h2: 2.5rem;
+		--text-h1: 3.875rem;
+		--text-mega: 10rem;
+
+		--container-max: 1296px;
+		--grid-columns: 4; /* xs */
+		--grid-margin: 20px;
+		--grid-gutter: 16px;
+
+		@media (width >= 640px) /* sm */ {
+			--grid-columns: 6;
+			--grid-margin: 24px;
+			--grid-gutter: 20px;
+		}
+
+		@media (width >= 768px) /* md */ {
+			--grid-columns: 8;
+			--grid-margin: 32px;
+			--grid-gutter: 24px;
+		}
+
+		@media (width >= 1024px) /* lg */ {
+			--grid-columns: 12;
+		}
+
+		@media (width >= 1280px) /* xl */ {
+			--grid-margin: 64px;
+		}
+
+		/* desktop: 1440 − 2 × 72 = 1296, exactly --container-max. Past that (2xl) the
+		   container stops growing and the margins absorb the extra width. */
+		@media (width >= 1440px) /* desktop */ {
+			--grid-margin: 72px;
+		}
+	}
+}

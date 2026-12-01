@@ -1,0 +1,18 @@
+/*
+ * Inter Tight (variable, upright, 100–900) comes from @fontsource-variable/inter-tight,
+ * imported in global.css. It registers the family as 'Inter Tight Variable' and
+ * splits it by unicode-range, so browsers only download the subsets a page uses.
+ */
+
+/*
+ * Departure Mono v1.500 (SIL OFL 1.1), self-hosted from
+ * https://github.com/rektdeckard/departure-mono/releases. License lives next to the file.
+ * Pixel font: renders crisply at multiples of 11px.
+ */
+@font-face {
+	font-family: 'Departure Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../assets/fonts/departure-mono/DepartureMono-Regular.woff2') format('woff2');
+}

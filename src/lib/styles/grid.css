@@ -1,0 +1,27 @@
+@layer layout {
+	@property --span {
+		syntax: '<integer>';
+		inherits: false;
+		initial-value: 12;
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+		column-gap: var(--grid-gutter);
+		inline-size: min(100% - 2 * var(--grid-margin), var(--container-max));
+		margin-inline: auto;
+	}
+
+	.grid > * {
+		grid-column: auto / span min(var(--span), var(--grid-columns));
+	}
+
+	/* A nested grid that keeps the parent's columns, e.g. a card spanning 6
+	   columns whose own children sit on those same 6 tracks. */
+	.subgrid {
+		display: grid;
+		grid-template-columns: subgrid;
+		column-gap: inherit;
+	}
+}
