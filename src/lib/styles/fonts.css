@@ -1,18 +1,12 @@
 /*
- * Inter Tight (variable, upright, 100–900) comes from @fontsource-variable/inter-tight,
- * imported in global.css. It registers the family as 'Inter Tight Variable' and
- * splits it by unicode-range, so browsers only download the subsets a page uses.
+ * Typefaces from the Pencil "Portfolio Ideation" file, all via Fontsource. Each
+ * package splits its faces by unicode-range, so browsers only download the
+ * subsets a page uses. The Geist latin file is also preloaded in +layout.svelte.
+ *
+ * - Geist (variable, 100–900)      → 'Geist Variable'      → --font-sans
+ * - Geist Mono (variable, 100–900) → 'Geist Mono Variable' → --font-mono
+ * - Instrument Serif (400)         → 'Instrument Serif'    → --font-serif
  */
-
-/*
- * Departure Mono v1.500 (SIL OFL 1.1), self-hosted from
- * https://github.com/rektdeckard/departure-mono/releases. License lives next to the file.
- * Pixel font: renders crisply at multiples of 11px.
- */
-@font-face {
-	font-family: 'Departure Mono';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('../assets/fonts/departure-mono/DepartureMono-Regular.woff2') format('woff2');
-}
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import '@fontsource/instrument-serif/400.css';

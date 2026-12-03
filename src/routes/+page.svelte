@@ -1,5 +1,5 @@
 <svelte:head>
-	<title>Nick Richardson - Design Engineer</title>
+	<title>NR - Design Engineer</title>
 	<meta
 		name="description"
 		content="Nick Richardson is a design engineer who brings product design and frontend development together."
@@ -28,19 +28,19 @@
 	}
 
 	.tag {
-		font-family: var(--font-pixel);
+		font-family: var(--font-mono);
 		font-size: 11px;
 		grid-column: 1 / 3;
-		color: var(--color-bone-dim);
+		color: var(--color-text-muted);
 		text-transform: uppercase;
 		padding-block-start: 2rem;
 	}
 
 	.top-line {
 		grid-column: span 12;
-		font-family: var(--font-pixel);
+		font-family: var(--font-mono);
 		font-size: 11px;
-		color: var(--color-bone-dim);
+		color: var(--color-text-muted);
 		text-transform: uppercase;
 	}
 

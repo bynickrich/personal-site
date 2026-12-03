@@ -5,14 +5,49 @@
  */
 @layer reset, tokens, layout;
 
-@import '@fontsource-variable/inter-tight/wght.css';
 @import './fonts.css';
 @import './reset.css';
 @import './tokens.css';
 @import './grid.css';
 
+/*
+ * Follow the system scheme unless ThemeSwitch pinned one in the <meta> (see
+ * app.html). The base value must stay `light dark` so the site works without JS.
+ */
+:root {
+	color-scheme: light dark;
+
+	&:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
+	}
+
+	&:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
+	}
+}
+
+html {
+	/* Keep focused elements clear of the fixed dock (WCAG 2.4.11). */
+	scroll-padding-block-end: calc(var(--dock-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
 body {
-	background-color: var(--color-ink);
-	color: var(--color-bone);
+	background-color: var(--color-bg);
+	color: var(--color-text);
 	font-family: var(--font-sans);
+}
+
+:where(h1, h2, h3) {
+	font-family: var(--font-serif);
+	font-weight: 400;
+}
+
+/* Hide content visually but keep it in the accessibility tree. */
+.visually-hidden {
+	clip-path: inset(50%);
+	block-size: 1px;
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
 }

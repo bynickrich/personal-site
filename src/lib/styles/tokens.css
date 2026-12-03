@@ -1,29 +1,26 @@
 @layer tokens {
 	:root {
-		--color-ink: #0a0a0a;
-		--color-graphite: #4a4a4a;
-		--color-concrete: #e3e0da;
-		--color-concrete-deep: #d3cfc6;
-		--color-rule-warm: #b5b0a6;
-		--color-graphite-band: #1b1a18;
-		--color-bone: #eae6de;
-		--color-rule-dark: #3a3834;
-		--color-ember: #c4511d;
-		--color-ember-hot: #e8692c;
-		--color-bone-dim: #a39e94;
-		--color-ember-ink: #9e3f14;
-		--color-focus-on-dark: var(--color-bone);
-		--color-focus-on-light: var(--color-ink);
-		--color-surface-hover-dark: #24221f;
-		--color-surface-hover-light: #d8d4cc;
-		--color-disabled: #6f6b64;
-		--color-panel-dark: #151413;
-		--color-pressed-dark: #2a1a12;
+		/* Palette from the Pencil "Portfolio Ideation" file. Dark values only for now:
+		   the theme switch already flips color-scheme, so light values can move to
+		   light-dark() here without touching components. */
+		--color-bg: #18181b;
+		--color-bg-deep: #111113;
+		--color-text: #f4f1ea;
+		--color-text-soft: #c9c6be;
+		--color-text-muted: #8e8c86;
+		--color-icon: #a8a59e;
+		--color-icon-dim: #6f6d68;
+		--color-ember: #ff5a36;
+		--color-ember-hot: #ffd0b8;
+		--color-ember-deep: #c8321a;
+		--color-rule: #ffffff14;
+		--color-focus: var(--color-ember);
 
 		--radii-default: 0px;
 
-		--font-sans: 'Inter Tight Variable', system-ui, sans-serif;
-		--font-pixel: 'Departure Mono', ui-monospace, monospace;
+		--font-sans: 'Geist Variable', system-ui, sans-serif;
+		--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+		--font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
 		--text-body: 1rem;
 		--text-lead: 1.25rem;
@@ -31,6 +28,10 @@
 		--text-h2: 2.5rem;
 		--text-h1: 3.875rem;
 		--text-mega: 10rem;
+
+		/* Space the fixed dock takes at the bottom of the viewport: 68px dock +
+		   24px offset + breathing room. Used for main padding and scroll-padding. */
+		--dock-clearance: 7.5rem;
 
 		--container-max: 1296px;
 		--grid-columns: 4; /* xs */
