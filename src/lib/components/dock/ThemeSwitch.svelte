@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dockSound } from './dock-sound.svelte';
 	import { dockIcons } from './icons';
 
 	/*
@@ -40,6 +41,7 @@
 			/* Storage blocked: still switch for this page view. */
 		}
 		applyStored(stored);
+		dockSound.toggle(target === 'dark');
 	};
 
 	const onStorage = (event: StorageEvent): void => {
@@ -59,6 +61,7 @@
 	</span>
 	<span class="visually-hidden to-light">Switch to light theme</span>
 	<span class="visually-hidden to-dark">Switch to dark theme</span>
+	<span class="tip" aria-hidden="true" style:--chars={5}>Theme</span>
 </button>
 
 <style>
@@ -107,13 +110,13 @@
 		}
 	}
 
-	/* Theme Switch: a recessed 84×44 track with two slots and a raised thumb. */
+	/* Theme Switch: a recessed 84×44 track (two keys wide) with two slots and a raised thumb. */
 	.switch {
 		position: relative;
 		display: flex;
 		align-items: stretch;
-		inline-size: 84px;
-		block-size: 44px;
+		inline-size: calc(2 * var(--key) - 4px);
+		block-size: var(--key);
 		padding: 4px;
 		border: 0;
 		border-radius: 10px;
@@ -141,15 +144,48 @@
 		inline-size: calc(50% - 4px);
 		border: 1px solid #ffffff0f;
 		border-radius: 6px;
-		background: linear-gradient(var(--dock-key-top), var(--dock-key-bottom));
+		/* Grain layer comes from Dock.svelte (--grain), like the keycaps. */
+		background:
+			var(--grain, none) 0 0 / var(--grain-size, 128px),
+			linear-gradient(var(--dock-key-top), var(--dock-key-bottom));
 		box-shadow:
 			inset 0 1px 0 #ffffff1a,
 			inset 0 -1px 0 #00000040,
 			0 2px 5px #0000004d;
 		translate: calc(var(--dark) * 100%) 0;
 
+		/* Same spring as the keys (Pencil keybed: k 420, ζ 0.78). The toggle sound's
+		   landing click is timed to this (~170ms in). */
 		@media (prefers-reduced-motion: no-preference) {
-			transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+			transition: translate 240ms ease-out;
+			transition: translate 240ms
+				linear(
+					0,
+					0.046,
+					0.154,
+					0.29,
+					0.431,
+					0.564,
+					0.68,
+					0.776,
+					0.853,
+					0.911,
+					0.953,
+					0.982,
+					1.001,
+					1.012,
+					1.018,
+					1.02,
+					1.019,
+					1.017,
+					1.015,
+					1.012,
+					1.009,
+					1.007,
+					1.005,
+					1.003,
+					1
+				);
 		}
 
 		@media (forced-colors: active) {
@@ -169,9 +205,8 @@
 			fill: currentColor;
 		}
 
-		@media (prefers-reduced-motion: no-preference) {
-			transition: color 220ms ease-out;
-		}
+		/* A color change, not movement, so it stays on under reduced motion. */
+		transition: color 220ms ease-out;
 	}
 
 	/* The selected slot's icon glows ember; the other one sits dim. */

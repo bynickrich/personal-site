@@ -21,6 +21,13 @@
 		z-index: -1;
 		pointer-events: none;
 
+		/* Drifts toward the lit key (Dock.svelte sets --glow-shift), trailing the LED.
+		   It moves the drawn canvas; the shader doesn't redraw. */
+		@media (prefers-reduced-motion: no-preference) {
+			translate: calc(-50% + var(--glow-shift, 0px)) 0;
+			transition: translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
 		/* Static stand-in for the shader: hot core, ember bloom, deep haze. */
 		background:
 			radial-gradient(118px 1.5px at 50% 50%, #ffd0b8, #ff5a36 60%, transparent),
