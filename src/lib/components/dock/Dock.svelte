@@ -187,7 +187,8 @@
 			inline-size: 48px;
 			block-size: 48px;
 			padding: 0;
-			border: 1px solid #ffffff0a;
+			/* No stroke: Pencil's 1px light ring read as a bright edge on the dark caps. */
+			border: 0;
 			border-radius: 12px;
 			background:
 				var(--grain, none) 0 0 / var(--grain-size, 128px),
@@ -200,7 +201,6 @@
 				--key-top 120ms ease-out,
 				--key-mid 120ms ease-out,
 				--key-bottom 120ms ease-out,
-				border-color 120ms ease-out,
 				box-shadow 120ms ease-out,
 				color 120ms ease-out;
 
@@ -229,7 +229,6 @@
 				--key-top: #1a1a1e;
 				--key-mid: #1b1b1f;
 				--key-bottom: #202024;
-				border-color: #ffffff08;
 				box-shadow: inset 0 1px 4px #00000080;
 				color: var(--color-text);
 			}
@@ -243,8 +242,9 @@
 				}
 			}
 
+			/* Forced colours drop the gradient, so draw an outline to keep the key's edge. */
 			@media (forced-colors: active) {
-				border-color: ButtonText;
+				border: 1px solid ButtonText;
 
 				&:is([data-lit], [data-open]) {
 					border-width: 2px;
@@ -266,7 +266,6 @@
 				--key-top 120ms ease-out,
 				--key-mid 120ms ease-out,
 				--key-bottom 120ms ease-out,
-				border-color 120ms ease-out,
 				box-shadow 120ms ease-out,
 				color 120ms ease-out,
 				translate 240ms
@@ -305,7 +304,6 @@
 				--key-top 80ms ease-out,
 				--key-mid 80ms ease-out,
 				--key-bottom 80ms ease-out,
-				border-color 80ms ease-out,
 				box-shadow 80ms ease-out,
 				color 80ms ease-out,
 				translate 80ms ease-out;

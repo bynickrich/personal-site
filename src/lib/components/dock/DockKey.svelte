@@ -31,17 +31,16 @@
 
 <style>
 	/*
-	 * Indicator Window (Pencil "Dock Key"): a 10×3 slot 6px above the key's bottom
-	 * edge. Unlit it's a dim glass window; lit, it glows ember and an ember flood
+	 * Indicator Window (Pencil "Dock Key"): a 10×3 slot 4px above the key's bottom
+	 * edge (2px lower than Pencil). Unlit it's a dim glass window; lit, it glows ember and an ember flood
 	 * washes up from below the icon. Gradients can't transition, so the lit window
 	 * (::after) and the flood are separate layers that fade. When the route changes,
-	 * the old key dims as the new one lights. Opacity only, so it stays on under
-	 * reduced motion.
+	 * the old key dims as the new one lights. With motion reduced (system setting
+	 * or the dock's switch) it changes instantly instead.
 	 */
 	.window {
 		position: absolute;
-		/* 5px inside the 1px border = 6px from the key's outer edge. */
-		inset-block-end: 5px;
+		inset-block-end: 4px;
 		inset-inline-start: calc(50% - 5px);
 		inline-size: 10px;
 		block-size: 3px;
@@ -68,8 +67,7 @@
 	/* Ember Flood: a radial wash centred low on the key, under the icon. */
 	.flood {
 		position: absolute;
-		/* -1px covers the border too, as the Pencil layer covers the whole key. */
-		inset: -1px;
+		inset: 0;
 		border-radius: 12px;
 		background: radial-gradient(60% 45% at 50% 88%, #ff5a3638, #ff5a3610 45%, #ff5a3600);
 		pointer-events: none;
@@ -83,14 +81,24 @@
 	.window::after,
 	.flood {
 		opacity: 0;
-		transition: opacity 160ms ease-in;
 	}
 
 	[data-lit] > .window::after,
 	[data-lit] > .flood {
 		opacity: 1;
-		/* A beat after the key goes down, so it reads as the key lighting up. */
-		transition: opacity 280ms ease-out 60ms;
+	}
+
+	@container style(--motion: full) {
+		.window::after,
+		.flood {
+			transition: opacity 160ms ease-in;
+		}
+
+		[data-lit] > .window::after,
+		[data-lit] > .flood {
+			/* A beat after the key goes down, so it reads as the key lighting up. */
+			transition: opacity 280ms ease-out 60ms;
+		}
 	}
 
 	@media (forced-colors: active) {
