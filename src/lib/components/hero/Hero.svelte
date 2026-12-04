@@ -35,7 +35,7 @@
 	</div>
 
 	<div class="stack">
-		<img src={stack} alt="" width="560" height="696" fetchpriority="high" />
+		<img src={stack} alt="" aria-hidden="true" width="560" height="696" fetchpriority="high" />
 		<ol class="layers" aria-label="System layers" reversed>
 			{#each layers as layer (layer.index)}
 				<li style:--y={layer.y}>

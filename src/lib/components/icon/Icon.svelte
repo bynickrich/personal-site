@@ -30,9 +30,11 @@
 		name: IconName;
 		size?: number;
 		class?: string;
+		/** Makes the icon meaningful: announced as an image with this name. */
+		label?: string;
 	}
 
-	let { name, size = 14, class: className }: Props = $props();
+	let { name, size = 14, class: className, label }: Props = $props();
 </script>
 
 <svg
@@ -45,7 +47,9 @@
 	stroke-width="2"
 	stroke-linecap="round"
 	stroke-linejoin="round"
-	aria-hidden="true"
+	role={label ? 'img' : undefined}
+	aria-label={label}
+	aria-hidden={label ? undefined : 'true'}
 >
 	{@html paths[name]}
 </svg>
