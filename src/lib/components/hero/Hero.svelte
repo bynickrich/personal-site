@@ -17,7 +17,7 @@
 
 	const facts = [
 		{ key: 'Currently', value: 'Catalyst 2.0 — PMI + Infinity' },
-		{ key: 'Systems', value: '4 design systems built' },
+		{ key: 'Systems', value: '4 design systems shipped' },
 		{ key: 'Stack', value: 'React · Radix · Tailwind' },
 		{ key: 'Previously', value: 'Amazon · Thermo Fisher · Allegion' }
 	];
@@ -33,15 +33,15 @@
 	</div>
 
 	<div class="statement">
-		<p class="eyebrow">Design systems × frontend</p>
+		<p class="eyebrow">Design engineer · 10 years</p>
+		<!-- Pencil's line breaks: three lines from sm, four on phones. -->
 		<h1 id="hero-title">
-			<span>Design <br class="phone-break" />engineer.</span>
-			<span>Systems, all</span>
-			<span>the way down.</span>
+			I design<br />interfaces,<br class="phone" /> then<br class="wide" /> ship<br class="phone" /> them
+			in code.
 		</h1>
 		<p class="intro">
-			From tokens to shipped product. Ten years of product design, now building the systems
-			themselves in React, Radix and Tailwind.
+			Ten years of product design, now in React. Four design systems shipped, most recently Catalyst
+			2.0 at PMI.
 		</p>
 	</div>
 
@@ -122,7 +122,7 @@
 		span {
 			padding-inline-start: 8px;
 			border-inline-start: 1px solid var(--rule);
-			color: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+			color: var(--color-text-faint);
 			font: 400 10px/16px var(--font-mono);
 			letter-spacing: 1px;
 		}
@@ -181,29 +181,36 @@
 		text-transform: uppercase;
 	}
 
-	/* 48px on phones, 72px on tablets, then 72→88px across desktop widths. */
+	/* 48px on phones, 72px on tablets, then 72→88px across desktop widths, set
+	   tight as in Pencil (46/68/80px leading). */
 	h1 {
 		font-size: 3rem;
-		line-height: 1.09;
+		line-height: 0.958;
 		letter-spacing: -0.026em;
 
 		@media (width >= 768px) {
 			font-size: 4.5rem;
+			line-height: 0.944;
+			letter-spacing: -0.028em;
 		}
 
 		@media (width >= 1024px) {
 			font-size: clamp(4.5rem, 2.04rem + 3.85vw, 5.5rem);
+			line-height: 0.909;
 		}
 
-		/* Pencil's line breaks; a line still wraps if it can't fit. Phones break
-		   after "Design" too. */
-		span {
-			display: block;
+		/* A line still wraps if it can't fit. */
+		.wide {
+			display: none;
 		}
 
 		@media (width >= 640px) {
-			.phone-break {
+			.phone {
 				display: none;
+			}
+
+			.wide {
+				display: inline;
 			}
 		}
 	}

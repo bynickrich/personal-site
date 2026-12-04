@@ -1,14 +1,14 @@
 @layer tokens {
 	:root {
-		/* Palette: light-dark(light, dark). Dark values are from the Pencil "Portfolio
-		   Ideation" file. Light values are provisional (the page colours inverted, all
-		   ≥ 4.5:1) until Pencil has a light theme. The dock's own surfaces are in
-		   Dock.svelte. */
-		--color-bg: light-dark(#f4f1ea, #18181b);
-		--color-text: light-dark(#18181b, #f4f1ea);
-		--color-text-soft: light-dark(#3f3d39, #c9c6be);
-		--color-text-muted: light-dark(#66645e, #8e8c86);
-		--color-icon: light-dark(#3f3d39, #a8a59e);
+		/* Palette: light-dark(light, dark), the light and dark modes of the Pencil
+		   design-file.pen variables. The dock's own surfaces are in Dock.svelte. */
+		--color-bg: light-dark(#e7e3db, #18181b);
+		--color-text: light-dark(#1c1b19, #f4f1ea);
+		--color-text-soft: light-dark(#3a3834, #c9c6be);
+		--color-text-muted: light-dark(#605e58, #8e8c86);
+		/* Decorative only (grid indices); not held to text contrast. */
+		--color-text-faint: light-dark(#66645e99, #8e8c8680);
+		--color-icon: light-dark(#45423d, #a8a59e);
 		/* On the light page, the deeper ember keeps text and focus rings ≥ 4.5:1. */
 		--color-ember: light-dark(#c8321a, #ff5a36);
 		--color-focus: var(--color-ember);
@@ -21,9 +21,13 @@
 		   16px from md up. */
 		--dock-offset: 12px;
 
-		/* Space the fixed dock takes at the bottom of the viewport: 64px dock +
-		   offset + 32px breathing room. Used for main padding and scroll-padding. */
-		--dock-clearance: calc(64px + var(--dock-offset) + 32px);
+		/* The dock's height: the 52px iOS-style pills on phones, the 64px machined
+		   dock from sm up (Pencil "Dock — iOS" and "Dock"). */
+		--dock-height: 52px;
+
+		/* Space the fixed dock takes at the bottom of the viewport: dock + offset +
+		   32px breathing room. Used for main padding and scroll-padding. */
+		--dock-clearance: calc(var(--dock-height) + var(--dock-offset) + 32px);
 
 		--container-max: 1296px;
 		--grid-columns: 4; /* xs */
@@ -34,6 +38,7 @@
 			--grid-columns: 6;
 			--grid-margin: 24px;
 			--grid-gutter: 20px;
+			--dock-height: 64px;
 		}
 
 		@media (width >= 768px) /* md */ {

@@ -40,7 +40,7 @@
 		justify-content: space-between;
 		align-items: center;
 		block-size: 40px;
-		padding-inline: 12px;
+		padding-inline: var(--popover-inset, 12px);
 		cursor: pointer;
 	}
 

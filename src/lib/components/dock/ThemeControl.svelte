@@ -59,7 +59,7 @@
 		margin: 0;
 		padding: 3px;
 		border: 1px solid var(--dock-recess-ring);
-		border-radius: 12px;
+		border-radius: var(--theme-control-radius, 12px);
 		background: var(--dock-recess);
 		box-shadow: inset 0 1px 4px var(--dock-recess-shadow);
 		min-inline-size: 0;

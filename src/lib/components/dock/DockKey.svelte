@@ -65,11 +65,11 @@
 			position: absolute;
 			inset: 0;
 			border-radius: inherit;
-			background: linear-gradient(#ffd2c0, #ff7a5a);
+			background: linear-gradient(var(--dock-active-ind-top), var(--dock-active-ind-bottom));
 			box-shadow:
 				inset 0 0 0 1px #ffffff33,
 				inset 0 0.5px 1px #ffffff4d,
-				0 0 5px #ff5a3680;
+				0 0 5px var(--dock-active-glow);
 		}
 	}
 
@@ -80,8 +80,38 @@
 		/* Under the icon, above the key's face (the keycap isolates its stacking). */
 		z-index: -1;
 		border-radius: 12px;
-		background: radial-gradient(60% 45% at 50% 88%, #ff5a3638, #ff5a3610 45%, #ff5a3600);
+		background: radial-gradient(
+			60% 45% at 50% 88%,
+			var(--dock-active-flood),
+			var(--dock-active-flood-mid) 45%,
+			transparent
+		);
 		pointer-events: none;
+	}
+
+	/*
+	 * Phones (Pencil "iOS Dock Key"): no flood and no window at rest; lit, an 8×2.5
+	 * ember bar with a soft glow, 4.5px above the key's bottom edge.
+	 */
+	@media (width < 640px) {
+		.flood {
+			display: none;
+		}
+
+		.window {
+			inset-block-end: 4.5px;
+			inset-inline-start: calc(50% - 4px);
+			inline-size: 8px;
+			block-size: 2.5px;
+			border-radius: 1.25px;
+			background: none;
+			box-shadow: none;
+
+			&::after {
+				background: var(--dock-active-ind-bottom);
+				box-shadow: 0 0 4px var(--dock-active-glow);
+			}
+		}
 	}
 
 	.window::after,

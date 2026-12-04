@@ -52,11 +52,17 @@
 
 <style>
 	/*
-	 * 288px wide like the dock, 8px above it: the dock's bottom offset + its 64px
-	 * height + 8px. The dock is fixed and centred, so no anchor positioning needed.
+	 * 288px wide like the dock, 8px above it: the dock's bottom offset + its
+	 * height + the gap. The dock is fixed and centred, so no anchor positioning needed.
 	 */
 	.popover {
-		inset: auto 0 calc(max(var(--dock-offset), env(safe-area-inset-bottom, 0px)) + 64px + 8px);
+		--popover-gap: 8px;
+
+		inset: auto 0
+			calc(
+				max(var(--dock-offset), env(safe-area-inset-bottom, 0px)) + var(--dock-height) +
+					var(--popover-gap)
+			);
 		inline-size: 288px;
 		margin: 0 auto;
 		padding: 8px;
@@ -91,6 +97,26 @@
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
+		}
+
+		/* Phones (Pencil "Settings Popover — iOS"): frosted glass like the dock
+		   pills, as wide as the dock, 12px above it, with rounder corners and
+		   rows inset 14px. */
+		@media (width < 640px) {
+			--popover-gap: 12px;
+			--popover-inset: 14px;
+			--theme-control-radius: 20px;
+
+			inset-inline: 16px;
+			inline-size: auto;
+			padding: 10px;
+			border-radius: 28px;
+			background: var(--dock-glass);
+			box-shadow:
+				inset 0 0 0 1px var(--dock-glass-ring),
+				0 12px 32px var(--dock-glass-shadow);
+			-webkit-backdrop-filter: blur(24px);
+			backdrop-filter: blur(24px);
 		}
 	}
 
@@ -129,7 +155,7 @@
 		display: flex;
 		align-items: center;
 		block-size: 32px;
-		padding-inline: 12px;
+		padding-inline: var(--popover-inset, 12px);
 		color: var(--color-text-muted);
 		font: 400 10px/16px var(--font-mono);
 		letter-spacing: 0.15em;
@@ -139,7 +165,7 @@
 	/* Popover Groove: a 1px shadow line over a 1px highlight, in a 16px band. */
 	.groove {
 		block-size: 16px;
-		margin-inline: 12px;
+		margin-inline: var(--popover-inset, 12px);
 		background: linear-gradient(
 			transparent 7px,
 			var(--dock-groove-shade) 7px 8px,
