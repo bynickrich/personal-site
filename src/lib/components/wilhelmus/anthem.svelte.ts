@@ -42,7 +42,6 @@ class Anthem {
 	muted = $state(false);
 
 	#bus: GainNode | null = null;
-	#done = 0;
 	#mutedTimer = 0;
 
 	toggle(): void {
@@ -69,6 +68,7 @@ class Anthem {
 		tone.connect(bus).connect(output);
 
 		let at = ctx.currentTime + 0.05;
+		let last: OscillatorNode | null = null;
 		for (const { frequency, beats } of NOTES) {
 			const length = beats * BEAT;
 			const envelope = ctx.createGain();
@@ -90,15 +90,23 @@ class Anthem {
 				osc.connect(level).connect(envelope);
 				osc.start(at);
 				osc.stop(at + length);
+				last = osc;
 			}
 			at += length;
+		}
+
+		/* End on the audio clock, not a timer: if the context is suspended or
+		   interrupted, the verse (and `playing`) waits with it. A stopped or
+		   replaced verse no longer owns #bus, so its late `ended` is ignored. */
+		if (last) {
+			last.onended = () => {
+				if (this.#bus === bus) this.#release();
+			};
 		}
 
 		this.#bus = bus;
 		this.playing = true;
 		this.muted = false;
-		clearTimeout(this.#done);
-		this.#done = window.setTimeout(() => this.#release(), (at - ctx.currentTime) * 1000 + 200);
 	}
 
 	stop(): void {
@@ -112,7 +120,6 @@ class Anthem {
 	}
 
 	#release(): void {
-		clearTimeout(this.#done);
 		this.#bus = null;
 		this.playing = false;
 	}
