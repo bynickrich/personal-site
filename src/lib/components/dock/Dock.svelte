@@ -58,7 +58,6 @@
 			>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={keyIcons.settings} /></svg>
 				<span class="visually-hidden">Settings</span>
-				<span class="tip" aria-hidden="true" style:--chars={8}>Settings</span>
 			</button>
 		</div>
 	</div>
@@ -83,13 +82,6 @@
 		syntax: '<color>';
 		inherits: true;
 		initial-value: #25252a;
-	}
-
-	/* 0 → 1 once the pointer has rested on the channel; drives the tooltip delays. */
-	@property --warm {
-		syntax: '<number>';
-		inherits: true;
-		initial-value: 0;
 	}
 
 	/*
@@ -134,14 +126,6 @@
 		box-shadow:
 			inset 0 0 0 1px #00000066,
 			inset 0 1px 4px #00000080;
-		transition: --warm 0s 300ms;
-
-		@media (hover: hover) {
-			&:hover {
-				--warm: 1;
-				transition: --warm 0s 400ms;
-			}
-		}
 	}
 
 	.keys {
@@ -237,11 +221,6 @@
 				}
 			}
 		}
-
-		/* While Settings is open its tooltip would sit on the popover. */
-		.keycap[data-open] > .tip {
-			display: none;
-		}
 	}
 
 	/* Key travel, only with motion on: 2px down when held, a spring back on release
@@ -293,75 +272,6 @@
 				box-shadow 80ms ease-out,
 				color 80ms ease-out,
 				translate 80ms ease-out;
-		}
-	}
-
-	/*
-	 * Tooltip: shared by every key. Visual only (aria-hidden); the key's own name is
-	 * what assistive tech reads. 24px tall, 8px above the dock. Shows after the
-	 * pointer rests 400ms on the channel, then instantly while moving between keys,
-	 * and immediately on keyboard focus.
-	 */
-	.dock :global(.tip) {
-		position: absolute;
-		/* 100% + the 8px from key to dock edge + 8px of air. */
-		inset-block-end: calc(100% + 16px);
-		inset-inline-start: 50%;
-		padding: 4px 8px;
-		border-radius: 8px;
-		background: var(--color-text);
-		color: var(--color-bg);
-		font: 400 11px/16px var(--font-mono);
-		letter-spacing: 0.02em;
-		white-space: nowrap;
-		box-shadow: 0 8px 16px #00000066;
-		pointer-events: none;
-		opacity: 0;
-		translate: -50% 0;
-		transition: opacity 80ms ease-in;
-	}
-
-	@media (hover: hover) {
-		.dock :global(.keycap:hover > .tip) {
-			opacity: var(--warm);
-			transition: opacity 120ms ease-out;
-		}
-	}
-
-	.dock :global(.keycap:focus-visible > .tip) {
-		opacity: 1;
-		transition: opacity 120ms ease-out;
-	}
-
-	/* With motion on: the label rises 4px and types in, one step per character. */
-	@container style(--motion: full) {
-		.dock :global(.tip) {
-			translate: -50% 4px;
-			clip-path: inset(-12px 100% -12px -12px);
-			transition:
-				opacity 80ms ease-in,
-				translate 80ms ease-in,
-				clip-path 0s 80ms;
-		}
-
-		@media (hover: hover) {
-			.dock :global(.keycap:hover > .tip) {
-				translate: -50% calc((1 - var(--warm)) * 4px);
-				clip-path: inset(-12px calc((1 - var(--warm)) * 100% - var(--warm) * 12px) -12px -12px);
-				transition:
-					opacity 120ms ease-out,
-					translate 120ms ease-out,
-					clip-path calc(var(--chars) * 24ms) steps(var(--chars), jump-start);
-			}
-		}
-
-		.dock :global(.keycap:focus-visible > .tip) {
-			translate: -50% 0;
-			clip-path: inset(-12px);
-			transition:
-				opacity 120ms ease-out,
-				translate 120ms ease-out,
-				clip-path calc(var(--chars) * 24ms) steps(var(--chars), jump-start);
 		}
 	}
 </style>

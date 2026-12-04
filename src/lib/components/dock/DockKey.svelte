@@ -26,7 +26,6 @@
 	<svg viewBox="0 0 24 24" aria-hidden="true"><path d={keyIcons[icon]} /></svg>
 	<span class="window" aria-hidden="true"></span>
 	<span class="visually-hidden">{label}</span>
-	<span class="tip" aria-hidden="true" style:--chars={label.length}>{label}</span>
 </a>
 
 <style>
