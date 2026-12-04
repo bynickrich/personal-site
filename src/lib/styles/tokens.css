@@ -1,37 +1,30 @@
 @layer tokens {
 	:root {
-		/* Palette from the Pencil "Portfolio Ideation" file. Dark values only for now:
-		   the theme switch already flips color-scheme, so light values can move to
-		   light-dark() here without touching components. */
-		--color-bg: #18181b;
-		--color-bg-deep: #111113;
-		--color-text: #f4f1ea;
-		--color-text-soft: #c9c6be;
-		--color-text-muted: #8e8c86;
-		--color-icon: #a8a59e;
-		--color-icon-dim: #6f6d68;
-		--color-ember: #ff5a36;
-		--color-ember-hot: #ffd0b8;
-		--color-ember-deep: #c8321a;
-		--color-rule: #ffffff14;
+		/* Palette: light-dark(light, dark). Dark values are from the Pencil "Portfolio
+		   Ideation" file. Light values are provisional (the page colours inverted, all
+		   ≥ 4.5:1) until Pencil has a light theme. light-dark() resolves where a colour
+		   is used, so an element with `color-scheme: dark` (the dock) keeps the dark
+		   values on a light page. */
+		--color-bg: light-dark(#f4f1ea, #18181b);
+		--color-text: light-dark(#18181b, #f4f1ea);
+		--color-text-soft: light-dark(#3f3d39, #c9c6be);
+		--color-text-muted: light-dark(#66645e, #8e8c86);
+		--color-icon: light-dark(#3f3d39, #a8a59e);
+		/* On the light page, the deeper ember keeps text and focus rings ≥ 4.5:1. */
+		--color-ember: light-dark(#c8321a, #ff5a36);
 		--color-focus: var(--color-ember);
-
-		--radii-default: 0px;
 
 		--font-sans: 'Geist Variable', system-ui, sans-serif;
 		--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 		--font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
-		--text-body: 1rem;
-		--text-lead: 1.25rem;
-		--text-h3: 1.5rem;
-		--text-h2: 2.5rem;
-		--text-h1: 3.875rem;
-		--text-mega: 10rem;
+		/* Gap between the fixed dock and the bottom of the viewport: 12px mobile,
+		   16px from md up. */
+		--dock-offset: 12px;
 
-		/* Space the fixed dock takes at the bottom of the viewport: 68px dock +
-		   24px offset + breathing room. Used for main padding and scroll-padding. */
-		--dock-clearance: 7.5rem;
+		/* Space the fixed dock takes at the bottom of the viewport: 64px dock +
+		   offset + 32px breathing room. Used for main padding and scroll-padding. */
+		--dock-clearance: calc(64px + var(--dock-offset) + 32px);
 
 		--container-max: 1296px;
 		--grid-columns: 4; /* xs */
@@ -48,6 +41,7 @@
 			--grid-columns: 8;
 			--grid-margin: 32px;
 			--grid-gutter: 24px;
+			--dock-offset: 16px;
 		}
 
 		@media (width >= 1024px) /* lg */ {

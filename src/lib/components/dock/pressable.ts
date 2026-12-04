@@ -1,27 +1,33 @@
 import type { Attachment } from 'svelte/attachments';
 
-import { dockSound } from './dock-sound.svelte';
+import { createKeyVoice, dockSound } from './dock-sound.svelte';
 
 /**
  * Makes an element behave like a physical key: `data-pressed` while it's held
  * (CSS uses it for key travel) and a press/release sound pair. Covers pointer and
- * keyboard, since `:active` doesn't reliably fire for Enter on links.
+ * keyboard, since `:active` doesn't reliably fire for Enter on links. Each key gets
+ * its own voice, so the dock sounds like a row of real switches.
  */
 export const pressable: Attachment<HTMLElement> = (node) => {
+	const voice = createKeyVoice();
 	let held = false;
+
+	/* Whether the press made a sound. Pressing the mute key to turn sound back on
+	   plays its own confirm, so its keyup shouldn't add a stray release. */
+	let sounded = false;
 
 	const press = (): void => {
 		if (held) return;
 		held = true;
 		node.dataset.pressed = '';
-		dockSound.press();
+		sounded = dockSound.press(voice);
 	};
 
 	const release = (): void => {
 		if (!held) return;
 		held = false;
 		delete node.dataset.pressed;
-		dockSound.release();
+		if (sounded) dockSound.release(voice);
 	};
 
 	const isActivationKey = (event: KeyboardEvent): boolean =>

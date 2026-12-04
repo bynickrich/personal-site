@@ -56,18 +56,29 @@ const renderTile = (): Promise<Blob | null> => {
 /**
  * Renders the tile once the page is idle and exposes it to CSS on the element as
  * `--grain` (an image) and `--grain-size` (one device pixel per tile pixel).
- * Nothing shows before then; the surfaces are complete without it.
+ * Nothing shows before then; the surfaces are complete without it. The size
+ * follows devicePixelRatio (zoom, moving to another display).
  */
 export const grain: Attachment<HTMLElement> = (node) => {
 	let url: string | null = null;
 	let cancelled = false;
+	let dprQuery: MediaQueryList | null = null;
+
+	const fitToDevicePixels = (): void => {
+		const dpr = window.devicePixelRatio || 1;
+		node.style.setProperty('--grain-size', `${TILE / dpr}px`);
+		/* A resolution query only fires once, when that exact ratio stops matching. */
+		dprQuery?.removeEventListener('change', fitToDevicePixels);
+		dprQuery = window.matchMedia(`(resolution: ${dpr}dppx)`);
+		dprQuery.addEventListener('change', fitToDevicePixels);
+	};
 
 	const apply = async (): Promise<void> => {
 		const blob = await renderTile();
 		if (!blob || cancelled) return;
 		url = URL.createObjectURL(blob);
 		node.style.setProperty('--grain', `url(${url})`);
-		node.style.setProperty('--grain-size', `${TILE / (window.devicePixelRatio || 1)}px`);
+		fitToDevicePixels();
 	};
 
 	const idle =
@@ -78,6 +89,7 @@ export const grain: Attachment<HTMLElement> = (node) => {
 	return () => {
 		cancelled = true;
 		cancelIdle(handle);
+		dprQuery?.removeEventListener('change', fitToDevicePixels);
 		if (url) URL.revokeObjectURL(url);
 		node.style.removeProperty('--grain');
 		node.style.removeProperty('--grain-size');

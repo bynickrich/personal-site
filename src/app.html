@@ -6,14 +6,13 @@
 		<meta name="text-scale" content="scale" />
 		<meta name="color-scheme" content="light dark" />
 		<script>
-			// Apply stored dock preferences before first paint: the theme override
-			// (ThemeSwitch.svelte) and muted sound (dock-sound.svelte.ts).
+			// Apply stored settings (settings.svelte.ts) before first paint: the theme
+			// override and the motion override.
 			try {
 				document.querySelector('meta[name="color-scheme"]').content =
 					localStorage.getItem('color-scheme') ?? 'light dark';
-				if (localStorage.getItem('dock-sound') === 'off') {
-					document.documentElement.dataset.sound = 'off';
-				}
+				const motion = localStorage.getItem('motion');
+				if (motion) document.documentElement.dataset.motion = motion;
 			} catch {}
 		</script>
 		%sveltekit.head%

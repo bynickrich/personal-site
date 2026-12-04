@@ -26,6 +26,28 @@
 	}
 }
 
+/*
+ * --motion: `full` or `reduce`. The system preference, unless the dock's Reduce
+ * motion switch stored an override on <html data-motion>. Motion rules query it
+ * with `@container style(--motion: full)` (Modern Web Guidance
+ * "selector-atrule-combinations"); browsers without style queries stay static.
+ */
+:root {
+	--motion: full;
+
+	@media (prefers-reduced-motion: reduce) {
+		--motion: reduce;
+	}
+
+	&[data-motion='reduce'] {
+		--motion: reduce;
+	}
+
+	&[data-motion='full'] {
+		--motion: full;
+	}
+}
+
 html {
 	/* Keep focused elements clear of the fixed dock (WCAG 2.4.11). */
 	scroll-padding-block-end: calc(var(--dock-clearance) + env(safe-area-inset-bottom, 0px));

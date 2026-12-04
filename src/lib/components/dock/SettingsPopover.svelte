@@ -1,0 +1,135 @@
+<script lang="ts">
+	import { dockSound } from './dock-sound.svelte';
+	import { settings } from './settings.svelte';
+	import Switch from './Switch.svelte';
+	import ThemeControl from './ThemeControl.svelte';
+
+	interface Props {
+		id: string;
+		/** Tells the Settings key whether to show its "open" state. */
+		onopenchange: (open: boolean) => void;
+	}
+
+	let { id, onopenchange }: Props = $props();
+
+	$effect(() => settings.sync());
+	$effect(() => dockSound.sync());
+
+	const setReduceMotion = (reduce: boolean): void => {
+		settings.setReduceMotion(reduce);
+		dockSound.click();
+	};
+</script>
+
+<!--
+	Settings Popover: popover="auto" gives the top layer, light dismiss, Esc and
+	focus return to the Settings key without any script.
+-->
+<div
+	{id}
+	class="popover"
+	popover="auto"
+	role="dialog"
+	aria-labelledby="{id}-title"
+	ontoggle={(event) => onopenchange(event.newState === 'open')}
+>
+	<p class="title" id="{id}-title">Settings</p>
+	<Switch
+		label="Sound"
+		icon="volumeUp"
+		checked={dockSound.enabled}
+		onchange={(on) => dockSound.setEnabled(on)}
+	/>
+	<Switch
+		label="Reduce motion"
+		icon="motion"
+		checked={settings.reduceMotion}
+		onchange={setReduceMotion}
+	/>
+	<div class="groove" aria-hidden="true"></div>
+	<ThemeControl />
+</div>
+
+<style>
+	/*
+	 * 288px wide like the dock, 8px above it: the dock's bottom offset + its 64px
+	 * height + 8px. The dock is fixed and centred, so no anchor positioning needed.
+	 */
+	.popover {
+		inset: auto 0 calc(max(var(--dock-offset), env(safe-area-inset-bottom, 0px)) + 64px + 8px);
+		inline-size: 288px;
+		margin: 0 auto;
+		padding: 8px;
+		border: 0;
+		border-radius: 20px;
+		background:
+			var(--grain, none) 0 0 / var(--grain-size, 128px),
+			#202024;
+		background-blend-mode: overlay, normal;
+		box-shadow:
+			inset 0 0 0 1px #ffffff0d,
+			0 12px 32px #00000059;
+		color: var(--color-text);
+		overflow: visible;
+
+		/* Closed (and exit) state. Fade only by default; the rise is added below
+		   when motion is on (animate-to-from-top-layer guidance). */
+		opacity: 0;
+		transition-property: opacity, translate, display, overlay;
+		transition-duration: 160ms;
+		transition-timing-function: ease-in;
+		transition-behavior: allow-discrete;
+
+		&:popover-open {
+			opacity: 1;
+			transition-duration: 200ms;
+			transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	@container style(--motion: full) {
+		.popover {
+			translate: 0 8px;
+
+			&:popover-open {
+				translate: 0 0;
+
+				@starting-style {
+					translate: 0 8px;
+				}
+			}
+		}
+	}
+
+	/* Popover Header: 32px, mono caps. */
+	.title {
+		display: flex;
+		align-items: center;
+		block-size: 32px;
+		padding-inline: 12px;
+		color: var(--color-text-muted);
+		font: 400 10px/16px var(--font-mono);
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+	}
+
+	/* Popover Groove: a 1px shadow line over a 1px highlight, in a 16px band. */
+	.groove {
+		block-size: 16px;
+		margin-inline: 12px;
+		background: linear-gradient(
+			transparent 7px,
+			#000000a6 7px 8px,
+			#ffffff0f 8px 9px,
+			transparent 9px
+		);
+	}
+</style>
