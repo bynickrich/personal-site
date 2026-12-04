@@ -1,6 +1,6 @@
 import { settings } from '#lib/components/dock/settings.svelte.js';
 
-import { Sequence } from './sequence';
+import { Sequence } from '../sequence';
 
 export const SEGMENTS = 12;
 /** At rest: 7 charged, the 8th charging. */

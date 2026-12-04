@@ -9,6 +9,8 @@
 		/* Decorative only (grid indices); not held to text contrast. */
 		--color-text-faint: light-dark(#66645e99, #8e8c8680);
 		--color-icon: light-dark(#45423d, #a8a59e);
+		/* Pencil segment-icon-off: the "↳ hover" annotations. */
+		--color-hint: light-dark(#7a7770, #6f6d68);
 		/* On the light page, the deeper ember keeps text and focus rings ≥ 4.5:1. */
 		--color-ember: light-dark(#c8321a, #ff5a36);
 		--color-focus: var(--color-ember);

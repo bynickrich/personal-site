@@ -97,13 +97,6 @@
 		}
 	}
 
-	.eyebrow {
-		color: var(--color-ember);
-		font: 400 11px/16px var(--font-mono);
-		letter-spacing: 1.5px;
-		text-transform: uppercase;
-	}
-
 	/* 48px on phones, 72px on tablets, then 72→88px across desktop widths, set
 	   tight as in Pencil (46/68/80px leading). */
 	h1 {

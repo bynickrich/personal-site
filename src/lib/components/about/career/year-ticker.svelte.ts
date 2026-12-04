@@ -1,6 +1,6 @@
 import { settings } from '#lib/components/dock/settings.svelte.js';
 
-import { Sequence } from './sequence';
+import { Sequence } from '../sequence';
 
 /**
  * The current role's end year: on hover it ticks up from the start year to the

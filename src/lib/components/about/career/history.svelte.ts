@@ -1,12 +1,11 @@
 import { SvelteSet } from 'svelte/reactivity';
 
+import type { YearMonth } from '../content';
+
 /* Hover intent: sweeping the pointer down the list doesn't open every row. */
 const HOVER_DELAY_MS = 140;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** `YYYY-MM`. */
-type YearMonth = `${number}-${number}`;
 
 const parse = (value: YearMonth): [number, number] => {
 	const [year, month] = value.split('-').map(Number);
