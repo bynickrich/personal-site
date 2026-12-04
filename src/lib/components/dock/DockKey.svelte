@@ -18,6 +18,10 @@
 	/* Hover/focus lives here, not in DockIcon, so a pointer sweeping across the
 	   dock retargets each icon mid-motion. */
 	let active = $state(false);
+	/* About waves twice (done by ~1.3s), so a tap holds it long enough to finish. */
+	const hover = $derived(
+		hoverHandlers((on) => (active = on), { tapHoldMs: icon === 'about' ? 1400 : undefined })
+	);
 </script>
 
 <a
@@ -25,7 +29,7 @@
 	{href}
 	aria-current={current ? 'page' : undefined}
 	data-lit={lit ? '' : undefined}
-	{...hoverHandlers((on) => (active = on))}
+	{...hover}
 	{@attach pressable}
 >
 	<span class="flood" aria-hidden="true"></span>

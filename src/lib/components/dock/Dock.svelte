@@ -34,6 +34,7 @@
 	let settingsOpen = $state(false);
 	/* The Settings key owns its icon's hover/focus state, like DockKey. */
 	let settingsActive = $state(false);
+	const settingsHover = hoverHandlers((on) => (settingsActive = on));
 </script>
 
 <nav class="dock" aria-label="Primary">
@@ -57,7 +58,7 @@
 				popovertarget={SETTINGS_ID}
 				aria-expanded={settingsOpen}
 				data-open={settingsOpen ? '' : undefined}
-				{...hoverHandlers((on) => (settingsActive = on))}
+				{...settingsHover}
 				{@attach pressable}
 			>
 				<DockIcon icon="settings" active={settingsActive} />
