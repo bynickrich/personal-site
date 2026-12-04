@@ -68,15 +68,12 @@
 		grid-template-columns: subgrid;
 		grid-template-rows: auto auto auto;
 		column-gap: inherit;
+		/* Starts 24px under the wordmark (48 / 56 / 48px down) on every size. */
 		margin-block-start: 24px;
-
-		@media (width >= 768px) {
-			margin-block-start: 16px;
-		}
 
 		@media (width >= 1024px) {
 			grid-template-rows: auto auto;
-			margin-block-start: 24px;
+			margin-block-start: 48px;
 		}
 	}
 

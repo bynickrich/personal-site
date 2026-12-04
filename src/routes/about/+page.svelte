@@ -1,5 +1,7 @@
 <script lang="ts">
 	import portrait from '#lib/assets/about-portrait.jpg';
+	import { fitMono } from '#lib/components/about/fit-mono.js';
+	import { History, formatSpan } from '#lib/components/about/history.svelte.js';
 	import { LapReplay, SECTOR_TIMES, formatLap } from '#lib/components/about/lap-replay.svelte.js';
 	import { Shield, SEGMENTS } from '#lib/components/about/shield.svelte.js';
 	import { tilt } from '#lib/components/about/tilt.js';
@@ -34,72 +36,124 @@
 
 	const currentTags = ['Multi-brand tokens', 'Radix / Shadcn', 'Isolated packages', 'Fumadocs'];
 
-	/* Past roles fade as they recede, as in Pencil (75% → 45%). */
+	/*
+	 * Past roles fade as they recede, as in Pencil (75% → 45%). Dates, places and
+	 * summaries from Nick's LinkedIn profile, tightened for the page.
+	 */
 	const roles = [
 		{
+			id: 'pmi-ds',
 			years: '2023 — 2024',
 			title: 'Product Designer, Design Systems',
 			org: 'PMI · Contract — lead designer on next-gen Catalyst',
 			flag: 'Catalyst',
-			fade: 0.75
+			fade: 0.75,
+			start: '2023-07',
+			end: '2024-09',
+			place: 'Remote',
+			summary:
+				'Lead designer for the next-gen Catalyst design system. Built a shared design language with developers on React, Tailwind CSS and Radix UI, and introduced a composable Figma library so product designers could shape it to their own projects.'
 		},
 		{
+			id: 'allegion-zentra',
 			years: '2022 — 2023',
 			title: 'Senior UI Designer',
 			org: 'Allegion · Zentra brand, web & mobile; company-wide DS',
 			flag: 'Zentra',
-			fade: 0.75
+			fade: 0.75,
+			start: '2022-02',
+			end: '2023-07',
+			summary:
+				"The designer behind Zentra's brand, web and mobile platform for multifamily access control. Led visual design for the Digital Product Design team, mentored designers and oversaw a design system for the whole company."
 		},
 		{
+			id: 'quality-counts',
 			years: '2021 — 2022',
 			title: 'UI/UX Designer',
 			org: 'Quality Counts · DataPoint SaaS + Cardinal design system',
 			flag: 'DataPoint',
-			fade: 0.75
+			fade: 0.75,
+			start: '2021-09',
+			end: '2022-07',
+			summary:
+				"Rebuilt the DataPoint SaaS product around a new brand and a design system made to grow. Shaped features for city engineers and transportation departments through to launch, and helped stand up the company's software team."
 		},
 		{
+			id: 'thermo-fisher',
 			years: '2021',
 			title: 'UX Designer',
 			org: 'Thermo Fisher Scientific · Contract — PCR software to web, Komodo DS',
 			flag: 'Komodo',
-			fade: 0.7
+			fade: 0.7,
+			start: '2021-06',
+			end: '2021-10',
+			summary:
+				'Moved legacy desktop software for COVID-19 PCR testing to the web. Worked with the internal design team on Komodo, a cross-platform design system, and guided the move from Sketch to Figma.'
 		},
 		{
+			id: 'amazon',
 			years: '2021',
 			title: 'UX Designer',
 			org: 'Amazon · Contract — AWS Fintech P&L forecasting tool',
 			flag: 'AWS',
-			fade: 0.65
+			fade: 0.65,
+			start: '2021-01',
+			end: '2021-06',
+			summary:
+				'Designed an internal tool for AWS Fintech that forecasts profit and loss for every AWS service, so teams can fund and staff for changing customer needs quickly.'
 		},
 		{
+			id: 'wells-fargo',
 			years: '2020 — 2021',
 			title: 'Senior Visual Designer, Design Systems',
 			org: 'Wells Fargo · Contract — commercial design system v3',
 			flag: 'WF DS v3',
-			fade: 0.6
+			fade: 0.6,
+			start: '2020-09',
+			end: '2021-01',
+			summary:
+				"Worked on version three of Wells Fargo's commercial design system, built for inclusivity, accessibility and scale, with Sketch libraries for both web and embedded systems."
 		},
 		{
+			id: 'okcoin',
 			years: '2020',
 			title: 'Product Designer',
 			org: 'OKCoin · purchase & swap flows, multi-region DS research',
 			flag: 'OKCoin',
-			fade: 0.55
+			fade: 0.55,
+			start: '2020-03',
+			end: '2020-07',
+			place: 'San Francisco Bay Area',
+			summary:
+				'Streamlined the purchase and swap flows with product owners, guided designers on a shared design system, and researched what a multilingual, multi-regional system would take.'
 		},
 		{
+			id: 'allegion-phoenix',
 			years: '2018 — 2020',
 			title: 'Product Designer II',
 			org: 'Allegion · created Phoenix, the first Allegion design system',
 			flag: 'Phoenix',
-			fade: 0.5
+			fade: 0.5,
+			start: '2018-07',
+			end: '2020-03',
+			place: 'Carmel, Indiana',
+			summary:
+				"Created Phoenix, Allegion's first design system, and worked across product teams to bring design thinking into how they built. Advised leadership on the shift from a manufacturing mindset to a technology-driven one."
 		},
 		{
+			id: 'allegion-origin',
 			years: '2016 — 2018',
 			title: 'Product Designer',
 			org: 'Allegion · co-founded digital product design; first web standards',
 			flag: 'Origin',
-			fade: 0.45
+			fade: 0.45,
+			start: '2016-05',
+			end: '2018-07',
+			place: 'Carmel, Indiana',
+			summary:
+				"Co-founded Allegion's digital product design team and its interface and experience practice. Led projects on the Rapid Response and Innovation team, and wrote the company's first digital web standards."
 		}
-	];
+	] as const;
 
 	const tools = ['Figma / Pencil', 'React', 'Svelte', 'TypeScript', 'CSS'];
 
@@ -117,6 +171,7 @@
 	const ticker = new YearTicker(2024);
 	const lap = new LapReplay();
 	const shield = new Shield();
+	const history = new History();
 
 	/* Player 2: each hover ticks the bar forward 1%, never quite done. */
 	let loaded = $state(68);
@@ -126,6 +181,7 @@
 		ticker.dispose();
 		lap.dispose();
 		shield.dispose();
+		history.dispose();
 	};
 
 	const shieldStats: { icon: IconName; label: string }[] = [
@@ -143,6 +199,16 @@
 	/>
 </svelte:head>
 
+<!-- The serif word and a mono copy share one cell; hover only cross-fades them. -->
+{#snippet swap(word: string, after: string)}
+	<!-- nowrap keeps the trailing comma on the word's line. -->
+	<span class="swap-word"
+		><span class="swap" {@attach fitMono}
+			><span class="serif">{word}</span><span class="mono" aria-hidden="true">{word}</span></span
+		>{after}</span
+	>
+{/snippet}
+
 <div class="about" {@attach teardown}>
 	<!-- 01 — Intro -->
 	<section class="intro" aria-labelledby="about-title">
@@ -152,8 +218,8 @@
 		<div class="intro-row">
 			<div class="intro-copy">
 				<h1 id="about-title">
-					Half <span class="swap">designer</span>, half <span class="swap">engineer</span>, fully
-					obsessed with the seam between them.
+					Half {@render swap('designer', ',')} half {@render swap('engineer', ',')} fully obsessed with
+					the seam between them.
 				</h1>
 				<p class="lede">
 					I'm a design engineer at PMI, where I lead Catalyst 2.0 — the multi-brand design system
@@ -212,52 +278,85 @@
 			</p>
 		</header>
 
-		<ol class="timeline">
-			<li
-				class="role current"
-				onpointerenter={() => ticker.run()}
-				onpointerleave={() => ticker.stop()}
-			>
-				<div class="year">
-					<span
-						><span class="visually-hidden">2024 — Now</span><span aria-hidden="true"
-							>2024 — {ticker.end}</span
-						></span
-					>
-					<span class="tenure" aria-hidden="true"></span>
-				</div>
-				<span class="rail" aria-hidden="true"></span>
-				<div class="role-content">
-					<h3>Design Engineer</h3>
-					<p class="org">PMI · Project Management Institute</p>
-					<p class="role-body">
-						Leading Catalyst 2.0 — a multi-brand design system serving PMI and Infinity. Radix and
-						Shadcn primitives composed into isolated, rolling-release packages, documented in
-						Fumadocs.
-					</p>
-					<ul class="tags label">
-						{#each currentTags as tag (tag)}
-							<li>{tag}</li>
-						{/each}
-					</ul>
-				</div>
-				<p class="annotation current-note" aria-hidden="true">
-					↳ hover: row expands,<br />&nbsp; year ticks up 2023 → NOW,<br />&nbsp; ember line fills
-					to tenure
-				</p>
-			</li>
-			{#each roles as role (role.org)}
-				<li class="role" style:--fade={role.fade}>
-					<div class="year"><span>{role.years}</span></div>
+		<div class="history">
+			<ol class="timeline">
+				<li
+					class="role current"
+					onpointerenter={() => ticker.run()}
+					onpointerleave={() => ticker.stop()}
+				>
+					<div class="year">
+						<span
+							><span class="visually-hidden">2024 — Now</span><span aria-hidden="true"
+								>2024 — {ticker.end}</span
+							></span
+						>
+						<span class="tenure" aria-hidden="true"></span>
+					</div>
 					<span class="rail" aria-hidden="true"></span>
 					<div class="role-content">
-						<h3>{role.title}</h3>
-						<p class="org">{role.org}</p>
+						<h3>Design Engineer</h3>
+						<p class="org">PMI · Project Management Institute</p>
+						<p class="span-meta label">{formatSpan('2024-09')} · United States</p>
+						<p class="role-body">
+							Leading Catalyst 2.0 — a multi-brand design system serving PMI and Infinity. Radix and
+							Shadcn primitives composed into isolated, rolling-release packages, documented in
+							Fumadocs.
+						</p>
+						<ul class="tags label">
+							{#each currentTags as tag (tag)}
+								<li>{tag}</li>
+							{/each}
+						</ul>
 					</div>
-					<span class="flag" aria-hidden="true">{role.flag}</span>
+					<p class="annotation current-note" aria-hidden="true">
+						↳ hover: row expands,<br />&nbsp; year ticks up 2023 → NOW,<br />&nbsp; ember line fills
+						to tenure
+					</p>
 				</li>
-			{/each}
-		</ol>
+				{#each roles as role (role.id)}
+					{@const open = history.isOpen(role.id)}
+					<li
+						class={['role', 'past', open && 'open']}
+						style:--fade={role.fade}
+						onpointerenter={(event) => history.enter(role.id, event)}
+						onpointerleave={() => history.leave(role.id)}
+					>
+						<div class="year"><span>{role.years}</span></div>
+						<span class="rail" aria-hidden="true"></span>
+						<div class="role-content">
+							<h3>
+								<button
+									type="button"
+									class="role-toggle"
+									aria-expanded={open}
+									aria-controls="role-{role.id}"
+									onclick={() => history.toggle(role.id)}
+								>
+									{role.title}<span
+										class={['toggle-icon', history.isPinned(role.id) && 'pinned']}
+										aria-hidden="true"
+									></span>
+								</button>
+							</h3>
+							<p class="org">{role.org}</p>
+							<div class="details" id="role-{role.id}" inert={!open}>
+								<div class="details-inner">
+									<p class="span-meta label">
+										{formatSpan(role.start, role.end)}{'place' in role ? ` · ${role.place}` : ''}
+									</p>
+									<p class="details-body">{role.summary}</p>
+								</div>
+							</div>
+						</div>
+						<span class="flag" aria-hidden="true">{role.flag}</span>
+					</li>
+				{/each}
+			</ol>
+			<p class="annotation" aria-hidden="true">
+				↳ hover or tap a role for the story · click keeps it open
+			</p>
+		</div>
 
 		<div class="toolbox">
 			<h3 class="eyebrow">Toolbox</h3>
@@ -547,19 +646,20 @@
 	}
 
 	/* ---- 01 Intro ---- */
-	/* Measured from the wordmark (layout), which ends 48 / 64 / 72px down. */
+	/* Measured from the wordmark (layout), which ends 48 / 56 / 48px down: the
+	   eyebrow lands at 96 / 136 / 120px, as in Pencil. */
 	.intro {
 		gap: 32px;
 		padding-block: 48px 40px;
 
 		@media (width >= 768px) {
 			gap: 40px;
-			padding-block: 72px 48px;
+			padding-block: 80px 48px;
 		}
 
 		@media (width >= 1024px) {
 			gap: 48px;
-			padding-block: 48px 56px;
+			padding-block: 72px 56px;
 		}
 	}
 
@@ -602,11 +702,47 @@
 		}
 	}
 
-	/* Hover: "designer" / "engineer" swap serif ↔ mono. */
-	.swap:hover {
-		font-family: var(--font-mono);
-		font-size: 0.8em;
-		letter-spacing: -0.04em;
+	/*
+	 * Hover: "designer" / "engineer" swap serif ↔ mono. Both copies share one grid
+	 * cell and only cross-fade, so the line never reflows; fit-mono.ts sizes the
+	 * mono copy to the serif word's width (0.5em until it runs).
+	 */
+	.swap-word {
+		white-space: nowrap;
+	}
+
+	.swap {
+		display: inline-grid;
+		align-items: baseline;
+		justify-items: start;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		.mono {
+			font-family: var(--font-mono);
+			font-size: 0.5em;
+			letter-spacing: 0;
+			white-space: nowrap;
+			opacity: 0;
+		}
+
+		&:hover {
+			.serif {
+				opacity: 0;
+			}
+
+			.mono {
+				opacity: 1;
+			}
+		}
+	}
+
+	@container style(--motion: full) {
+		.swap > * {
+			transition: opacity 160ms var(--ease);
+		}
 	}
 
 	.lede {
@@ -996,6 +1132,141 @@
 		font: 400 9px/16px var(--font-mono);
 		letter-spacing: 1.5px;
 		text-transform: uppercase;
+	}
+
+	/* History: the timeline and its note. */
+	.history {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	/* "Sep 2024 — Present · 2 yrs 4 mos · United States" */
+	.span-meta {
+		font-size: 10px;
+		letter-spacing: 1.5px;
+
+		.current & {
+			color: var(--color-ember);
+		}
+	}
+
+	/*
+	 * Past roles are disclosures: the title is the button, stretched over the
+	 * whole row so anywhere is a tap target. Open rows come up to full strength
+	 * and their details (dates, place, summary) slide down.
+	 */
+	.past {
+		position: relative;
+
+		&.open {
+			opacity: 1;
+
+			h3 {
+				color: var(--color-text);
+			}
+		}
+
+		&:has(.role-toggle:focus-visible) {
+			outline: 2px solid var(--color-focus);
+			outline-offset: 4px;
+		}
+	}
+
+	.role-toggle {
+		display: inline-flex;
+		gap: 12px;
+		align-items: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	/* A plus that turns to a minus once the row is pinned open. */
+	.toggle-icon {
+		position: relative;
+		flex: none;
+		inline-size: 10px;
+		block-size: 10px;
+		color: var(--color-text-muted);
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 50% 0 auto;
+			block-size: 1px;
+			background: currentColor;
+		}
+
+		&::after {
+			rotate: 90deg;
+			transition: rotate 200ms var(--ease);
+		}
+
+		&.pinned::after {
+			rotate: 0deg;
+		}
+
+		.open & {
+			color: var(--color-ember);
+		}
+	}
+
+	/* Collapsed rows keep Pencil's 128px: the details take no space (and the
+	   negative margin cancels the content gap). */
+	.details {
+		display: grid;
+		grid-template-rows: 0fr;
+		margin-block-start: -8px;
+		opacity: 0;
+
+		.open & {
+			grid-template-rows: 1fr;
+			opacity: 1;
+		}
+	}
+
+	@container style(--motion: full) {
+		.details {
+			transition:
+				grid-template-rows 280ms var(--ease),
+				opacity 200ms var(--ease);
+		}
+	}
+
+	.details-inner {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-block-size: 0;
+		overflow: hidden;
+
+		/* A margin, not padding: padding can't collapse inside the 0fr row. */
+		> :first-child {
+			margin-block-start: 16px;
+		}
+	}
+
+	.details-body {
+		max-inline-size: 620px;
+		color: var(--color-text-soft);
+		font-size: 0.9375rem;
+		line-height: 1.6;
 	}
 
 	/* Toolbox: hover lifts one tool, the others dim to 40%. */
