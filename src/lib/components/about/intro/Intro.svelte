@@ -1,4 +1,3 @@
-<!-- 01 — Intro: the headline, portrait and Life Log. -->
 <script lang="ts">
 	import LifeLog from './LifeLog.svelte';
 	import Portrait from './Portrait.svelte';
@@ -6,7 +5,6 @@
 </script>
 
 <section class="intro" aria-labelledby="about-title">
-	<!-- Pencil sets two spaces either side of the dot. -->
 	<p class="eyebrow">01 — About &nbsp;·&nbsp; Nick Richardson</p>
 
 	<div class="row">
@@ -32,8 +30,6 @@
 </section>
 
 <style>
-	/* Measured from the wordmark (layout), which ends 48 / 56 / 48px down: the
-	   eyebrow lands at 96 / 136 / 120px, as in Pencil. */
 	.intro {
 		display: flex;
 		flex-direction: column;

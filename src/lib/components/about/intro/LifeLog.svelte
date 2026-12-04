@@ -1,4 +1,3 @@
-<!-- Life Log: a few facts dressed as commits. -->
 <script lang="ts">
 	import { commits } from '../content';
 </script>
@@ -40,8 +39,6 @@
 		}
 	}
 
-	/* Real text, so muted rather than --color-text-faint (decorative only, below
-	   4.5:1). */
 	.quiet {
 		color: var(--color-text-muted);
 	}
@@ -52,8 +49,6 @@
 		list-style: none;
 	}
 
-	/* Phones stack each commit; tablet 64 / 96 columns, desktop 156 / 156. Pencil's
-	   phone frame centres the short fields, which reads as a slip: they stay left. */
 	.commit {
 		display: grid;
 		gap: 8px;

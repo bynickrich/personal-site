@@ -20,19 +20,13 @@
 		{ href: '/contact', label: 'Contact', icon: 'contact' }
 	];
 
-	/* Home matches exactly; section keys stay lit on their child routes. */
 	const matches = (href: string, pathname: string): boolean =>
 		href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
-	/*
-	 * The lit key follows the navigation *target*, so it lights on click while the
-	 * route loads. aria-current stays on the page actually shown.
-	 */
 	const target = $derived(navigating.to?.url.pathname ?? page.url.pathname);
 
 	const SETTINGS_ID = 'dock-settings';
 	let settingsOpen = $state(false);
-	/* The Settings key owns its icon's hover/focus state, like DockKey. */
 	let settingsActive = $state(false);
 	const settingsHover = hoverHandlers((on) => (settingsActive = on));
 </script>
@@ -52,7 +46,6 @@
 				{/each}
 			</ul>
 			<span class="groove" aria-hidden="true"></span>
-			<!-- The Settings Pill on phones; no box from sm up. -->
 			<span class="settings">
 				<button
 					class="keycap"
@@ -73,8 +66,6 @@
 </nav>
 
 <style>
-	/* Registered so the keycap gradient stops interpolate instead of snapping. The
-	   initial values can't be light-dark(), so .keycap sets the themed ones. */
 	@property --key-top {
 		syntax: '<color>';
 		inherits: true;
@@ -93,18 +84,7 @@
 		initial-value: #25252a;
 	}
 
-	/*
-	 * Values from the Pencil "Dock Components" board. Everything sits on the 8px
-	 * grid, with 4px half-steps for insets: 48px keys, 4px gaps and padding, a
-	 * 288×64 dock.
-	 */
 	.dock {
-		/*
-		 * Dock palette, light-dark(light, dark), shared with the Settings popover and
-		 * its controls (they're inside .dock, so they inherit these). Dark is the Pencil
-		 * board. Light is the Pencil "Dock — Settings Open (Light)" board: a pale body, a warm
-		 * recessed channel and a warm ember-tinted press for the lit key.
-		 */
 		--dock-body: light-dark(#eeebe5, #202024);
 		--dock-body-ring: light-dark(#00000012, #ffffff0d);
 		--dock-body-shadow: light-dark(#3a2c1f1f, #00000047);
@@ -116,11 +96,6 @@
 		--dock-key-top: light-dark(#f7f5f1, #34343a);
 		--dock-key-mid: light-dark(#f3f1ec, #2c2c31);
 		--dock-key-bottom: light-dark(#e6e2da, #25252a);
-		/*
-		 * Raised: an edge and a 1px lip under a soft drop. White caps on a pale recess
-		 * need the edge and lip to read; dark caps don't (Pencil's light ring read as
-		 * a bright edge there), so those layers are transparent in dark.
-		 */
 		--dock-key-raised:
 			0 0 0 1px light-dark(#3a2c1f1a, transparent), 0 1px 0 light-dark(#3a2c1f29, transparent),
 			0 2px 4px light-dark(#3a2c1f2e, #00000052);

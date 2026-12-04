@@ -1,10 +1,6 @@
 <script lang="ts">
 	import stack from '#lib/assets/hero-stack.svg';
 
-	/*
-	 * Pencil "Hero F8": the stack's labels, top to bottom. `y` is the centre of each
-	 * label row in the art's coordinates (the leader lines sit on it).
-	 */
 	const layers = [
 		{ index: '04', name: 'Product', y: 112 },
 		{ index: '03', name: 'Patterns', y: 240 },
@@ -23,7 +19,6 @@
 <section class="hero" aria-labelledby="hero-title">
 	<div class="statement">
 		<p class="eyebrow">Design engineer · 10 years</p>
-		<!-- Pencil's line breaks: three lines from sm, four on phones. -->
 		<h1 id="hero-title">
 			I design<br />interfaces,<br class="phone" /> then<br class="wide" /> ship<br class="phone" /> them
 			in code.
@@ -57,18 +52,12 @@
 </section>
 
 <style>
-	/*
-	 * Pencil "Hero F8 — Systems, All The Way Down" (desktop 1440, tablet 768,
-	 * mobile 390). The hero sits on the page grid: statement and stack side by side
-	 * from lg, stacked below it, with the facts table across the bottom.
-	 */
 	.hero {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		grid-template-rows: auto auto auto;
 		column-gap: inherit;
-		/* Starts 24px under the wordmark (48 / 56 / 48px down) on every size. */
 		margin-block-start: 24px;
 
 		@media (width >= 1024px) {
@@ -83,7 +72,6 @@
 		gap: 16px;
 		grid-column: 1 / -1;
 		grid-row: 1;
-		/* The eyebrow lands where About's does (Pencil: 96 / 136 / 120px down). */
 		padding-block-start: 24px;
 
 		@media (width >= 768px) {
@@ -97,8 +85,6 @@
 		}
 	}
 
-	/* 48px on phones, 72px on tablets, then 72→88px across desktop widths, set
-	   tight as in Pencil (46/68/80px leading). */
 	h1 {
 		font-size: 3rem;
 		line-height: 0.958;
@@ -115,7 +101,6 @@
 			line-height: 0.909;
 		}
 
-		/* A line still wraps if it can't fit. */
 		.wide {
 			display: none;
 		}
@@ -142,11 +127,6 @@
 		}
 	}
 
-	/*
-	 * Iso Design System: the art is 560×696 at desktop, 0.75× on tablets and 0.5×
-	 * on phones. Everything inside is sized in cqi (1cqi = 5.6 art px), so the
-	 * labels track the art at any size while their text stays 10px.
-	 */
 	.stack {
 		position: relative;
 		container-type: inline-size;
@@ -154,7 +134,6 @@
 		grid-row: 2;
 		justify-self: center;
 		inline-size: min(100%, 280px);
-		/* Pencil nudges the art left on phones to make room for the labels. */
 		margin-block-start: 32px;
 		margin-inline-end: 26px;
 
@@ -175,7 +154,6 @@
 			display: block;
 			inline-size: 100%;
 			block-size: auto;
-			/* The art's last 80px (shadow) runs under the facts table, as in Pencil. */
 			margin-block-end: -14.286cqi;
 		}
 	}
@@ -190,7 +168,6 @@
 		li {
 			position: absolute;
 			inset-block-start: calc(var(--y) / 5.6 * 1cqi);
-			/* The leader starts at x 1181.2 of the 1440 frame; the art starts at 768. */
 			inset-inline-start: 73.786cqi;
 			display: flex;
 			gap: 8px;
@@ -202,7 +179,6 @@
 			text-transform: uppercase;
 			white-space: nowrap;
 
-			/* Leader: 34.8 art px, then an 8px gap (a flex gap) before the index. */
 			&::before {
 				content: '';
 				inline-size: 6.214cqi;
@@ -211,7 +187,6 @@
 				background: light-dark(#18181b33, #ffffff33);
 			}
 
-			/* The top layer is the one that ships: ember, like the lit dock key. */
 			&:first-child {
 				color: var(--color-text);
 
@@ -231,7 +206,6 @@
 		}
 	}
 
-	/* Systems Table: one column on phones, 2×2 on tablets, four across from lg. */
 	.facts {
 		position: relative;
 		display: grid;
@@ -264,7 +238,6 @@
 		}
 
 		@media (width >= 640px) {
-			/* Row 2 gets the divider; no column gap, so it runs unbroken across. */
 			& + & {
 				border-block-start: 0;
 			}
