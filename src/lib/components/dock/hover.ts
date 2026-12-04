@@ -18,47 +18,64 @@ interface HoverHandlers {
 	onpointerdown: (event: PointerEvent) => void;
 	onpointerup: (event: PointerEvent) => void;
 	onpointercancel: (event: PointerEvent) => void;
-	onfocus: () => void;
+	onfocus: (event: FocusEvent) => void;
 	onblur: () => void;
 }
 
+/*
+ * Each source holds the icon on independently, so one ending (the mouse leaving,
+ * say) doesn't switch it off while another (keyboard focus) still applies. Focus
+ * counts only when it's visible: a tap that focuses the key (Android) plays as a
+ * touch gesture, not a hold that lasts until blur.
+ */
 export const hoverHandlers = (
 	set: (active: boolean) => void,
 	{ tapHoldMs = TAP_HOLD_MS }: { tapHoldMs?: number } = {}
 ): HoverHandlers => {
+	let hovered = false;
+	let focused = false;
 	let held = false;
 	let holding = 0;
 
-	const settle = (): void => {
-		if (!held && !holding) set(false);
-	};
+	const update = (): void => set(hovered || focused || held || holding !== 0);
 
 	const lift = (event: PointerEvent): void => {
 		if (event.pointerType !== 'touch') return;
 		held = false;
-		settle();
+		update();
 	};
 
 	return {
 		onpointerenter: (event) => {
-			if (event.pointerType !== 'touch') set(true);
+			if (event.pointerType === 'touch') return;
+			hovered = true;
+			update();
 		},
 		onpointerleave: (event) => {
-			if (event.pointerType !== 'touch') set(false);
+			if (event.pointerType === 'touch') return;
+			hovered = false;
+			update();
 		},
 		onpointerdown: (event) => {
 			if (event.pointerType !== 'touch') return;
 			held = true;
-			set(true);
 			clearTimeout(holding);
 			holding = window.setTimeout(() => {
 				holding = 0;
-				settle();
+				update();
 			}, tapHoldMs);
+			update();
 		},
 		onpointerup: lift,
 		onpointercancel: lift,
-		onfocus: () => set(true),
-		onblur: () => set(false)
+		onfocus: (event) => {
+			focused =
+				event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
+			update();
+		},
+		onblur: () => {
+			focused = false;
+			update();
+		}
 	};
 };

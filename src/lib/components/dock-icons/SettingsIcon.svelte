@@ -244,8 +244,18 @@
 		}
 	}
 
-	/* State icons still change state under reduced motion, just instantly */
+	/* State icons still change state under reduced motion, just instantly. Follows
+	   the dock's Reduce motion switch (--motion, see global.css), with the system
+	   setting as a fallback for browsers without style queries. */
 	@media (prefers-reduced-motion: reduce) {
+		.ico :global(*) {
+			transition-duration: 0s !important;
+			transition-delay: 0s !important;
+			animation: none !important;
+		}
+	}
+
+	@container style(--motion: reduce) {
 		.ico :global(*) {
 			transition-duration: 0s !important;
 			transition-delay: 0s !important;

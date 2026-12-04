@@ -1,3 +1,5 @@
+import { settings } from '#lib/components/dock/settings.svelte.js';
+
 type Vec3 = [number, number, number];
 
 const RAD = Math.PI / 180;
@@ -79,7 +81,8 @@ export const createCubeSpin = (
 	draw: (d: string) => void,
 	{ stiffness = 140, damping = 19, exitMs = 160 }: SpinOptions = {}
 ): CubeSpin => {
-	const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	/* The dock's Reduce motion switch, which falls back to the system setting. */
+	const reduced = (): boolean => settings.reduceMotion;
 	let x = 0;
 	let v = 0;
 	let target = 0;

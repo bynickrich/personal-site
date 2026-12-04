@@ -261,7 +261,24 @@
 		--dl: 60ms;
 	}
 
+	/* The dock's Reduce motion switch (--motion, see global.css), with the system
+	   setting as a fallback for browsers without style queries. */
 	@media (prefers-reduced-motion: reduce) {
+		.ico :global(*) {
+			transform: none !important;
+			animation: none !important;
+		}
+		.home .door,
+		.about .fig {
+			opacity: 0 !important;
+		}
+		.home .house,
+		.about .bust {
+			opacity: 1 !important;
+		}
+	}
+
+	@container style(--motion: reduce) {
 		.ico :global(*) {
 			transform: none !important;
 			animation: none !important;
