@@ -1,10 +1,10 @@
 import type { Attachment } from 'svelte/attachments';
 
 /*
- * Keycap grain, ported from the Pencil grain-fx.glsl shader: the same hash, the
+ * Page grain, ported from the Pencil grain-fx.glsl shader: the same hash, the
  * same 1.8× cell scale in device pixels and the same red/blue chroma split. The
  * shader ran per frame over the whole object; here the noise renders once into a
- * tile that CSS layers onto each surface with `background-blend-mode: overlay`.
+ * tile that global.css lays over the whole page with `mix-blend-mode: overlay`.
  * Overlay changes darker pixels less, which stands in for the shader's
  * luminance weighting.
  */
@@ -56,8 +56,9 @@ const renderTile = (): Promise<Blob | null> => {
 /**
  * Renders the tile once the page is idle and exposes it to CSS on the element as
  * `--grain` (an image) and `--grain-size` (one device pixel per tile pixel).
- * Nothing shows before then; the surfaces are complete without it. The size
- * follows devicePixelRatio (zoom, moving to another display).
+ * The root layout applies it to <html>, so every overlay can use it. Nothing
+ * shows before then; the page is complete without it. The size follows
+ * devicePixelRatio (zoom, moving to another display).
  */
 export const grain: Attachment<HTMLElement> = (node) => {
 	let url: string | null = null;

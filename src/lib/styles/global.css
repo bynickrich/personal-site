@@ -64,6 +64,26 @@ body {
 	font-weight: 400;
 }
 
+/*
+ * Grain over the whole page, dock included: one fixed layer blended with
+ * overlay, so surfaces don't each need it. The tile comes from grain.ts on
+ * <html>; until it renders this layer is empty. The settings popover sits in
+ * the top layer, above this, so it carries its own copy.
+ */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	background: var(--grain, none) 0 0 / var(--grain-size, 128px);
+	mix-blend-mode: overlay;
+	pointer-events: none;
+
+	@media (forced-colors: active) {
+		display: none;
+	}
+}
+
 /* Hide content visually but keep it in the accessibility tree. */
 .visually-hidden {
 	clip-path: inset(50%);

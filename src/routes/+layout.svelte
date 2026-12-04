@@ -4,8 +4,12 @@
 
 	import favicon from '#lib/assets/mark.svg';
 	import Dock from '#lib/components/dock/Dock.svelte';
+	import { grain } from '#lib/grain.js';
 
 	let { children } = $props();
+
+	/* One grain tile for the whole page; global.css and the settings popover overlay it. */
+	$effect(() => grain(document.documentElement));
 </script>
 
 <svelte:head>

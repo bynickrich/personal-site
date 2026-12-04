@@ -18,10 +18,11 @@
 <!--
 	Segmented Control: a native radio group, so arrow keys move between options and
 	the group is a single tab stop. The radios are visually hidden; each label is a
-	segment.
+	segment, and one raised thumb slides under the checked one.
 -->
 <fieldset class="control">
 	<legend class="visually-hidden">Theme</legend>
+	<span class="thumb" aria-hidden="true"></span>
 	{#each options as option (option.value)}
 		<label class="segment">
 			<input
@@ -43,8 +44,15 @@
 </fieldset>
 
 <style>
-	/* A recessed 40px track (32px segments + 4px inset), like the dock channel. */
+	/*
+	 * A recessed 40px track (32px segments + 4px inset), like the dock channel.
+	 * --index follows the checked radio through :has(), so the thumb is right
+	 * before hydration and without JS.
+	 */
 	.control {
+		--index: 0;
+
+		position: relative;
 		display: flex;
 		margin: 0;
 		padding: 3px;
@@ -53,25 +61,52 @@
 		background: #0e0e10;
 		box-shadow: inset 0 1px 4px #00000080;
 		min-inline-size: 0;
+
+		&:has([value='dark']:checked) {
+			--index: 1;
+		}
+
+		&:has([value='system']:checked) {
+			--index: 2;
+		}
+	}
+
+	/* Thumb: a raised keycap, one segment wide, 4px in from the track's edge. */
+	.thumb {
+		position: absolute;
+		inset-block: 3px;
+		inset-inline-start: 3px;
+		inline-size: calc((100% - 6px) / 3);
+		border-radius: 8px;
+		background: linear-gradient(#34343a, #2c2c31 18%, #25252a);
+		box-shadow: 0 2px 4px #00000052;
+		translate: calc(var(--index) * 100%) 0;
+
+		@media (forced-colors: active) {
+			border: 1px solid Highlight;
+		}
+	}
+
+	/* The thumb slides only with motion on; otherwise it jumps to the new option. */
+	@container style(--motion: full) {
+		.thumb {
+			transition: translate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
 	}
 
 	.segment {
+		position: relative;
 		display: flex;
 		flex: 1;
 		gap: 8px;
 		align-items: center;
 		block-size: 32px;
 		padding-inline: 12px;
-		border: 1px solid transparent;
 		border-radius: 8px;
 		color: var(--color-text-muted);
 		font: 400 12px/16px var(--font-sans);
 		cursor: pointer;
-		transition:
-			color 160ms ease-out,
-			background-color 160ms ease-out,
-			border-color 160ms ease-out,
-			box-shadow 160ms ease-out;
+		transition: color 160ms ease-out;
 
 		svg {
 			flex: none;
@@ -87,11 +122,8 @@
 			}
 		}
 
-		/* Selected: a raised keycap, with the icon lit ember. */
+		/* Selected: the label brightens and the icon lights ember; the thumb is under it. */
 		&:has(:checked) {
-			border-color: #ffffff0a;
-			background: linear-gradient(#34343a, #2c2c31 18%, #25252a);
-			box-shadow: 0 2px 4px #00000052;
 			color: var(--color-text);
 			font-weight: 500;
 
@@ -106,10 +138,6 @@
 		}
 
 		@media (forced-colors: active) {
-			&:has(:checked) {
-				border-color: Highlight;
-			}
-
 			svg {
 				fill: CanvasText;
 			}

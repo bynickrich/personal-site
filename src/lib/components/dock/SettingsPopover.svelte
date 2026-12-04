@@ -62,10 +62,7 @@
 		padding: 8px;
 		border: 0;
 		border-radius: 20px;
-		background:
-			var(--grain, none) 0 0 / var(--grain-size, 128px),
-			#202024;
-		background-blend-mode: overlay, normal;
+		background: #202024;
 		box-shadow:
 			inset 0 0 0 1px #ffffff0d,
 			0 12px 32px #00000059;
@@ -92,6 +89,22 @@
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
+		}
+	}
+
+	/* The popover is in the top layer, above the page grain (global.css), so it
+	   lays the same grain over itself and everything in it. */
+	.popover::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--grain, none) 0 0 / var(--grain-size, 128px);
+		mix-blend-mode: overlay;
+		pointer-events: none;
+
+		@media (forced-colors: active) {
+			display: none;
 		}
 	}
 

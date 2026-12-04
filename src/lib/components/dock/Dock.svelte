@@ -2,7 +2,6 @@
 	import { navigating, page } from '$app/state';
 
 	import DockKey from './DockKey.svelte';
-	import { grain } from './grain';
 	import { keyIcons, type KeyIconName } from './icons';
 	import { pressable } from './pressable';
 	import SettingsPopover from './SettingsPopover.svelte';
@@ -34,7 +33,7 @@
 	let settingsOpen = $state(false);
 </script>
 
-<nav class="dock" aria-label="Primary" {@attach grain}>
+<nav class="dock" aria-label="Primary">
 	<div class="module">
 		<div class="channel">
 			<ul class="keys" role="list">
@@ -110,20 +109,11 @@
 		margin-inline: auto;
 	}
 
-	/* Grain (grain.ts) is the top layer of every surface, blended with overlay. */
-	.module,
-	.channel,
-	.dock :global(.keycap) {
-		background-blend-mode: overlay, normal;
-	}
-
 	/* Dock Module: the machined body. Strokes are inset rings, inside the box as in Pencil. */
 	.module {
 		padding: 4px;
 		border-radius: 20px;
-		background:
-			var(--grain, none) 0 0 / var(--grain-size, 128px),
-			#202024;
+		background: #202024;
 		box-shadow:
 			inset 0 0 0 1px #ffffff0d,
 			0 8px 24px #00000047;
@@ -140,9 +130,7 @@
 		align-items: center;
 		padding: 4px;
 		border-radius: 16px;
-		background:
-			var(--grain, none) 0 0 / var(--grain-size, 128px),
-			#0e0e10;
+		background: #0e0e10;
 		box-shadow:
 			inset 0 0 0 1px #00000066,
 			inset 0 1px 4px #00000080;
@@ -190,9 +178,7 @@
 			/* No stroke: Pencil's 1px light ring read as a bright edge on the dark caps. */
 			border: 0;
 			border-radius: 12px;
-			background:
-				var(--grain, none) 0 0 / var(--grain-size, 128px),
-				linear-gradient(var(--key-top), var(--key-mid) 18%, var(--key-bottom));
+			background: linear-gradient(var(--key-top), var(--key-mid) 18%, var(--key-bottom));
 			box-shadow: 0 2px 4px #00000052;
 			color: var(--color-icon);
 			cursor: pointer;
