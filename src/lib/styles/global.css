@@ -53,6 +53,9 @@ html {
 	   keeps pinch zoom and browser zoom working. */
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
+	/* No rubber-band bounce (Safari) or scroll chaining at the page's ends: the
+	   fixed dock stays put against the edge. Also turns off pull-to-refresh. */
+	overscroll-behavior: none;
 	/* Keep focused elements clear of the fixed dock (WCAG 2.4.11). */
 	scroll-padding-block-end: calc(var(--dock-clearance) + env(safe-area-inset-bottom, 0px));
 }

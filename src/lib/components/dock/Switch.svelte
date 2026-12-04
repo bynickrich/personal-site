@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { settingsIcons } from './icons';
+	import SettingsIcon, { type SettingsIconName } from '../dock-icons/SettingsIcon.svelte';
 
 	interface Props {
 		label: string;
-		icon: keyof typeof settingsIcons;
+		icon: SettingsIconName;
 		checked: boolean;
 		onchange: (checked: boolean) => void;
 	}
@@ -21,7 +21,8 @@
 <!-- Settings Row: a 40px row; the whole row is the label, so it's all clickable. -->
 <label class="row">
 	<span class="text">
-		<svg viewBox="0 0 16 16" aria-hidden="true"><path d={settingsIcons[icon]} /></svg>
+		<!-- The icon follows the switch: it animates to "on" as the switch turns on. -->
+		<span class="icon"><SettingsIcon {icon} active={checked} /></span>
 		{label}
 	</span>
 	<input
@@ -50,10 +51,9 @@
 		color: var(--color-text);
 		font: 400 14px/16px var(--font-sans);
 
-		svg {
-			inline-size: 16px;
-			block-size: 16px;
-			fill: var(--color-icon);
+		.icon {
+			display: flex;
+			color: var(--color-icon);
 		}
 	}
 

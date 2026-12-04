@@ -36,7 +36,7 @@
 	<p class="title" id="{id}-title">Settings</p>
 	<Switch
 		label="Sound"
-		icon="volumeUp"
+		icon="sound"
 		checked={dockSound.enabled}
 		onchange={(on) => dockSound.setEnabled(on)}
 	/>

@@ -1,11 +1,11 @@
 <script lang="ts">
+	import SettingsIcon, { type SettingsIconName } from '../dock-icons/SettingsIcon.svelte';
 	import { dockSound } from './dock-sound.svelte';
-	import { settingsIcons } from './icons';
 	import { settings, type Theme } from './settings.svelte';
 
-	const options: { value: Theme; label: string; icon: keyof typeof settingsIcons }[] = [
-		{ value: 'light', label: 'Light', icon: 'lightMode' },
-		{ value: 'dark', label: 'Dark', icon: 'darkMode' },
+	const options: { value: Theme; label: string; icon: SettingsIconName }[] = [
+		{ value: 'light', label: 'Light', icon: 'light' },
+		{ value: 'dark', label: 'Dark', icon: 'dark' },
 		{ value: 'system', label: 'Auto', icon: 'auto' }
 	];
 
@@ -33,7 +33,9 @@
 				checked={settings.theme === option.value}
 				onchange={() => choose(option.value)}
 			/>
-			<svg viewBox="0 0 16 16" aria-hidden="true"><path d={settingsIcons[option.icon]} /></svg>
+			<span class="icon">
+				<SettingsIcon icon={option.icon} active={settings.theme === option.value} />
+			</span>
 			{option.label}
 			{#if option.value === 'system'}
 				<!-- "Auto" names what it resolves to now (dark-mode-toggle guidance). -->
@@ -112,12 +114,11 @@
 		cursor: pointer;
 		transition: color 160ms ease-out;
 
-		svg {
+		.icon {
+			display: flex;
 			flex: none;
-			inline-size: 16px;
-			block-size: 16px;
-			fill: light-dark(#7a7770, #6f6d68);
-			transition: fill 160ms ease-out;
+			color: light-dark(#7a7770, #6f6d68);
+			transition: color 160ms ease-out;
 		}
 
 		@media (hover: hover) {
@@ -131,8 +132,8 @@
 			color: var(--color-text);
 			font-weight: 500;
 
-			svg {
-				fill: var(--color-ember);
+			.icon {
+				color: var(--color-ember);
 			}
 		}
 
@@ -142,8 +143,8 @@
 		}
 
 		@media (forced-colors: active) {
-			svg {
-				fill: CanvasText;
+			.icon {
+				color: CanvasText;
 			}
 		}
 	}
