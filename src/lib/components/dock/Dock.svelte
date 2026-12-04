@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { navigating, page } from '$app/state';
 
+	import DockIcon, { type DockIconName } from '../dock-icons/DockIcon.svelte';
 	import DockKey from './DockKey.svelte';
-	import { keyIcons, type KeyIconName } from './icons';
 	import { pressable } from './pressable';
 	import SettingsPopover from './SettingsPopover.svelte';
 
 	interface DockLink {
 		href: string;
 		label: string;
-		icon: KeyIconName;
+		icon: DockIconName;
 	}
 
 	const links: DockLink[] = [
 		{ href: '/', label: 'Home', icon: 'home' },
 		{ href: '/work', label: 'Work', icon: 'work' },
-		{ href: '/about', label: 'About', icon: 'person' },
-		{ href: '/contact', label: 'Contact', icon: 'mail' }
+		{ href: '/about', label: 'About', icon: 'about' },
+		{ href: '/contact', label: 'Contact', icon: 'contact' }
 	];
 
 	/* Home matches exactly; section keys stay lit on their child routes. */
@@ -31,6 +31,8 @@
 
 	const SETTINGS_ID = 'dock-settings';
 	let settingsOpen = $state(false);
+	/* The Settings key owns its icon's hover/focus state, like DockKey. */
+	let settingsActive = $state(false);
 </script>
 
 <nav class="dock" aria-label="Primary">
@@ -54,9 +56,13 @@
 				popovertarget={SETTINGS_ID}
 				aria-expanded={settingsOpen}
 				data-open={settingsOpen ? '' : undefined}
+				onpointerenter={() => (settingsActive = true)}
+				onpointerleave={() => (settingsActive = false)}
+				onfocus={() => (settingsActive = true)}
+				onblur={() => (settingsActive = false)}
 				{@attach pressable}
 			>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={keyIcons.settings} /></svg>
+				<DockIcon icon="settings" active={settingsActive} />
 				<span class="visually-hidden">Settings</span>
 			</button>
 		</div>
@@ -126,6 +132,10 @@
 		--dock-window-bottom: light-dark(#00000008, #ffffff05);
 		--dock-window-rim: light-dark(#00000014, #ffffff0d);
 		--dock-window-sheen: light-dark(#ffffffb3, #ffffff0f);
+		/* DockIcon: at rest it takes the key's colour (rest, hover, lit, open);
+		   hovered or focused it inks up. */
+		--dock-rest: currentColor;
+		--dock-ink: var(--color-text);
 
 		position: fixed;
 		inset-inline: 0;
@@ -193,6 +203,7 @@
 			--key-bottom: var(--dock-key-bottom);
 
 			position: relative;
+			isolation: isolate;
 			display: grid;
 			place-items: center;
 			inline-size: 48px;
@@ -212,12 +223,6 @@
 				--key-bottom 120ms ease-out,
 				box-shadow 120ms ease-out,
 				color 120ms ease-out;
-
-			svg {
-				inline-size: 24px;
-				block-size: 24px;
-				fill: currentColor;
-			}
 
 			@media (hover: hover) {
 				&:hover {
@@ -244,6 +249,7 @@
 
 			/* Lit: the icon warms and picks up a little of the ember glow. */
 			&[data-lit] {
+				--dock-ink: var(--dock-key-lit);
 				color: var(--dock-key-lit);
 
 				svg {

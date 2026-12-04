@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { keyIcons, type KeyIconName } from './icons';
+	import DockIcon, { type DockIconName } from '../dock-icons/DockIcon.svelte';
 	import { pressable } from './pressable';
 
 	interface Props {
 		href: string;
 		label: string;
-		icon: KeyIconName;
+		icon: DockIconName;
 		/** The page currently shown: drives aria-current. */
 		current: boolean;
 		/** The navigation target: drives the active look, so it reacts on click. */
@@ -13,6 +13,10 @@
 	}
 
 	let { href, label, icon, current, lit }: Props = $props();
+
+	/* Hover/focus lives here, not in DockIcon, so a pointer sweeping across the
+	   dock retargets each icon mid-motion. */
+	let active = $state(false);
 </script>
 
 <a
@@ -20,10 +24,14 @@
 	{href}
 	aria-current={current ? 'page' : undefined}
 	data-lit={lit ? '' : undefined}
+	onpointerenter={() => (active = true)}
+	onpointerleave={() => (active = false)}
+	onfocus={() => (active = true)}
+	onblur={() => (active = false)}
 	{@attach pressable}
 >
 	<span class="flood" aria-hidden="true"></span>
-	<svg viewBox="0 0 24 24" aria-hidden="true"><path d={keyIcons[icon]} /></svg>
+	<DockIcon {icon} {active} />
 	<span class="window" aria-hidden="true"></span>
 	<span class="visually-hidden">{label}</span>
 </a>
@@ -67,14 +75,11 @@
 	.flood {
 		position: absolute;
 		inset: 0;
+		/* Under the icon, above the key's face (the keycap isolates its stacking). */
+		z-index: -1;
 		border-radius: 12px;
 		background: radial-gradient(60% 45% at 50% 88%, #ff5a3638, #ff5a3610 45%, #ff5a3600);
 		pointer-events: none;
-	}
-
-	/* Keep the icon above the flood. */
-	svg {
-		position: relative;
 	}
 
 	.window::after,
