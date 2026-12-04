@@ -133,6 +133,16 @@ class DockSound {
 		this.release(NEUTRAL_VOICE);
 	}
 
+	/**
+	 * The shared audio context and output for other synthesized sounds (the
+	 * Wilhelmus), so they follow the same mute switch.
+	 * Null while sound is off. Call it from a user gesture.
+	 */
+	channel(): { ctx: AudioContext; output: GainNode } | null {
+		const audio = this.#ready();
+		return audio && { ctx: audio.ctx, output: audio.output };
+	}
+
 	#apply(enabled: boolean): void {
 		this.enabled = enabled;
 	}

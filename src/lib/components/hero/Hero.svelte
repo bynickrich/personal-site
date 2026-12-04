@@ -1,9 +1,6 @@
 <script lang="ts">
 	import stack from '#lib/assets/hero-stack.svg';
 
-	/* The column indices drawn over the grid; columns past --grid-columns are hidden. */
-	const columns = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
-
 	/*
 	 * Pencil "Hero F8": the stack's labels, top to bottom. `y` is the centre of each
 	 * label row in the art's coordinates (the leader lines sit on it).
@@ -23,15 +20,7 @@
 	];
 </script>
 
-<p class="wordmark">Nick Richardson</p>
-
 <section class="hero" aria-labelledby="hero-title">
-	<div class="columns" aria-hidden="true">
-		{#each columns as column (column)}
-			<span>{column}</span>
-		{/each}
-	</div>
-
 	<div class="statement">
 		<p class="eyebrow">Design engineer · 10 years</p>
 		<!-- Pencil's line breaks: three lines from sm, four on phones. -->
@@ -73,25 +62,7 @@
 	 * mobile 390). The hero sits on the page grid: statement and stack side by side
 	 * from lg, stacked below it, with the facts table across the bottom.
 	 */
-	.wordmark {
-		grid-column: 1 / -1;
-		justify-self: center;
-		margin-block-start: 24px;
-		font: 400 22px/32px var(--font-serif);
-
-		@media (width >= 768px) {
-			margin-block-start: 32px;
-			font-size: 24px;
-		}
-
-		@media (width >= 1024px) {
-			margin-block-start: 40px;
-		}
-	}
-
 	.hero {
-		--rule: light-dark(#18181b0f, #ffffff0a);
-
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
@@ -109,68 +80,23 @@
 		}
 	}
 
-	/* Column Grid: a hairline at the start of each column and one at the grid's end,
-	   with its index at the top. Purely decorative. */
-	.columns {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-row: 1 / -1;
-		grid-template-columns: subgrid;
-		border-inline-end: 1px solid var(--rule);
-		pointer-events: none;
-
-		span {
-			padding-inline-start: 8px;
-			border-inline-start: 1px solid var(--rule);
-			color: var(--color-text-faint);
-			font: 400 10px/16px var(--font-mono);
-			letter-spacing: 1px;
-		}
-
-		/* One index per column of the current grid (4, 6, 8, then 12). */
-		span:nth-child(n + 5) {
-			display: none;
-		}
-
-		@media (width >= 640px) {
-			span:nth-child(-n + 6) {
-				display: block;
-			}
-		}
-
-		@media (width >= 768px) {
-			span:nth-child(-n + 8) {
-				display: block;
-			}
-		}
-
-		@media (width >= 1024px) {
-			span:nth-child(n) {
-				display: block;
-			}
-		}
-
-		@media (forced-colors: active) {
-			display: none;
-		}
-	}
-
 	.statement {
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		grid-column: 1 / -1;
 		grid-row: 1;
+		/* The eyebrow lands where About's does (Pencil: 96 / 136 / 120px down). */
 		padding-block-start: 24px;
 
 		@media (width >= 768px) {
 			gap: 24px;
-			padding-block-start: 32px;
+			padding-block-start: 56px;
 		}
 
 		@media (width >= 1024px) {
 			grid-column: 1 / 7;
-			padding-block-start: 72px;
+			padding-block-start: 24px;
 		}
 	}
 

@@ -29,7 +29,9 @@
 		   32px breathing room. Used for main padding and scroll-padding. */
 		--dock-clearance: calc(var(--dock-height) + var(--dock-offset) + 32px);
 
-		--container-max: 1296px;
+		/* Pencil frames: 1200 content at 1440 (120px margins), 688 at 768 (40px),
+		   350 at 390 (20px). */
+		--container-max: 1200px;
 		--grid-columns: 4; /* xs */
 		--grid-margin: 20px;
 		--grid-gutter: 16px;
@@ -43,7 +45,7 @@
 
 		@media (width >= 768px) /* md */ {
 			--grid-columns: 8;
-			--grid-margin: 32px;
+			--grid-margin: 40px;
 			--grid-gutter: 24px;
 			--dock-offset: 16px;
 		}
@@ -56,10 +58,7 @@
 			--grid-margin: 64px;
 		}
 
-		/* desktop: 1440 − 2 × 72 = 1296, exactly --container-max. Past that (2xl) the
-		   container stops growing and the margins absorb the extra width. */
-		@media (width >= 1440px) /* desktop */ {
-			--grid-margin: 72px;
-		}
+		/* From ~1330px the container reaches --container-max (1200) and the margins
+		   absorb the rest: 120px at the 1440 desktop frame. */
 	}
 }
