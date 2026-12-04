@@ -174,6 +174,9 @@ export const roles: readonly Role[] = [
 	}
 ];
 
+/** The oldest role's fade: the floor PastRole's text recedes to. */
+export const OLDEST_FADE = Math.min(...roles.map((role) => role.fade));
+
 export const tools: readonly string[] = ['Figma / Pencil', 'React', 'Svelte', 'TypeScript', 'CSS'];
 
 export interface Sector {

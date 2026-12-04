@@ -2,9 +2,12 @@
 	A past role is a disclosure: the title is the button, stretched over the whole
 	row so anywhere is a tap target. Open rows come up to full strength and their
 	details (dates, place, summary) slide down.
+
+	Older roles recede (Pencil fades them 75% → 45%). The rail, flag and divider
+	take the full fade; the text only fades to a 4.5:1 floor, so it stays AA.
 -->
 <script lang="ts">
-	import type { Role } from '../content';
+	import { OLDEST_FADE, type Role } from '../content';
 	import { formatSpan, type History } from './history.svelte';
 
 	interface Props {
@@ -16,11 +19,14 @@
 
 	const open = $derived(history.isOpen(role.id));
 	const detailsId = $derived(`role-${role.id}`);
+	/* How far the text recedes toward its floor: 0% for the newest, 100% the oldest. */
+	const recede = $derived(Math.round(((1 - role.fade) / (1 - OLDEST_FADE)) * 100));
 </script>
 
 <li
 	class={['role', open && 'open']}
 	style:--fade={role.fade}
+	style:--recede="{recede}%"
 	onpointerenter={(event) => history.enter(role.id, event)}
 	onpointerleave={() => history.leave(role.id)}
 >
@@ -56,20 +62,26 @@
 	/* Phones stack (no rail); tablet year 104 · rail 24 · content · flag 72;
 	   desktop year 156 · rail 54 · content 768 · flag. */
 	.role {
+		/* Text at full strength, and the AA floor it recedes to (4.69 / 4.67:1). */
+		--ink-floor: light-dark(#65635d, #85837d);
+		--ink: color-mix(in srgb, var(--color-text-muted), var(--ink-floor) var(--recede, 0%));
+		--strength: var(--fade, 1);
+
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		padding-block: 24px;
-		box-shadow: inset 0 -1px var(--rule);
-		opacity: var(--fade, 1);
+		box-shadow: inset 0 -1px
+			color-mix(in srgb, var(--rule) calc(var(--strength) * 100%), transparent);
 
 		&:last-child {
 			box-shadow: none;
 		}
 
 		&:is(:hover, .open) {
-			opacity: 1;
+			--ink: var(--color-text-muted);
+			--strength: 1;
 		}
 
 		&:has(.toggle:focus-visible) {
@@ -93,7 +105,7 @@
 	.year {
 		display: flex;
 		flex-direction: column;
-		color: var(--color-text-muted);
+		color: var(--ink);
 		font: 400 11px/16px var(--font-mono);
 		letter-spacing: 1.5px;
 		text-transform: uppercase;
@@ -108,6 +120,7 @@
 		margin-block-start: 8.5px;
 		border: 1px solid var(--color-text-muted);
 		border-radius: 50%;
+		opacity: var(--strength);
 
 		@media (width >= 768px) {
 			display: block;
@@ -121,7 +134,7 @@
 	}
 
 	h3 {
-		color: var(--color-text-muted);
+		color: var(--ink);
 		font-size: 1.5rem;
 		font-style: italic;
 		line-height: 1.333;
@@ -166,7 +179,7 @@
 		flex: none;
 		inline-size: 10px;
 		block-size: 10px;
-		color: var(--color-text-muted);
+		color: var(--ink);
 
 		&::before,
 		&::after {
@@ -191,7 +204,7 @@
 	}
 
 	.org {
-		color: var(--color-text-muted);
+		color: var(--ink);
 		font-size: 0.875rem;
 		line-height: 1.714;
 	}
@@ -235,8 +248,10 @@
 		line-height: 1.6;
 	}
 
+	/* Decorative (aria-hidden, repeats the org line): faint, and fades fully. */
 	.flag {
 		color: var(--color-text-faint);
+		opacity: var(--strength);
 		font: 400 9px/16px var(--font-mono);
 		letter-spacing: 1.5px;
 		text-transform: uppercase;
@@ -244,6 +259,18 @@
 
 	@container style(--motion: full) {
 		.role {
+			transition: box-shadow 200ms var(--ease);
+		}
+
+		.year,
+		h3,
+		.org,
+		.icon {
+			transition: color 200ms var(--ease);
+		}
+
+		.rail,
+		.flag {
 			transition: opacity 200ms var(--ease);
 		}
 
