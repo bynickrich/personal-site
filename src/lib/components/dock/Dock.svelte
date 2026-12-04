@@ -3,6 +3,7 @@
 
 	import DockIcon, { type DockIconName } from '../dock-icons/DockIcon.svelte';
 	import DockKey from './DockKey.svelte';
+	import { hoverHandlers } from './hover';
 	import { pressable } from './pressable';
 	import SettingsPopover from './SettingsPopover.svelte';
 
@@ -56,10 +57,7 @@
 				popovertarget={SETTINGS_ID}
 				aria-expanded={settingsOpen}
 				data-open={settingsOpen ? '' : undefined}
-				onpointerenter={() => (settingsActive = true)}
-				onpointerleave={() => (settingsActive = false)}
-				onfocus={() => (settingsActive = true)}
-				onblur={() => (settingsActive = false)}
+				{...hoverHandlers((on) => (settingsActive = on))}
 				{@attach pressable}
 			>
 				<DockIcon icon="settings" active={settingsActive} />
@@ -141,6 +139,17 @@
 		inset-inline: 0;
 		inset-block-end: max(var(--dock-offset), env(safe-area-inset-bottom, 0px));
 		z-index: 10;
+		/*
+		 * Touch, for iOS Safari: rapid taps across keys mustn't double-tap zoom; a
+		 * long press holds the key (pressable) rather than raising the link preview
+		 * or selecting the hidden labels; and no grey tap flash over the keycaps.
+		 * The Settings popover is inside .dock, so it inherits all but touch-action.
+		 */
+		touch-action: manipulation;
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-tap-highlight-color: transparent;
 		isolation: isolate;
 		inline-size: fit-content;
 		margin-inline: auto;
@@ -216,7 +225,6 @@
 			box-shadow: var(--dock-key-raised);
 			color: var(--color-icon);
 			cursor: pointer;
-			-webkit-tap-highlight-color: transparent;
 			transition:
 				--key-top 120ms ease-out,
 				--key-mid 120ms ease-out,

@@ -9,7 +9,13 @@
 		display: grid;
 		grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
 		column-gap: var(--grid-gutter);
-		inline-size: min(100% - 2 * var(--grid-margin), var(--container-max));
+		/* With viewport-fit=cover, a landscape iPhone reports its notch and home
+		   indicator as side insets that outgrow the margins: keep content clear. */
+		inline-size: min(
+			100% - max(var(--grid-margin), env(safe-area-inset-left, 0px)) -
+				max(var(--grid-margin), env(safe-area-inset-right, 0px)),
+			var(--container-max)
+		);
 		margin-inline: auto;
 	}
 

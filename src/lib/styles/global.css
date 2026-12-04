@@ -49,6 +49,10 @@
 }
 
 html {
+	/* iOS Safari enlarges text when a phone turns to landscape. 100% (not none)
+	   keeps pinch zoom and browser zoom working. */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	/* Keep focused elements clear of the fixed dock (WCAG 2.4.11). */
 	scroll-padding-block-end: calc(var(--dock-clearance) + env(safe-area-inset-bottom, 0px));
 }

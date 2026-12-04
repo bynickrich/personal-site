@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DockIcon, { type DockIconName } from '../dock-icons/DockIcon.svelte';
+	import { hoverHandlers } from './hover';
 	import { pressable } from './pressable';
 
 	interface Props {
@@ -24,10 +25,7 @@
 	{href}
 	aria-current={current ? 'page' : undefined}
 	data-lit={lit ? '' : undefined}
-	onpointerenter={() => (active = true)}
-	onpointerleave={() => (active = false)}
-	onfocus={() => (active = true)}
-	onblur={() => (active = false)}
+	{...hoverHandlers((on) => (active = on))}
 	{@attach pressable}
 >
 	<span class="flood" aria-hidden="true"></span>

@@ -68,6 +68,8 @@
 			0 12px 32px var(--dock-body-shadow);
 		color: var(--color-text);
 		overflow: visible;
+		/* touch-action doesn't inherit from .dock (see Dock.svelte). */
+		touch-action: manipulation;
 
 		/* Closed (and exit) state. Fade only by default; the rise is added below
 		   when motion is on (animate-to-from-top-layer guidance). */
