@@ -2,4 +2,4 @@
 	<title>About - NR</title>
 </svelte:head>
 
-<h2>About</h2>
+<h1>About</h1>

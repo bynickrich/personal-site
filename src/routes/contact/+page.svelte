@@ -2,4 +2,4 @@
 	<title>Contact - NR</title>
 </svelte:head>
 
-<h2>Contact</h2>
+<h1>Contact</h1>

@@ -2,4 +2,4 @@
 	<title>Work - NR</title>
 </svelte:head>
 
-<h2>Work</h2>
+<h1>Work</h1>
