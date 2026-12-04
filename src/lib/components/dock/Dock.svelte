@@ -65,7 +65,8 @@
 </nav>
 
 <style>
-	/* Registered so the keycap gradient stops interpolate instead of snapping. */
+	/* Registered so the keycap gradient stops interpolate instead of snapping. The
+	   initial values can't be light-dark(), so .keycap sets the themed ones. */
 	@property --key-top {
 		syntax: '<color>';
 		inherits: true;
@@ -90,8 +91,42 @@
 	 * 288×64 dock.
 	 */
 	.dock {
-		/* A dark, machined object on either theme: page tokens inside resolve dark. */
-		color-scheme: dark;
+		/*
+		 * Dock palette, light-dark(light, dark), shared with the Settings popover and
+		 * its controls (they're inside .dock, so they inherit these). Dark is the Pencil
+		 * board. Light is a ceramic version on the cream page: a pale body, a warm
+		 * recessed channel and white keycaps, with the same ember for the lit state.
+		 */
+		--dock-body: light-dark(#fbfaf7, #202024);
+		--dock-body-ring: light-dark(#0000000f, #ffffff0d);
+		--dock-body-shadow: light-dark(#3a2c1f24, #00000047);
+		--dock-recess: light-dark(#dad5ca, #0e0e10);
+		--dock-recess-ring: light-dark(#0000001f, #00000066);
+		--dock-recess-shadow: light-dark(#3a2c1f38, #00000080);
+		--dock-groove-shade: light-dark(#00000024, #000000a6);
+		--dock-groove-light: light-dark(#ffffffe6, #ffffff12);
+		--dock-key-top: light-dark(#ffffff, #34343a);
+		--dock-key-mid: light-dark(#fcfbf8, #2c2c31);
+		--dock-key-bottom: light-dark(#ebe7df, #25252a);
+		/*
+		 * Raised: an edge and a 1px lip under a soft drop. White caps on a pale recess
+		 * need the edge and lip to read; dark caps don't (Pencil's light ring read as
+		 * a bright edge there), so those layers are transparent in dark.
+		 */
+		--dock-key-raised:
+			0 0 0 1px light-dark(#3a2c1f1f, transparent), 0 1px 0 light-dark(#3a2c1f29, transparent),
+			0 2px 4px light-dark(#3a2c1f38, #00000052);
+		/* Pressed: sunk below the channel tone, with an inner rim in light. */
+		--dock-key-sunk:
+			inset 0 0 0 1px light-dark(#3a2c1f1a, transparent),
+			inset 0 1px 4px light-dark(#3a2c1f52, #00000080);
+		--dock-key-lit: light-dark(#1d1410, #ffe9df);
+		/* Indicator Window glass: two gradient stops, its rim and top highlight. */
+		--dock-window-top: light-dark(#0000000f, #ffffff0a);
+		--dock-window-bottom: light-dark(#00000008, #ffffff05);
+		--dock-window-rim: light-dark(#00000014, #ffffff0d);
+		--dock-window-sheen: light-dark(#ffffffb3, #ffffff0f);
+
 		position: fixed;
 		inset-inline: 0;
 		inset-block-end: max(var(--dock-offset), env(safe-area-inset-bottom, 0px));
@@ -105,10 +140,10 @@
 	.module {
 		padding: 4px;
 		border-radius: 20px;
-		background: #202024;
+		background: var(--dock-body);
 		box-shadow:
-			inset 0 0 0 1px #ffffff0d,
-			0 8px 24px #00000047;
+			inset 0 0 0 1px var(--dock-body-ring),
+			0 8px 24px var(--dock-body-shadow);
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
@@ -122,10 +157,10 @@
 		align-items: center;
 		padding: 4px;
 		border-radius: 16px;
-		background: #0e0e10;
+		background: var(--dock-recess);
 		box-shadow:
-			inset 0 0 0 1px #00000066,
-			inset 0 1px 4px #00000080;
+			inset 0 0 0 1px var(--dock-recess-ring),
+			inset 0 1px 4px var(--dock-recess-shadow);
 	}
 
 	.keys {
@@ -141,8 +176,8 @@
 		background: linear-gradient(
 			to right,
 			transparent 5px,
-			#000000a6 5px 6px,
-			#ffffff12 6px 7px,
+			var(--dock-groove-shade) 5px 6px,
+			var(--dock-groove-light) 6px 7px,
 			transparent 7px
 		);
 	}
@@ -153,6 +188,10 @@
 	 */
 	.dock :global {
 		.keycap {
+			--key-top: var(--dock-key-top);
+			--key-mid: var(--dock-key-mid);
+			--key-bottom: var(--dock-key-bottom);
+
 			position: relative;
 			display: grid;
 			place-items: center;
@@ -163,7 +202,7 @@
 			border: 0;
 			border-radius: 12px;
 			background: linear-gradient(var(--key-top), var(--key-mid) 18%, var(--key-bottom));
-			box-shadow: 0 2px 4px #00000052;
+			box-shadow: var(--dock-key-raised);
 			color: var(--color-icon);
 			cursor: pointer;
 			-webkit-tap-highlight-color: transparent;
@@ -182,9 +221,9 @@
 
 			@media (hover: hover) {
 				&:hover {
-					--key-top: #3a3a40;
-					--key-mid: #313136;
-					--key-bottom: #29292e;
+					--key-top: light-dark(#ffffff, #3a3a40);
+					--key-mid: light-dark(#fdfcfa, #313136);
+					--key-bottom: light-dark(#f3f0ea, #29292e);
 					color: var(--color-text-soft);
 				}
 			}
@@ -196,16 +235,16 @@
 
 			/* Dock Key / active and / open. */
 			&:is([data-lit], [data-open], :active, [data-pressed]) {
-				--key-top: #1a1a1e;
-				--key-mid: #1b1b1f;
-				--key-bottom: #202024;
-				box-shadow: inset 0 1px 4px #00000080;
+				--key-top: light-dark(#d2ccc0, #1a1a1e);
+				--key-mid: light-dark(#d6d1c6, #1b1b1f);
+				--key-bottom: light-dark(#ddd8ce, #202024);
+				box-shadow: var(--dock-key-sunk);
 				color: var(--color-text);
 			}
 
 			/* Lit: the icon warms and picks up a little of the ember glow. */
 			&[data-lit] {
-				color: #ffe9df;
+				color: var(--dock-key-lit);
 
 				svg {
 					filter: drop-shadow(0 0 6px #ff5a3633);

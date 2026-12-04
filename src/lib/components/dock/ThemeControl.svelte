@@ -56,10 +56,10 @@
 		display: flex;
 		margin: 0;
 		padding: 3px;
-		border: 1px solid #00000066;
+		border: 1px solid var(--dock-recess-ring);
 		border-radius: 12px;
-		background: #0e0e10;
-		box-shadow: inset 0 1px 4px #00000080;
+		background: var(--dock-recess);
+		box-shadow: inset 0 1px 4px var(--dock-recess-shadow);
 		min-inline-size: 0;
 
 		&:has([value='dark']:checked) {
@@ -78,8 +78,12 @@
 		inset-inline-start: 3px;
 		inline-size: calc((100% - 6px) / 3);
 		border-radius: 8px;
-		background: linear-gradient(#34343a, #2c2c31 18%, #25252a);
-		box-shadow: 0 2px 4px #00000052;
+		background: linear-gradient(
+			var(--dock-key-top),
+			var(--dock-key-mid) 18%,
+			var(--dock-key-bottom)
+		);
+		box-shadow: var(--dock-key-raised);
 		translate: calc(var(--index) * 100%) 0;
 
 		@media (forced-colors: active) {
@@ -112,7 +116,7 @@
 			flex: none;
 			inline-size: 16px;
 			block-size: 16px;
-			fill: #6f6d68;
+			fill: light-dark(#7a7770, #6f6d68);
 			transition: fill 160ms ease-out;
 		}
 

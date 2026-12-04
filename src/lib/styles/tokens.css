@@ -2,9 +2,8 @@
 	:root {
 		/* Palette: light-dark(light, dark). Dark values are from the Pencil "Portfolio
 		   Ideation" file. Light values are provisional (the page colours inverted, all
-		   ≥ 4.5:1) until Pencil has a light theme. light-dark() resolves where a colour
-		   is used, so an element with `color-scheme: dark` (the dock) keeps the dark
-		   values on a light page. */
+		   ≥ 4.5:1) until Pencil has a light theme. The dock's own surfaces are in
+		   Dock.svelte. */
 		--color-bg: light-dark(#f4f1ea, #18181b);
 		--color-text: light-dark(#18181b, #f4f1ea);
 		--color-text-soft: light-dark(#3f3d39, #c9c6be);

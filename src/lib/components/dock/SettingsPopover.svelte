@@ -62,10 +62,10 @@
 		padding: 8px;
 		border: 0;
 		border-radius: 20px;
-		background: #202024;
+		background: var(--dock-body);
 		box-shadow:
-			inset 0 0 0 1px #ffffff0d,
-			0 12px 32px #00000059;
+			inset 0 0 0 1px var(--dock-body-ring),
+			0 12px 32px var(--dock-body-shadow);
 		color: var(--color-text);
 		overflow: visible;
 
@@ -140,8 +140,8 @@
 		margin-inline: 12px;
 		background: linear-gradient(
 			transparent 7px,
-			#000000a6 7px 8px,
-			#ffffff0f 8px 9px,
+			var(--dock-groove-shade) 7px 8px,
+			var(--dock-groove-light) 8px 9px,
 			transparent 9px
 		);
 	}

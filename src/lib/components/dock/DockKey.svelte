@@ -44,10 +44,10 @@
 		inline-size: 10px;
 		block-size: 3px;
 		border-radius: 1.5px;
-		background: linear-gradient(#ffffff0a, #ffffff05);
+		background: linear-gradient(var(--dock-window-top), var(--dock-window-bottom));
 		box-shadow:
-			inset 0 0 0 1px #ffffff0d,
-			inset 0 0.5px 0.5px #ffffff0f;
+			inset 0 0 0 1px var(--dock-window-rim),
+			inset 0 0.5px 0.5px var(--dock-window-sheen);
 		forced-color-adjust: none;
 
 		&::after {

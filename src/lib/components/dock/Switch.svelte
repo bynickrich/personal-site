@@ -67,10 +67,10 @@
 		margin: 0;
 		/* 3px + the 1px border = the 4px inset in Pencil. */
 		padding: 3px;
-		border: 1px solid #00000066;
+		border: 1px solid var(--dock-recess-ring);
 		border-radius: 12px;
-		background: #0e0e10;
-		box-shadow: inset 0 1px 4px #00000080;
+		background: var(--dock-recess);
+		box-shadow: inset 0 1px 4px var(--dock-recess-shadow);
 		cursor: pointer;
 		transition:
 			background-color 160ms ease-out,
@@ -81,10 +81,14 @@
 			inline-size: 16px;
 			block-size: 16px;
 			box-sizing: border-box;
-			border: 1px solid #ffffff0a;
+			border: 1px solid var(--dock-body-ring);
 			border-radius: 50%;
-			background: linear-gradient(#34343a, #2c2c31 18%, #25252a);
-			box-shadow: 0 2px 4px #00000052;
+			background: linear-gradient(
+				var(--dock-key-top),
+				var(--dock-key-mid) 18%,
+				var(--dock-key-bottom)
+			);
+			box-shadow: var(--dock-key-raised);
 		}
 
 		&:checked {
