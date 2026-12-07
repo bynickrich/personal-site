@@ -20,8 +20,6 @@
 	.wordmark {
 		grid-column: 1 / -1;
 		justify-self: center;
-		/* Pencil "Top Bar": 24px down (16px on desktop), so 24px clear the column
-		   indices beneath it (ColumnGrid: 80px tablet, 72px desktop). */
 		margin-block-start: 24px;
 		font: 400 20px/24px var(--font-serif);
 
