@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Nick Richardson — Design Engineer</title>
+	<link rel="stylesheet" href="site.css" />
+	<body id="home">
+		<header>
+			<img src="mark.svg/ukR1t.svg" width="56" height="56" alt="" />
+			<div><strong>Nick Richardson</strong><br />Design Engineer</div>
+			<a href="mailto:hello@bynickrich.com">hello@bynickrich.com ↗</a>
+		</header>
+		<main>
+			<section class="intro">
+				<h1>I design interfaces,<br />then ship them in code.</h1>
+				<div>
+					Ten years in product design. Four design systems shipped. I design and build React
+					components for PMI and Infinity.<br /><button data-open="about">More about me ↘</button>
+				</div>
+			</section>
+			<section id="work">
+				<div class="stage">
+					<article>
+						<small>01 / PMI　 2023 — NOW</small>
+						<h2>Catalyst 2.0</h2>
+						<p>
+							I audited 140 components across two brands and built shared primitives that teams can
+							release independently.
+						</p>
+						<button data-open="study">Read case study ↗</button>
+					</article>
+					<div class="sample">
+						<div class="preview">
+							<div id="example" role="group" aria-label="Release dialog demo">
+								<button id="close" aria-label="Close preview">×</button
+								><strong>Publish this release?</strong>
+								<p>This update will be available to every product built on Catalyst.</p>
+								<footer>
+									<button id="cancel">Cancel</button
+									><button class="primary" id="publish">Publish</button>
+								</footer>
+							</div>
+							<div id="result" hidden>
+								<strong role="status"></strong><button id="reset">Reopen dialog ↺</button>
+							</div>
+						</div>
+						<div class="source">
+							<small>Dialog.tsx · example</small>
+							<pre></pre>
+						</div>
+						<button
+							id="handle"
+							aria-label="Drag to compare UI and code or click to toggle"
+							title="Drag to compare"
+						>
+							↔
+						</button>
+					</div>
+				</div>
+				<nav aria-label="Portfolio">
+					<div class="links">
+						<a href="#home" aria-current="page">Home</a><a href="#work">Work</a
+						><button data-open="about">About</button><button data-open="contact">Contact ↗</button>
+					</div>
+					<div class="compare">
+						<button id="ui">UI</button
+						><input type="range" value="43" aria-label="Code visible" id="range" /><button
+							id="code"
+						>
+							Code
+						</button>
+					</div>
+				</nav>
+			</section>
+			<h3>More work</h3>
+			<details>
+				<summary>
+					<small>02</small><b>Komodo</b><span>Thermo Fisher</span
+					><span>PCR software for the web</span><time>2021</time>
+				</summary>
+				<p>
+					I moved COVID-19 PCR testing software from desktop to web, worked with the internal team
+					on the Komodo design system and guided the move from Sketch to Figma.
+				</p>
+			</details>
+			<details>
+				<summary>
+					<small>03</small><b>Zentra</b><span>Allegion</span
+					><span>Brand, mobile app and design system</span><time>2022 – 23</time>
+				</summary>
+				<p>
+					I designed Zentra’s brand, web and mobile platform for multifamily access control. I also
+					mentored designers and oversaw Allegion’s company-wide design system.
+				</p>
+			</details>
+			<details>
+				<summary>
+					<small>04</small><b>DataPoint</b><span>Quality Counts</span
+					><span>SaaS rebrand and Cardinal design system</span><time>2021 – 22</time>
+				</summary>
+				<p>
+					I rebuilt DataPoint around a new brand and the Cardinal design system, taking features for
+					city engineers and transportation departments through launch.
+				</p>
+			</details>
+			<details>
+				<summary>
+					<small>05</small><b>P&amp;L Forecasting</b><span>Amazon Web Services</span
+					><span>Internal financial planning tool</span><time>2021</time>
+				</summary>
+				<p>
+					I designed an internal forecasting tool for AWS Fintech to help teams plan staffing and
+					funding for each AWS service.
+				</p>
+			</details>
+		</main>
+		<dialog id="study" aria-label="Catalyst case study">
+			<small>PMI / CATALYST 2.0</small>
+			<h2>Two brands, one Dialog.</h2>
+			<p>
+				I mapped duplicate components across PMI and Infinity to shared primitives. A designer can
+				compose a dialog in Figma from the same named parts a developer uses in React.
+			</p>
+			<h3>What changes between brands?</h3>
+			<p>
+				Color, type and spacing resolve from each brand’s tokens. The Radix primitives underneath
+				stay the same. A fix to Dialog ships as its own package, so teams can adopt it
+				independently.
+			</p>
+			<p>
+				Fumadocs shows the live components. Vitest covers unit behavior and Playwright checks both
+				themes.
+			</p>
+			<form method="dialog"><button class="primary">Back to demo</button></form>
+		</dialog>
+		<dialog id="about" aria-label="About Nick">
+			<small>ABOUT</small>
+			<h2>Nick Richardson</h2>
+			<p>
+				I work across product design and frontend engineering. At PMI I design composable Figma
+				components and build their React counterparts with Radix and Tailwind CSS.
+			</p>
+			<p>
+				Previously I led visual design at Allegion and designed tools for city engineers,
+				laboratories and AWS finance teams.
+			</p>
+			<form method="dialog"><button class="primary">Back to work</button></form>
+		</dialog>
+		<dialog id="contact" aria-label="Contact">
+			<small>CONTACT</small>
+			<h2>Get in touch</h2>
+			<a href="mailto:hello@bynickrich.com">hello@bynickrich.com ↗</a>
+			<form method="dialog"><button class="primary">Close</button></form>
+		</dialog>
+		<script src="site.js"></script>
+	</body>
+</html>

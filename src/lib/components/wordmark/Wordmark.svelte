@@ -1,7 +1,3 @@
-<!--
-	Pencil "Top Bar" / "Wordmark": the name centred over every page, set in the
-	serif at 20px on phones, 24px from md. Links home except on the home page.
--->
 <script lang="ts">
 	import { page } from '$app/state';
 
