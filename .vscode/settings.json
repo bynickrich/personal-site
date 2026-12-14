@@ -1,3 +1,17 @@
+// Workspace settings for this project (override your VS Code user settings here only).
+//
+// - files.associations: your user settings map *.css to Tailwind for work projects; this project has
+//   no Tailwind, so .css files use VS Code's own CSS language features.
+// - css.lint.unknownAtRules: newest at-rules (@function, @custom-media) aren't in VS Code's CSS data
+//   yet; see the Browser Support policy in AGENTS.md.
+// - cssVariables.*: CSS Variable Autocomplete (vunguyentuan.vscode-css-variables) scans src for
+//   custom properties, including <style> blocks in .svelte files.
+// - Inlay hints: inferred types / parameter names inline (hold Ctrl+Alt to hide). The Svelte
+//   extension reads the typescript.inlayHints.* settings for .svelte files too.
+// - Error Lens shows errors and warnings at the end of the line; Stylelint (stylelint.config.js)
+//   reports non-Baseline CSS as warnings in .css files and .svelte <style> blocks.
+// - editor.linkedEditing: renaming an opening tag renames its closing tag.
+// - Formatting: Oxfmt via the oxc extension, configured in vite.config.ts (see oxc.* below).
 {
 	"editor.quickSuggestions": {
 		"strings": "on"
@@ -44,5 +58,26 @@
 	"editor.formatOnSave": true,
 	"editor.formatOnSaveMode": "file",
 	"oxc.disableNestedConfig": true,
-	"oxc.fmt.disableNestedConfig": true
+	"oxc.fmt.disableNestedConfig": true,
+	"files.associations": {
+		"*.css": "css"
+	},
+	"css.lint.unknownAtRules": "ignore",
+	"cssVariables.lookupFiles": ["src/**/*.css", "src/**/*.svelte"],
+	"cssVariables.blacklistFolders": [
+		"**/.git",
+		"**/node_modules",
+		"**/.svelte-kit",
+		"**/build",
+		"**/dist",
+		"**/.vercel"
+	],
+	"editor.inlayHints.enabled": "onUnlessPressed",
+	"typescript.inlayHints.parameterNames.enabled": "literals",
+	"typescript.inlayHints.variableTypes.enabled": true,
+	"typescript.inlayHints.propertyDeclarationTypes.enabled": true,
+	"typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+	"editor.linkedEditing": true,
+	"errorLens.enabledDiagnosticLevels": ["error", "warning"],
+	"stylelint.validate": ["css", "svelte"]
 }

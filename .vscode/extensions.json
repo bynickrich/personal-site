@@ -1,3 +1,13 @@
 {
-	"recommendations": ["oxc.oxc-vscode", "svelte.svelte-vscode", "VoidZero.vite-plus-extension-pack"]
+	"recommendations": [
+		"oxc.oxc-vscode",
+		"svelte.svelte-vscode",
+		"VoidZero.vite-plus-extension-pack",
+		"vunguyentuan.vscode-css-variables",
+		"anthropic.claude-code",
+		"usernamehw.errorlens",
+		"yoavbls.pretty-ts-errors",
+		"stylelint.vscode-stylelint",
+		"raczzalan.webgl-glsl-editor"
+	]
 }

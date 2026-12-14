@@ -15,7 +15,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "vp check",
-		"format": "vp fmt"
+		"format": "vp fmt",
+		"lint:css": "stylelint \"src/**/*.{css,svelte}\""
 	},
 	"devDependencies": {
 		"@fontsource-variable/geist": "^5.3.0",
@@ -27,6 +28,10 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^26.6.11",
 		"@vitejs/devtools": "^0.9.1",
+		"postcss": "^8.5.35",
+		"postcss-html": "^2.0.1",
+		"stylelint": "^18.2.0",
+		"stylelint-plugin-use-baseline": "^1.5.0",
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.7.9",
 		"typescript": "^6.0.3",

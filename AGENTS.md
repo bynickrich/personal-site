@@ -36,6 +36,7 @@ well yet. Type checking is done by `svelte-check` through the `check` script.
 
 - [ ] Run `vp install` after pulling dependency changes.
 - [ ] Run `vp check` (format) and `vp run check` (svelte-check) after code or configuration changes.
+- [ ] Run `vp run lint:css` (Stylelint Baseline check) after CSS changes.
 - [ ] Run `vp build` for production validation.
 - [ ] If setup or runtime behavior looks wrong, check `vp toolchain` and `vp env current` before changing configuration.
 
@@ -64,3 +65,5 @@ This is a learning project: prefer the newest web platform features over older p
   animations): allowed as progressive enhancement. The page must still work in current Chrome, Edge,
   Firefox, and Safari, even if the enhancement (animation, polish) is missing there.
 - No polyfills. Only add fallback code when it is a few lines and needed for the page to work.
+- `stylelint.config.js` (`plugin/use-baseline`, `available: "newly"`) warns on Limited-availability
+  features. Those warnings are expected; they mark where the progressive-enhancement rule applies.
