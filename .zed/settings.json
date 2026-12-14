@@ -1,0 +1,123 @@
+// Project-local Zed settings for personal-site.
+// These override your user settings (%APPDATA%\Zed\settings.json) inside this project only.
+//
+// Formatting: Vite+ (oxfmt) via `vp fmt --stdin-filepath`, using the `fmt` block in vite.config.ts.
+// There is no Prettier in this project, so Zed's bundled Prettier must not be used.
+// Language servers: Svelte only. No Tailwind or ESLint here (Oxlint is disabled, see AGENTS.md).
+// Svelte MCP: provided by the project-scoped Claude Code plugin (svelte@svelte), not a Zed context server.
+{
+	"format_on_save": "on",
+	"languages": {
+		"Svelte": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": [
+				"svelte-language-server",
+				"!tailwindcss-language-server",
+				"!eslint",
+				"..."
+			]
+		},
+		"TypeScript": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": ["!tailwindcss-language-server", "!eslint", "..."]
+		},
+		"TSX": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": ["!tailwindcss-language-server", "!eslint", "..."]
+		},
+		"JavaScript": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": ["!tailwindcss-language-server", "!eslint", "..."]
+		},
+		"HTML": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": ["!tailwindcss-language-server", "..."]
+		},
+		"CSS": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100,
+			"language_servers": ["!tailwindcss-language-server", "!tailwindcss-intellisense-css", "..."]
+		},
+		"JSON": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100
+		},
+		"JSONC": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100
+		},
+		"Markdown": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100
+		},
+		"YAML": {
+			"formatter": {
+				"external": {
+					"command": "node",
+					"arguments": ["node_modules/vite-plus/bin/vp", "fmt", "--stdin-filepath", "{buffer_path}"]
+				}
+			},
+			"hard_tabs": true,
+			"preferred_line_length": 100
+		}
+	}
+}
