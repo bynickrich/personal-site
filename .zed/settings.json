@@ -7,6 +7,36 @@
 // Svelte MCP: provided by the project-scoped Claude Code plugin (svelte@svelte), not a Zed context server.
 {
 	"format_on_save": "on",
+	"lsp": {
+		// CSS Variables extension (lm451): project-wide var(--…) completion, hover, go-to-definition,
+		// find references, and color swatches in .css and .svelte files.
+		"css-variables": {
+			"settings": {
+				"cssVariables": {
+					"lookupFiles": ["src/**/*.{css,svelte,html}"],
+					"blacklistFolders": [
+						"**/.git/**",
+						"**/node_modules/**",
+						"**/.svelte-kit/**",
+						"**/.vercel/**",
+						"**/build/**",
+						"**/dist/**"
+					],
+					// Variables set at runtime (style:--x={…}, <Component --x="…">) aren't defined in any
+					// file, so report undefined var() as info instead of a warning.
+					"undefinedVarFallback": "info"
+				}
+			}
+		},
+		// Newest at-rules (@function, @custom-media) aren't in the CSS data yet; don't flag them.
+		// See the Browser Support policy in AGENTS.md.
+		"svelte-language-server": {
+			"settings": { "css": { "lint": { "unknownAtRules": "ignore" } } }
+		},
+		"vscode-css-language-server": {
+			"settings": { "css": { "lint": { "unknownAtRules": "ignore" } } }
+		}
+	},
 	"languages": {
 		"Svelte": {
 			"formatter": {
