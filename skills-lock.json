@@ -1,0 +1,12 @@
+{
+	"skills": {
+		"svelte-mcp-feedback": {
+			"commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+			"computedHash": "f2b1f2873f394611c8c39567e982523c6dbf9a018125f92a3fb501eeca027248",
+			"skillPath": "tools/skills/svelte-mcp-feedback/SKILL.md",
+			"source": "sveltejs/ai-tools",
+			"sourceType": "github"
+		}
+	},
+	"version": 2
+}

@@ -38,3 +38,29 @@ well yet. Type checking is done by `svelte-check` through the `check` script.
 - [ ] Run `vp check` (format) and `vp run check` (svelte-check) after code or configuration changes.
 - [ ] Run `vp build` for production validation.
 - [ ] If setup or runtime behavior looks wrong, check `vp toolchain` and `vp env current` before changing configuration.
+
+## AI Tooling
+
+- **Svelte edits**: delegate creating, editing, or reviewing `.svelte`, `.svelte.ts`, and `.svelte.js`
+  files to the `svelte-file-editor` subagent (from the `svelte@svelte` plugin). It runs the Svelte MCP
+  docs lookup and `svelte-autofixer` in its own context. For a trivial one-line tweak, edit inline but
+  still run `svelte-autofixer`.
+- **Svelte DevTools**: the `svelte-devtools` MCP server and the `vite-devtools-svelte-perf-audit` /
+  `vite-devtools-svelte-perf-fix` skills need the dev server running.
+- **Web platform**: use the `modern-web-guidance` skill for HTML, CSS, and client-side JS, and check
+  rendered results with the Chrome DevTools MCP.
+- **`svelte-mcp-feedback`**: this files a public issue on `sveltejs/ai-tools` under the user's GitHub
+  account. Never file one without first showing the user the draft title and body and getting an
+  explicit yes in that turn.
+- **Vercel MCP**: deployments, build logs, env vars, and Vercel docs. Reading is fine; ask before
+  deploying, changing env vars or domains, or any other write.
+
+## Browser Support
+
+This is a learning project: prefer the newest web platform features over older patterns.
+
+- Baseline Widely available and Newly available features: use freely, no fallbacks.
+- Limited-availability features (for example `interpolate-size`, `calc-size()`, scroll-driven
+  animations): allowed as progressive enhancement. The page must still work in current Chrome, Edge,
+  Firefox, and Safari, even if the enhancement (animation, polish) is missing there.
+- No polyfills. Only add fallback code when it is a few lines and needed for the page to work.
