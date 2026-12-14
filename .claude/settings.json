@@ -1,21 +1,6 @@
 {
 	"enabledPlugins": {
-		"chrome-devtools-mcp@chrome-devtools-plugins": true,
-		"modern-web-guidance@googlechrome": true,
-		"vercel@claude-plugins-official": true
-	},
-	"extraKnownMarketplaces": {
-		"chrome-devtools-plugins": {
-			"source": {
-				"source": "github",
-				"repo": "ChromeDevTools/chrome-devtools-mcp"
-			}
-		},
-		"googlechrome": {
-			"source": {
-				"source": "github",
-				"repo": "GoogleChrome/modern-web-guidance"
-			}
-		}
+		"vercel@claude-plugins-official": true,
+		"svelte@svelte": true
 	}
 }
