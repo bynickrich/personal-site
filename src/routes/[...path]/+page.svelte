@@ -40,6 +40,8 @@
 
 	let { data }: PageProps = $props();
 
+	/** Share links need absolute URLs, and the prerenderer doesn't know the real origin. */
+	const SITE = 'https://bynickrich.com';
 	const INTRO =
 		'I’m building forty small things in Svelte and keeping a log of how I work with AI.';
 	/** One tile moves at a time: null is a beat where everything rests. */
@@ -76,6 +78,8 @@
 		return data.id === 'home' ? 'Nick Richardson' : `${name} | Nick Richardson`;
 	});
 	const turned = $derived(BEATS[beat]);
+	const description = $derived(story?.summary ?? `Design engineer. ${INTRO}`);
+	const canonical = $derived(`${SITE}/${pathTo(data.id)}`);
 
 	const link = (to: string): string => resolve('/[...path]', { path: pathTo(to) });
 
@@ -194,7 +198,21 @@
 
 <svelte:head>
 	<title>{pageTitle}</title>
-	<meta name="description" content={story?.summary ?? `Design engineer. ${INTRO}`} />
+	<meta name="description" content={description} />
+	<link rel="canonical" href={canonical} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Nick Richardson" />
+	<meta property="og:title" content={pageTitle} />
+	<meta property="og:description" content={description} />
+	<meta property="og:url" content={canonical} />
+	<meta property="og:image" content="{SITE}/og.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="Nick Richardson, design engineer: a wall of tiles in grey, paper and orange."
+	/>
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
@@ -204,7 +222,7 @@
 	{const intro = $derived(section.lead && !tall)}
 	<div class={['title', { intro, first: section.lead }]}>
 		<svelte:element
-			this={!live ? 'div' : section.lead ? 'h1' : 'h2'}
+			this={live ? 'h2' : 'div'}
 			class="big"
 			id={live ? `title-${section.id}` : undefined}
 			tabindex={live ? -1 : undefined}
@@ -445,12 +463,17 @@
 			bind:this={wall}
 			tile={onwall}
 		>
-			{#snippet name()}<Name
-					text="Nick Richardson"
-					href={link('home')}
-					label="Nick Richardson, home"
-					as="name"
-				/>{/snippet}
+			{#snippet name()}
+				<!-- On the wall the name is the page's one h1; each section's title is an h2. -->
+				<h1>
+					<Name
+						text="Nick Richardson"
+						href={link('home')}
+						label="Nick Richardson, home"
+						as="name"
+					/>
+				</h1>
+			{/snippet}
 		</Wall>
 	{/if}
 	<div class="grain" aria-hidden="true" {@attach grain}><div {@attach boil}></div></div>
