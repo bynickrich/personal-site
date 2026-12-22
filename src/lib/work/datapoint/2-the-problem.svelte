@@ -22,7 +22,12 @@
 	</p>
 	<p>
 		I didn’t know traffic planning, so I spent the first month learning it. I audited the product,
-		interviewed staff and contacted cities that had already seen a demo.
+		talked with the Quality Counts team and contacted cities that had already seen a demo.
+	</p>
+	<p>
+		Most of the planners and engineers worked in Windows desktop apps that still looked like Windows
+		XP. The word we kept hearing was “modern”. So the goal became a tool that felt native to the
+		web, not a desktop app squeezed into a browser.
 	</p>
 {/snippet}
 

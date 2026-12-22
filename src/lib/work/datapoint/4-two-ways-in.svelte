@@ -6,9 +6,9 @@
 
 {#snippet text()}
 	<p>
-		The capacity planner works out how much traffic an intersection can take. I gave it a basic mode
-		for common decisions and an advanced one for direct control. The formula came from engineers at
-		Kittelson and is based on the Highway Capacity Manual.
+		The capacity planner shows whether an intersection is below, near or over capacity. I gave it a
+		basic mode for newer engineers and an advanced one with control over every part of the formula.
+		The formula came from engineers at Kittelson and is based on the Highway Capacity Manual.
 	</p>
 	<p>
 		I also built Cardinal, a shared design system, so new ideas didn’t each start from nothing. The
