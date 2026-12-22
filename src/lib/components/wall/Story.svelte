@@ -1,12 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { Attachment } from 'svelte/attachments';
-	import { prefersReducedMotion } from 'svelte/motion';
-	import { MediaQuery } from 'svelte/reactivity';
 
-	import { SECTIONS, type Tone } from './content';
-	import Name from './Name.svelte';
-	import Ruler from './Ruler.svelte';
+	import { SECTIONS } from './content';
 	import { isPart, siblings, type Chapter, type Story } from './stories';
 	import Tile from './Tile.svelte';
 
@@ -14,79 +9,16 @@
 		story: Story;
 		link: (to: string) => string;
 		tilt: number;
-		/** True while the title is on its way to or from a tile. */
-		flying: boolean;
-		page?: HTMLElement;
-		/** The big tile at the top of a kata. */
 		stage: Snippet;
 	}
-	let { story, link, tilt, flying, page = $bindable(), stage }: Props = $props();
+
+	let { story, link, tilt, stage }: Props = $props();
 
 	const parent = $derived(SECTIONS.find(({ id }) => id === story.parent)?.title ?? '');
-	/** Demos are numbered through the whole page, like figures in a book. */
 	const figures = $derived(story.chapters.filter(({ parts }) => isPart(parts.demo)));
-
-	const TONES: Tone[] = ['paper', 'ink', 'next'];
-
-	/** The ruler only shows here, so only here is it worth updating. */
-	const wide = new MediaQuery('(min-width: 64rem)', true);
-	let scrollY = $state(0);
-	let innerHeight = $state(0);
-	let topHeight = $state(0);
-	let marks = $state<number[]>([]);
-	let length = $state(1);
-	const progress = $derived(Math.max(0, Math.min(1, scrollY / length)));
-	const current = $derived(marks.findLastIndex((mark) => mark <= progress + 0.01));
-
-	const measure: Attachment<HTMLElement> = (article) => {
-		const read = (): void => {
-			length = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-			marks = [...article.querySelectorAll('.chapter')].map((chapter) =>
-				Math.min(1, (chapter.getBoundingClientRect().top + window.scrollY - 96) / length)
-			);
-		};
-		const observer = new ResizeObserver(read);
-		observer.observe(article);
-		observer.observe(document.documentElement);
-		return () => observer.disconnect();
-	};
-
-	/** The big heading shrinks to whatever room is left above the page. CSS sets the smallest. */
-	const sizes = $derived.by(() => {
-		if (!topHeight || !page) return undefined;
-		const { fontSize } = getComputedStyle(page.querySelector('.top a') ?? page);
-		const keep = Number(getComputedStyle(page).getPropertyValue('--keep'));
-		return { font: parseFloat(fontSize), keep };
-	});
-	const scale = $derived(
-		sizes && Math.max(sizes.keep, Math.min(1, (topHeight - scrollY - 12) / sizes.font))
-	);
-
-	/** A chapter's tile shows its number until you get there, then slides over to its headline. */
-	const reached = (index: number): boolean =>
-		prefersReducedMotion.current ||
-		!(index in marks) ||
-		(marks[index] - progress) * length < innerHeight * 0.5;
-
+	const folio = (number: number): string => String(number).padStart(2, '0');
 	const areas = (rows: string[]): string => rows.map((row) => `"${row}"`).join(' ');
 </script>
-
-<svelte:window bind:scrollY bind:innerHeight />
-
-{#snippet opener(id: string, title: string, line: string, tone: Tone, number?: number)}
-	{const turned = $derived(number === undefined || reached(number - 1))}
-	<div class="opener">
-		<Tile area="lead-{id}" {tone}>
-			<div class="window">
-				<div class={['flip', { turned }]}>
-					<span class="digit" aria-hidden="true">{number}</span>
-					<p class="line">{line}</p>
-				</div>
-			</div>
-			<h2>{title}</h2>
-		</Tile>
-	</div>
-{/snippet}
 
 {#snippet tiles(chapter: Chapter)}
 	{#if chapter.tiles}
@@ -101,13 +33,7 @@
 				{#each new Set(wide.flatMap((row) => row.split(' '))) as id (id)}
 					{const part = $derived(chapter.parts[id])}
 					{#if isPart(part)}
-						<Tile
-							area={id}
-							id={id === 'cover' ? story.tile : id}
-							tone={chapter.tones[id]}
-							stage={id === 'cover'}
-							busy
-						>
+						<Tile area={id} tone={chapter.tones[id]}>
 							{@render part(true)}
 						</Tile>
 					{/if}
@@ -117,459 +43,348 @@
 	{/if}
 {/snippet}
 
-<div
-	class="page"
-	{@attach (node) => {
-		page = node;
-		return () => {
-			page = undefined;
-		};
-	}}
->
-	<div class="top" bind:clientHeight={topHeight}>
-		<Name text={parent} href={link(story.parent)} label="Back to {parent}" as="landmark" {scale} />
-	</div>
-
-	<nav class="rail" aria-label={parent}>
-		<ol role="list">
-			{#each siblings(story) as sibling, index (sibling.id)}
-				{const here = $derived(sibling.id === story.id)}
-				<li>
-					<a href={link(sibling.id)} aria-current={here ? 'page' : undefined}>
-						<span>{index + 1}</span><b>{sibling.title}</b>
+<article aria-labelledby="title-{story.id}">
+	<header class={{ kata: story.kata }}>
+		<div>
+			<h1 id="title-{story.id}" tabindex="-1">{story.title}</h1>
+			<p class="summary">{story.summary}</p>
+		</div>
+		{#if story.chapters.length}
+			<nav aria-label="Chapters">
+				{#each story.chapters as chapter, index (chapter.id)}
+					<a href="#{chapter.id}" data-sveltekit-replacestate>
+						<span class="folio">{folio(index + 1)}</span>{chapter.title}
 					</a>
-					{#if here && story.chapters.length}
-						<ol role="list">
-							{#each story.chapters as chapter, at (chapter.id)}
-								<li>
-									<a href="#{chapter.id}" class={{ reading: at === current }}>{chapter.title}</a>
-								</li>
-							{/each}
-						</ol>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-	</nav>
-
-	<article {@attach measure}>
-		<h1
-			id="title-{story.id}"
-			tabindex="-1"
-			style:view-transition-name={flying ? 'title' : undefined}
-		>
-			{story.title}
-		</h1>
-		<p class="summary" data-turn="summary">{story.summary}</p>
-
-		{#if story.cover}
-			{@render tiles(story.cover)}
-		{:else}
+				{/each}
+			</nav>
+		{/if}
+		{#if story.kata}
 			<div class="stage">{@render stage()}</div>
 		{/if}
+	</header>
 
-		{#if story.kata}
-			{const { idea, code, note } = $derived(story.kata)}
-			<div class={['chapter-tiles', { alone: !code && !note }]}>
-				{@render opener('idea', 'The idea', idea, 'next')}
-				{#if code || note}
-					<div class="body">
-						{#if code}
-							<div class="block ink code" data-turn="code">
-								<pre>{code}</pre>
-								<p class="tag">From my practice repo</p>
-							</div>
-						{/if}
-						{#if note}<div class="block" data-turn="note"><p>{note}</p></div>{/if}
-					</div>
-				{/if}
-			</div>
-		{/if}
+	{#if story.cover}
+		{@render tiles(story.cover)}
+	{/if}
 
-		{#each story.chapters as chapter, index (chapter.id)}
-			{const { text, demo, spec, code } = $derived(chapter.parts)}
-			<section class="chapter chapter-tiles" id={chapter.id}>
-				{@render opener(
-					chapter.id,
-					chapter.title,
-					chapter.line ?? chapter.title,
-					TONES[index % TONES.length],
-					index + 1
-				)}
-				<div class="body">
-					{#if chapter.draft}
-						<div class="block draft">
-							<p>{chapter.draft}</p>
-							<p class="tag">Draft, only you can see this</p>
-						</div>
-					{/if}
-					{#if isPart(text)}
-						<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
-					{/if}
-					{#if isPart(code)}
-						<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
-					{/if}
-					{#if isPart(spec)}
-						<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
-					{/if}
-				</div>
-				{#if isPart(demo)}
+	{#if story.kata}
+		{const { idea, code, note } = $derived(story.kata)}
+		<section>
+			<h2>The idea</h2>
+			<div class="body">
+				<p class="line">{idea}</p>
+				{#if note}<p>{note}</p>{/if}
+				{#if code}
 					<figure>
-						<figcaption>
-							<b>{figures.indexOf(chapter) + 1}</b><span>{chapter.caption ?? chapter.title}</span>
-						</figcaption>
-						<div class="play">
-							<Tile area="{chapter.id}-demo" tone={chapter.tones.demo} busy>
-								{@render demo(true)}
-							</Tile>
-						</div>
+						<pre>{code}</pre>
+						<figcaption>From my practice repo</figcaption>
 					</figure>
 				{/if}
-			</section>
-		{/each}
+			</div>
+		</section>
+	{/if}
 
+	{#each story.chapters as chapter, index (chapter.id)}
+		{const { text, demo, spec, code } = $derived(chapter.parts)}
+		<section id={chapter.id} tabindex="-1">
+			<h2><span class="folio">{folio(index + 1)}</span>{chapter.title}</h2>
+			<div class="body">
+				{#if chapter.line && chapter.line !== chapter.title}
+					<p class="line">{chapter.line}</p>
+				{/if}
+				{#if chapter.draft}
+					<p class="folio">Draft · visible in development</p>
+					<p>{chapter.draft}</p>
+				{/if}
+				{#if isPart(text)}{@render text(true)}{/if}
+				{#if isPart(code)}{@render code(true)}{/if}
+				{#if isPart(spec)}{@render spec(true)}{/if}
+			</div>
+			{#if isPart(demo)}
+				<figure>
+					<div class="play">
+						<Tile area="{chapter.id}-demo" tone={chapter.tones.demo}>
+							{@render demo(true)}
+						</Tile>
+					</div>
+					<figcaption>
+						<span class="folio">Fig. {folio(figures.indexOf(chapter) + 1)}</span>
+						{chapter.caption ?? chapter.title}
+					</figcaption>
+				</figure>
+			{/if}
+		</section>
+	{/each}
+
+	<!-- All links here, including the tile's own link, stay in this history entry. -->
+	<footer data-sveltekit-replacestate data-sveltekit-reset="false">
 		<div class="onward">
 			<Tile
 				area="next"
 				tone="next"
 				href={link(story.next?.id ?? story.parent)}
-				label={story.next ? 'Next' : 'Back'}
+				label={story.next?.title ?? `All ${parent.toLowerCase()}`}
+				detail={story.next ? '→' : '←'}
 				{tilt}
 			>
-				<p class="huge">{story.next?.title ?? `All ${parent.toLowerCase()}`}</p>
+				<p class="folio">{story.next ? 'Read next' : 'Back to'}</p>
 			</Tile>
 		</div>
-	</article>
-
-	<div class="measure">
-		{#if wide.current}<Ruler {progress} {marks} />{/if}
-	</div>
-</div>
+		<nav aria-label={parent}>
+			{#each siblings(story) as sibling, index (sibling.id)}
+				<a href={link(sibling.id)} aria-current={sibling.id === story.id ? 'page' : undefined}>
+					<span class="folio">{folio(index + 1)}</span>{sibling.title}
+				</a>
+			{/each}
+		</nav>
+	</footer>
+</article>
 
 <style>
-	.page {
-		--gap: 0.5rem;
-		--edge: 1rem;
-		/* The big heading shrinks to this as you scroll: small, but still the whole word. */
-		--keep: 0.55;
-		--strip: calc(var(--name) * var(--keep) + 0.75rem);
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		padding: 0 var(--edge) var(--edge);
-		view-transition-name: wall;
-	}
-	.top {
-		view-transition-name: bar;
-		z-index: 2;
-		position: sticky;
-		top: calc(var(--strip) - var(--name) - var(--above));
-		margin-inline: calc(var(--edge) * -1);
-		padding: var(--above) 0 0 var(--edge);
-		background: var(--ground);
-	}
 	article {
-		min-width: 0;
-		padding-top: 1rem;
+		--space: clamp(2.75rem, 7cqw, 5rem);
+		--pad: clamp(0.75rem, 2cqw, 1.375rem);
+		padding: clamp(1.25rem, 4.75cqw, 3.5rem) clamp(1rem, 5cqw, 3.5rem);
 	}
-
-	.rail {
-		display: none;
-	}
-	.rail ol {
-		padding: 0;
-	}
-	a {
-		color: var(--mute);
-		text-decoration: none;
-	}
-	a:hover {
-		color: var(--ember);
-	}
-	a:focus-visible {
-		outline: 3px solid var(--paper);
-		outline-offset: 3px;
+	header {
+		display: grid;
+		gap: 1.25rem;
+		margin-bottom: clamp(1.5rem, 4cqw, 3rem);
 	}
 	h1 {
-		width: fit-content;
-		margin-left: -0.04em;
-		font-size: clamp(2.25rem, 5vw, 4rem);
-		font-weight: 700;
-		letter-spacing: -0.05em;
-		line-height: 0.95;
+		margin-left: -0.045em;
+		font-size: clamp(2rem, 12cqw, 5rem);
+		line-height: 1;
+		letter-spacing: -0.06em;
 	}
-	h1:focus {
+	h1:focus,
+	section:focus {
 		outline: none;
 	}
-	.page .summary {
-		max-width: 38rem;
-		margin: 1rem 0 1.5rem;
+	article .summary {
+		margin-top: 1rem;
+		max-width: 34ch;
+		font-size: clamp(1.125rem, 2.5cqw, 1.625rem);
+		letter-spacing: -0.02em;
+		line-height: 1.35;
 		color: var(--dim);
-		font-size: 1.25rem;
-		line-height: 1.4;
-		text-wrap: pretty;
 	}
-
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-content: start;
+		column-gap: 1.25rem;
+	}
+	a {
+		display: flex;
+		align-items: baseline;
+		gap: 0.625rem;
+		padding-block: 0.5rem;
+		color: var(--paper);
+		text-decoration: none;
+		line-height: 1.3;
+	}
+	a:is(:hover, :focus-visible, [aria-current]) {
+		color: var(--ember);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	a:focus-visible {
+		outline: 2px solid var(--ember);
+		outline-offset: 2px;
+	}
+	.folio {
+		color: var(--ember);
+		font:
+			clamp(0.8125rem, 1.5cqw, 1rem) 'Departure Mono',
+			monospace;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.stage {
+		min-height: 12rem;
+		height: min(58cqw, 21rem);
+	}
 	.fit {
 		container-type: inline-size;
 	}
 	.tiles {
-		--n: 2;
+		--gap: clamp(0.5rem, 1.5cqw, 0.875rem);
 		display: grid;
-		grid-auto-rows: max(calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)), 10rem);
 		grid-template-areas: var(--tall);
-		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: repeat(2, 32cqw) 11rem 13rem;
 		gap: var(--gap);
 	}
-	.stage {
-		aspect-ratio: 1;
+	/* Keep the type on the covers proportionate to the space each tile actually gets. */
+	article .tiles :global(h2) {
+		max-width: none;
+		font-size: clamp(1rem, 10cqw, 1.5rem);
+		line-height: 1.1;
 	}
-
-	/* The wall, stacked downwards: a colour tile that stays with you, and what it's about beside it. */
-	.chapter-tiles {
-		display: grid;
-		gap: var(--gap);
-		margin-top: clamp(2.5rem, 8vh, 4.5rem);
-		scroll-margin-top: calc(var(--strip) + var(--gap));
-	}
-	.opener {
-		aspect-ratio: 3 / 2;
-	}
-	.window {
-		position: absolute;
-		inset: var(--pad) var(--pad) 3.25rem;
-		overflow: clip;
-	}
-	.flip {
-		height: 200%;
-		transition: transform var(--turn) cubic-bezier(0.1, 0.9, 0.2, 1);
-	}
-	.flip.turned {
-		transform: translateY(-50%);
-	}
-	.digit,
-	.opener .line {
-		display: block;
-		height: 50%;
-	}
-	.digit {
-		font-family: 'Departure Mono', monospace;
-		font-size: 108cqmin;
-		letter-spacing: -0.04em;
-		line-height: 0.64;
-		text-indent: -0.06em;
-	}
-	.page .opener .line {
-		max-width: 12em;
-		font-size: clamp(1.625rem, 10.4cqmin, 3rem);
+	article .tiles :global(.huge) {
+		max-width: none;
 		font-weight: 700;
-		letter-spacing: -0.04em;
+		text-wrap: balance;
+		font-size: clamp(1.25rem, 8cqw, 2rem);
+		letter-spacing: -0.035em;
+		line-height: 1.05;
+	}
+	article .tiles :global(p:not(.huge)) {
+		position: static;
+		max-width: 40ch;
+		margin-top: 0.625rem;
+		font-size: clamp(0.875rem, 5cqw, 1.125rem);
+		font-weight: 450;
+		line-height: 1.35;
+	}
+	@container (height >= 18rem) {
+		article .tiles :global(.huge) {
+			font-size: min(15cqw, 3.375rem);
+			letter-spacing: -0.05em;
+		}
+		article .tiles :global(.lead:not(.huge)) {
+			position: absolute;
+			inset: auto var(--pad) var(--pad);
+			font-size: clamp(1rem, 5.6cqw, 1.25rem);
+		}
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		margin-top: var(--space);
+		padding-top: clamp(1.25rem, 3.2cqw, 2.25rem);
+		scroll-margin-top: 1rem;
+		border-top: 1px solid var(--line);
+	}
+	article section > h2 {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		max-width: none;
+		font-size: clamp(1.125rem, 2.25cqw, 1.5rem);
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+	}
+	h2 .folio {
+		font-size: 1.5rem;
 		line-height: 1;
+	}
+	.body {
+		font-size: clamp(1.0625rem, 1.95cqw, 1.25rem);
+		line-height: 1.6;
+		color: var(--dim);
+	}
+	article .body :global(p) {
+		max-width: 60ch;
+		margin: 0 0 1em;
+	}
+	article .body p.line {
+		max-width: 29ch;
+		color: var(--paper);
+		font-size: clamp(1.625rem, 3.75cqw, 2.625rem);
+		font-weight: 620;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
 		text-wrap: balance;
 	}
-	.page .opener h2 {
-		position: absolute;
-		inset: auto var(--pad) var(--pad);
-		max-width: none;
-		font-size: 1rem;
-		line-height: 1.25rem;
-		letter-spacing: -0.01em;
+	.body :global(h3) {
+		margin: 1.5em 0 0.35em;
+		color: var(--paper);
+		font-size: 1.1em;
+		letter-spacing: -0.02em;
 	}
-
-	.body {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		gap: var(--gap);
-	}
-	.block {
-		flex: 1 0 auto;
-		padding: calc(var(--pad) * 1.25);
-		background: var(--face);
-	}
-	.block + .block {
-		flex-grow: 0;
-	}
-	.block.ink {
-		background: var(--ink);
-	}
-	.block.draft {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--face);
-		font-size: 1.25rem;
-	}
-	.code {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 2rem;
-	}
-	.page .code :global(pre) {
+	.body :global(pre) {
+		padding: var(--pad);
+		overflow: auto;
 		max-height: none;
-		font-size: 0.875rem;
-		line-height: 1.6;
-	}
-	.page .tag {
-		color: var(--dim);
-		font-size: 1rem;
-		font-weight: 700;
-	}
-
-	figure {
-		margin: 0;
-	}
-	/* A number and its name: the same pair as the list on the left. */
-	figcaption {
-		display: flex;
-		background: var(--face);
-		font-weight: 600;
-		line-height: 1.5rem;
-	}
-	figcaption b {
-		width: 2.75rem;
-		flex: none;
-		padding-block: 0.625rem;
-		background: var(--ember);
-		color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
 		font:
-			1.25rem/1.5rem 'Departure Mono',
+			clamp(0.8125rem, 1.45cqw, 1rem) / 1.6 'Departure Mono',
 			monospace;
-		text-align: center;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		tab-size: 2;
 	}
-	figcaption span {
-		padding: 0.625rem var(--pad);
+	article .body :global(> :last-child) {
+		margin-bottom: 0;
+	}
+	section > figure {
+		grid-column: 1 / -1;
 	}
 	.play {
-		height: clamp(20rem, 62vh, 36rem);
+		height: clamp(20rem, 53cqw, 30rem);
+	}
+	figcaption {
+		display: flex;
+		gap: 1rem;
+		margin-top: 0.75rem;
+		font-size: 0.9375rem;
+		line-height: 1.4;
+		color: var(--dim);
+	}
+	footer {
+		margin-top: var(--space);
 	}
 	.onward {
-		height: clamp(14rem, 34vh, 20rem);
-		margin-top: clamp(2.5rem, 8vh, 4.5rem);
+		height: clamp(7.5rem, 17cqw, 11rem);
+		margin-bottom: 1.25rem;
 	}
-	.measure {
-		display: none;
+	.onward .folio {
+		color: inherit;
 	}
-
-	.prose {
-		font-size: 1.125rem;
-		line-height: 1.6;
-		text-wrap: pretty;
+	.onward :global(.foot) {
+		font-size: clamp(1.625rem, 5.5cqw, 3.75rem);
+		letter-spacing: -0.04em;
+		line-height: 1;
 	}
-	.page .prose :global {
-		p {
-			max-width: 38rem;
-			margin: 0 0 1em;
+	footer a {
+		color: var(--dim);
+	}
+	footer a .folio {
+		color: var(--mute);
+	}
+	@container (width >= 42rem) {
+		header {
+			grid-template-columns: minmax(0, 1fr) 33%;
+			gap: 1rem 5cqw;
 		}
-		p:last-child {
-			margin-bottom: 0;
+		header nav {
+			flex-direction: column;
 		}
-		h3 {
-			margin: 1.75rem 0 0.375rem;
-			font-size: 1.125rem;
-			font-weight: 700;
+		h1 {
+			font-size: min(8cqw, 5rem);
+		}
+		.kata {
+			grid-template-columns: minmax(0, 1fr) 40%;
+			align-content: center;
+		}
+		.kata h1 {
+			font-size: min(7cqw, 4.75rem);
+		}
+		.kata .stage {
+			grid-area: 1 / 2 / 3 / 3;
+			height: 31cqw;
+		}
+		section {
+			grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+			gap: 3.25rem 5cqw;
+		}
+		article section > h2 {
+			flex-direction: column;
+		}
+		h2 .folio {
+			font-size: 7cqw;
 		}
 	}
-
-	@media (min-width: 40rem) {
-		.page {
-			--gap: 0.75rem;
-			--edge: min(5rem, 5.5vw);
-			--keep: 0.36;
-		}
+	@container (width >= 40rem) {
 		.tiles {
-			--n: var(--across);
 			grid-template-areas: var(--wide);
-		}
-		.stage {
-			aspect-ratio: 16 / 10;
-		}
-		.chapter-tiles:not(.alone) {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-		}
-		:not(.alone) > .opener {
-			position: sticky;
-			top: calc(var(--strip) + var(--gap));
-			grid-column: span 2;
-			align-self: start;
-			aspect-ratio: 1;
-		}
-		.alone > .opener {
-			aspect-ratio: 3;
-		}
-		.body {
-			grid-column: span 4;
-		}
-		figure {
-			grid-column: 1 / -1;
-		}
-	}
-	@media (min-width: 64rem) {
-		.page {
-			grid-template-columns: 13rem minmax(0, 58rem) 1fr;
-			column-gap: clamp(2rem, 4vw, 5rem);
-		}
-		.top {
-			grid-column: 1 / -1;
-		}
-		.rail,
-		.measure {
-			position: sticky;
-			top: var(--strip);
-			height: calc(100vh - var(--strip));
-			padding-block: 1.25rem 1.5rem;
-		}
-		.rail {
-			display: block;
-			overflow: auto;
-			scrollbar-width: none;
-		}
-		.rail > ol {
-			display: grid;
-			gap: 0.25rem;
-		}
-		.rail li a {
-			display: flex;
-			background: var(--face);
-			color: var(--dim);
-			line-height: 2rem;
-		}
-		.rail li span {
-			width: 2.25rem;
-			flex: none;
-			background: var(--ink);
-			font-family: 'Departure Mono', monospace;
-			text-align: center;
-		}
-		.rail li b {
-			padding-inline: 0.625rem;
-			font-weight: 600;
-		}
-		.rail li a:hover {
-			color: var(--paper);
-		}
-		.rail li [aria-current] {
-			background: var(--paper);
-			color: var(--ink);
-		}
-		.rail [aria-current] span {
-			background: var(--ember);
-		}
-		.rail li li a {
-			padding-left: 2.875rem;
-			background: none;
-			color: var(--mute);
-			line-height: 1.75rem;
-		}
-		.rail li li .reading {
-			color: var(--ember);
-			font-weight: 700;
-		}
-		article {
-			padding-top: 1.25rem;
-		}
-		.measure {
-			display: block;
-			justify-self: end;
-			margin-right: calc(var(--edge) * -0.6);
+			grid-template-rows: none;
+			grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+			grid-auto-rows: max(11rem, calc((100cqw - (var(--across) - 1) * var(--gap)) / var(--across)));
 		}
 	}
 </style>

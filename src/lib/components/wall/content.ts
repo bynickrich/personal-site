@@ -1,5 +1,5 @@
 /** Everything worth arguing about when judging how this feels. Times are in milliseconds. */
-export const FEEL = { open: 400, turn: 620, tilt: 7, curl: true };
+export const FEEL = { open: 400, turn: 520, hold: 4100, tilt: 7, curl: true };
 export type Feel = typeof FEEL;
 
 export type Tone = 'quiet' | 'next' | 'paper' | 'ink' | 'empty' | 'photo' | 'bare';
@@ -257,6 +257,16 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	}
 ];
 
+export const KATA_TONES: Partial<Record<number, Tone>> = {
+	1: 'paper',
+	4: 'ink',
+	5: 'next',
+	6: 'ink',
+	8: 'paper',
+	9: 'ink',
+	11: 'paper'
+};
+
 export const KATAS: Kata[] = KATA_LIST.map((kata, index) => ({ ...kata, number: index + 1 }));
 
 /** Topics at each level in svelte-practice/PROGRESS.md, 21 December 2026. */
@@ -267,11 +277,31 @@ export const SKILLS = [
 	{ level: 0, label: 'Not yet', count: 100 }
 ] as const;
 
-export const RECORD = [
-	{ from: '2024', role: 'Design Engineer', place: 'Project Management Institute' },
-	{ from: '2023', role: 'Product Designer, Design Systems', place: 'Project Management Institute' },
-	{ from: '2022', role: 'Senior UI Designer', place: 'Allegion' },
-	{ from: '2021', role: 'UI/UX Designer', place: 'Quality Counts' },
-	{ from: '2020', role: 'Product engagements', place: 'Thermo Fisher, AWS, Wells Fargo, OKCoin' },
-	{ from: '2016', role: 'Product Designer', place: 'Allegion' }
+/** Nick's messages from 21 December 2026, spelling included. */
+export const BEATS = [
+	{
+		title: 'First concepts',
+		said: 'Ehhh not feeling any of the concepts the visuals feel off honestly.',
+		then: 'I scrapped the first round and sent the AI back to look for better references.'
+	},
+	{
+		title: 'Finding Metro',
+		said: 'B might make more sense if the dock is removed and takes heavy inspo from Windows Metro UI',
+		then: 'The AI picked A. I saw something in B. Dropping the dock made room for a panorama.'
+	},
+	{
+		title: 'Where to look',
+		said: 'the main point is we are controlling where the viewers eye is going',
+		then: 'I wanted one moving part to catch your eye. That meant the others had to hold still.'
+	},
+	{
+		title: 'Testing motion',
+		said: 'lets made a code demo of this setup so we can see how that animations feel',
+		then: 'I took the design out of Figma. I needed to feel the timing in a browser.'
+	},
+	{
+		title: 'Rolling digits',
+		said: 'When its counting up the smaller digits get turned into mush its counting so fast lol',
+		then: 'I slowed the stepper down. Both digits now roll together and settle before the next count.'
+	}
 ] as const;

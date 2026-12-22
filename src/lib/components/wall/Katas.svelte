@@ -1,196 +1,180 @@
 <script lang="ts">
-	import Stepper from '#lib/katas/stepper/Kata.svelte';
-	import { count } from '#lib/katas/stepper/state.svelte.js';
+	import { kataComponent } from '#lib/katas/index.js';
 
-	import { DONE, KATAS, TOTAL } from './content';
+	import { DONE, KATAS, KATA_TONES, TOTAL } from './content';
+	import Tile from './Tile.svelte';
 
-	interface Props {
-		live: boolean;
+	let {
+		link,
+		live,
+		paused,
+		beat,
+		tilt
+	}: {
 		link: (id: string) => string;
-		flying?: string;
-	}
-	let { live, link, flying }: Props = $props();
+		live: boolean;
+		paused: boolean;
+		beat: number;
+		tilt: number;
+	} = $props();
 </script>
 
-<div class="practice">
-	<div class="lead" data-turn="practice">
-		<p>Half an hour, one interaction, all in Svelte.</p>
-		<div class="progress">
-			<span>{DONE} of {TOTAL} complete</span>
-			<progress max={TOTAL} value={DONE} aria-label="Katas completed"></progress>
-		</div>
+<div class="katas">
+	<div class="intro" data-turn="intro">
+		<p>
+			One Svelte exercise at a time. <a href={link('learning')} data-sveltekit-reset="false">
+				How I learn →
+			</a>
+		</p>
+		<span>{DONE} / {TOTAL}</span>
 	</div>
-	<div class="demo" data-turn="demo">
-		<div class="sample"><Stepper {live} /></div>
-		<div class="caption">
-			<span>09 · Stepper</span>
-			<button onclick={() => count.replay()}>Replay <span aria-hidden="true">↺</span></button>
-		</div>
-	</div>
-	<ol role="list">
+	<div class="shelf" data-stack>
 		{#each KATAS as kata (kata.id)}
-			<li data-turn="k{kata.number}">
-				<a href={link(kata.id)} data-sveltekit-reset="false">
-					<span class="num">{String(kata.number).padStart(2, '0')}</span>
-					<span style:view-transition-name={live && flying === kata.id ? 'title' : undefined}>
-						{kata.name}
-					</span>
-					{#if kata.number > DONE}<small>In progress</small>{/if}
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M2 12h19m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.8" fill="none" />
-					</svg>
-				</a>
-			</li>
+			{const Live = $derived(kataComponent(kata.id))}
+			{const n = $derived(kata.number)}
+			{#snippet preview()}
+				{#if n === 3}
+					<div class="units">20°C<br />68°F</div>
+				{:else if n === 4}
+					<div class="list"><b>Helmet</b><b>Shield</b></div>
+				{:else}
+					<div class="palette" aria-hidden="true"><i></i><i></i><i></i></div>
+				{/if}
+			{/snippet}
+			<Tile
+				area="k{n}"
+				tone={KATA_TONES[n]}
+				href={link(kata.id)}
+				label={kata.name}
+				{tilt}
+				busy={!!Live}
+				back={n === 3 || n === 4 || n === 5 ? preview : undefined}
+				turned={(beat + (n - 3) * 2) % 6 >= 3}
+			>
+				{#if Live}
+					<Live {live} {paused} />
+				{:else}
+					<div class="number" aria-hidden="true" style:--digits={String(n).length}>{n}</div>
+				{/if}
+			</Tile>
 		{/each}
-	</ol>
+	</div>
 </div>
 
 <style>
-	.practice {
-		display: grid;
+	.katas {
 		height: 100%;
-		grid-template: 'lead index' auto 'demo index' minmax(0, 1fr) / 41% 1fr;
-		gap: 5cqh 7cqw;
-	}
-	.lead {
-		grid-area: lead;
-	}
-	p {
-		font-size: clamp(1.625rem, min(3.95cqw, 7.8cqh), 4.75rem);
-		line-height: 1.05;
-		font-weight: 600;
-		letter-spacing: -0.045em;
-		text-wrap: balance;
-	}
-	.progress {
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-		margin-top: 3.3cqh;
-		font:
-			clamp(0.8125rem, 1.38cqw, 1.125rem) 'Departure Mono',
-			monospace;
-		color: var(--dim);
-	}
-	progress {
-		flex: 1;
-		width: 0;
-		height: 0.5rem;
-		border: 0;
-		background: var(--face);
-	}
-	progress::-moz-progress-bar {
-		background: var(--ember);
-	}
-	progress::-webkit-progress-bar {
-		background: var(--face);
-	}
-	progress::-webkit-progress-value {
-		background: var(--ember);
-	}
-	.demo {
-		grid-area: demo;
 		display: grid;
-		grid-template-rows: minmax(0, 1fr) auto;
-		padding: var(--pad);
-		gap: var(--pad);
-		background: var(--paper);
-		color: var(--ink);
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 3cqh;
 	}
-	.sample {
-		container-type: size;
+	.intro {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		color: var(--dim);
+		font-size: clamp(1rem, 2cqw, 1.65rem);
+		line-height: 1.3;
+		letter-spacing: -0.025em;
 	}
 	a {
-		display: flex;
-		align-items: center;
-		color: inherit;
+		color: var(--paper);
+		font-weight: 650;
 		text-decoration: none;
-		font-weight: 550;
-		letter-spacing: -0.025em;
-		line-height: 1.2;
+		white-space: nowrap;
 	}
-	.caption {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		font-weight: 600;
+	a:is(:hover, :focus-visible) {
+		color: var(--ember);
 	}
-	button {
-		cursor: pointer;
-		min-height: 2rem;
-	}
-	button:hover {
-		text-decoration: underline;
-	}
-	button:focus-visible {
-		outline: 2px solid currentColor;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button {
-			display: none;
-		}
-	}
-	a:focus-visible {
-		outline: 2px solid var(--ember);
-		outline-offset: 2px;
-	}
-	ol {
-		grid-area: index;
-		display: flex;
-		flex-direction: column;
-	}
-	li {
-		flex: 1;
-		border-bottom: 1px solid var(--line);
-	}
-	li a {
-		height: 100%;
-		gap: 1em;
-		font-size: clamp(1.125rem, min(2.45cqw, 4.45cqh), 2.75rem);
-	}
-	.num,
-	small {
+	span {
+		color: var(--ember);
 		font:
-			clamp(0.875rem, 1.45cqw, 1.375rem) 'Departure Mono',
+			clamp(0.875rem, 2cqw, 1.375rem) 'Departure Mono',
 			monospace;
-		color: var(--mute);
+		white-space: nowrap;
 	}
-	small {
-		font-size: max(0.6875rem, 0.62em);
-		color: var(--ember);
+	.shelf {
+		display: grid;
+		gap: var(--gutter);
+		grid-template:
+			'k1 k2 k3 k4 k4' minmax(0, 1fr)
+			'k5 k6 k9 k9 k10' minmax(0, 1fr)
+			'k7 k8 k9 k9 k11' minmax(0, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
-	svg {
-		width: 1.05em;
-		margin-left: auto;
+	.number {
+		font-family: 'Departure Mono', monospace;
+		font-size: min(134cqh, 145cqw / var(--digits));
+		line-height: 0.7;
+		letter-spacing: -0.055em;
+		margin-left: -0.055em;
 	}
-	li a:is(:hover, :focus-visible),
-	li a:hover .num {
-		color: var(--ember);
+	.units,
+	.list {
+		font-family: 'Departure Mono', monospace;
+		font-size: min(40cqh, 32cqw);
+		line-height: 1.15;
+	}
+	.list {
+		font-size: min(38cqh, 15cqw);
+		color: var(--dim);
+	}
+	.list b {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		font-weight: 400;
+	}
+	.list b::before {
+		content: '';
+		width: 0.75em;
+		aspect-ratio: 1;
+		border: 0.08em solid currentColor;
+	}
+	.list b:first-child::before {
+		background: var(--ember);
+		border-color: var(--ember);
+	}
+	.palette {
+		display: flex;
+		height: 100%;
+		gap: 4cqw;
+		align-items: center;
+	}
+	i {
+		width: 28%;
+		aspect-ratio: 1;
+		background: var(--paper);
+	}
+	i:nth-child(2) {
+		background: var(--face);
+	}
+	i:nth-child(3) {
+		background: var(--ink);
 	}
 	@container (width < 40rem) {
-		.practice {
-			grid-template: 'lead' auto 'demo' minmax(6.75rem, 1fr) 'index' 61% / 1fr;
-			gap: 1.8cqh;
+		.intro {
+			font-size: 0.9375rem;
 		}
-		p {
-			font-size: min(6.25cqw, 3.3cqh);
-		}
-		.progress {
-			margin-top: 1.5cqh;
-		}
-		.demo {
-			padding: 0.5rem 0.75rem;
-			gap: 0.5rem;
-			grid-template-rows: 1fr;
-		}
-		.caption {
-			display: none;
-		}
-		li a {
-			font-size: clamp(0.9375rem, min(5cqw, 3.1cqh), 1.5rem);
-		}
-		.num {
-			font-size: 0.85rem;
+		.shelf {
+			grid-template:
+				'k1 k2'
+				'k3 k4'
+				'k5 k6'
+				'k7 k8'
+				'k9 k9'
+				'k9 k9'
+				'k10 k11';
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+			grid-template-rows: repeat(7, minmax(7.25rem, 1fr));
+			overflow-y: auto;
+			scroll-padding: 5px;
+			scrollbar-width: thin;
+			scrollbar-color: var(--line) transparent;
+			padding: 5px;
+			margin: -5px;
 		}
 	}
 </style>

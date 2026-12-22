@@ -1,26 +1,30 @@
 <script lang="ts">
 	import desk from '#lib/assets/about-portrait.jpg';
+	import Stepper from '#lib/katas/stepper/Kata.svelte';
 	import after from '#lib/work/images/datapoint-after.webp';
 	import before from '#lib/work/images/datapoint-before.jpg';
 
 	import Clock from './Clock.svelte';
-	import { RECORD, TOTAL, type Section } from './content';
+	import { BEATS, DONE, TOTAL, type Section } from './content';
 	import IsoGrid from './IsoGrid.svelte';
 	import Katas from './Katas.svelte';
 	import Ladder from './Ladder.svelte';
 	import Mark from './Mark.svelte';
 	import SkillMap from './SkillMap.svelte';
-	import Thread from './Thread.svelte';
-	import Wipe from './Wipe.svelte';
+	import Tile from './Tile.svelte';
 
 	interface Props {
 		section: Section;
 		live: boolean;
+		paused: boolean;
 		link: (id: string) => string;
-		flying?: string;
+		beat: number;
+		tilt: number;
 	}
 
-	let { section, live, link, flying }: Props = $props();
+	let { section, live, paused, link, beat, tilt }: Props = $props();
+	// Stagger each turn so only one preview moves at a time.
+	const showing = (offset: number) => (beat + offset) % 6 >= 3;
 </script>
 
 {#snippet arrow()}
@@ -31,64 +35,118 @@
 
 {#if section.id === 'home'}
 	<div class="home">
-		<div class="intro" data-turn="intro">
+		<div class="profile" data-turn="intro">
 			<p class="headline">I build Catalyst, the design system at PMI.</p>
-			<p class="copy">
-				After hours, I’m learning Svelte through {TOTAL} small builds and tracking
-				<a href={link('ai')} data-sveltekit-reset="false">how I use AI</a>.
-			</p>
+			<p class="copy">After hours, I’m learning Svelte by building {TOTAL} small things.</p>
+			<div class="model"><IsoGrid /></div>
 		</div>
-		<div class="model" data-turn="model">
-			<IsoGrid />
-		</div>
-		<nav aria-label="Explore" data-turn="explore">
-			{#each [['katas', 'Svelte katas'], ['work', 'Selected work'], ['about', 'About me'], ['contact', 'Contact']] as [id, title] (id)}
-				<a href={link(id)} data-sveltekit-reset="false">{title}{@render arrow()}</a>
-			{/each}
+		<nav class="start" aria-label="Explore">
+			<Tile
+				area="hero"
+				href={link('katas')}
+				label="Katas"
+				detail="{DONE} of {TOTAL} finished →"
+				tone="paper"
+				busy
+				{tilt}
+			>
+				<Stepper {live} {paused} />
+			</Tile>
+			<Tile area="log" href={link('ai')} label="AI log" tone="next" turned={showing(2)} {tilt}>
+				<p class="short">How I work with AI</p>
+				{#snippet back()}<p class="short">Five turns that shaped this site</p>{/snippet}
+			</Tile>
+			<Tile area="desk" href={link('about')} label="About" tone="photo" turned={showing(0)} {tilt}>
+				<img src={desk} alt="My desk in the evening" />
+				{#snippet back()}<div class="clock">Indianapolis<Clock /></div>{/snippet}
+			</Tile>
+			<Tile area="selected" href={link('work')} label="Work" tone="ink" turned={showing(1)} {tilt}>
+				<div class="logo"><Mark />Zentra</div>
+				{#snippet back()}<img class="map" src={after} alt="DataPoint traffic map" />{/snippet}
+			</Tile>
+			<Tile area="hello" href={link('contact')} label="Contact" {tilt}>
+				<p class="short">Say hello</p>
+			</Tile>
 		</nav>
 	</div>
 {:else if section.id === 'katas'}
-	<Katas {link} {live} {flying} />
+	<Katas {link} {live} {beat} {tilt} {paused} />
 {:else if section.id === 'ai'}
-	<div class="conversation" data-turn="thread"><Thread /></div>
+	<div class="split ai">
+		<div class="intro" data-turn="process">
+			<p class="headline">I direct. <br />AI builds.</p>
+			<p class="copy">
+				The first concepts for this site felt off. We found the right direction when I asked for a
+				Metro panorama and took the dock out.
+			</p>
+			<a href={link('learning')} data-sveltekit-reset="false">
+				When I’m learning, I write the code {@render arrow()}
+			</a>
+		</div>
+		{#snippet excerpt(index: number)}
+			<div class="excerpt">
+				<span class="meta">0{index + 1} / 0{BEATS.length} · {BEATS[index].title}</span>
+				<blockquote>“{BEATS[index].said}”</blockquote>
+			</div>
+		{/snippet}
+		<Tile
+			area="transcript"
+			tone="next"
+			href={link('making-of')}
+			label="Making this panorama"
+			detail="Read →"
+			{tilt}
+			turned={showing(1)}
+		>
+			{@render excerpt(1)}
+			{#snippet back()}{@render excerpt(4)}{/snippet}
+		</Tile>
+	</div>
 {:else if section.id === 'learning'}
-	<div class="learning">
-		<div data-turn="ladder"><Ladder /></div>
-		<div data-turn="map"><SkillMap /></div>
+	<div class="split learning">
+		<div class="ladder" data-turn="ladder"><Ladder /></div>
+		<Tile area="skills" tone="ink" href={link('stopwatch')} label="Read the stopwatch kata" {tilt}>
+			<SkillMap />
+		</Tile>
 	</div>
 {:else if section.id === 'work'}
 	<div class="work">
-		<div class="project" data-turn="datapoint">
-			<figure>
-				<Wipe
-					{before}
-					{after}
-					{live}
-					label="Compare the original DataPoint map with the redesign"
-				/>
-			</figure>
+		<div class="project">
+			<Tile
+				area="datapoint"
+				tone="photo"
+				href={link('datapoint')}
+				label="DataPoint"
+				detail="→"
+				{tilt}
+				turned={showing(0)}
+			>
+				<img src={after} alt="Redesigned DataPoint map" />
+				{#snippet back()}<img src={before} alt="Original DataPoint map" />{/snippet}
+			</Tile>
 			<div>
 				<span class="meta">Quality Counts · 2021–22</span>
-				<a href={link('datapoint')} data-sveltekit-reset="false">
-					<span style:view-transition-name={live && flying === 'datapoint' ? 'title' : undefined}>
-						DataPoint
-					</span>{@render arrow()}
-				</a>
 				<p class="copy">
 					City engineers needed traffic counts for an intersection. Residents wanted to check their
 					own street. I redesigned the map for both.
 				</p>
 			</div>
 		</div>
-		<div class="project zentra" data-turn="zentra">
-			<div class="symbol"><Mark /></div>
+		<div class="project">
+			<Tile
+				area="zentra"
+				tone="paper"
+				href={link('zentra')}
+				label="Zentra"
+				detail="→"
+				{tilt}
+				turned={showing(2)}
+			>
+				<div class="symbol"><Mark /></div>
+				{#snippet back()}<div class="wordmark">Zentra</div>{/snippet}
+			</Tile>
 			<div>
 				<span class="meta">Allegion · 2022–23</span>
-				<a href={link('zentra')} data-sveltekit-reset="false">
-					<span style:view-transition-name={live && flying === 'zentra' ? 'title' : undefined}>
-						Zentra
-					</span>{@render arrow()}
-				</a>
 				<p class="copy">
 					I designed a single way to manage building access, from the front gate to the apartment
 					door.
@@ -99,24 +157,30 @@
 {:else if section.id === 'about'}
 	<div class="about">
 		<figure data-turn="desk">
-			<img src={desk} alt="My desk in the evening, lit by a warm lamp" width="1200" height="1800" />
-			<figcaption class="meta">Greater Indianapolis <Clock /></figcaption>
+			<img src={desk} alt="My desk in the evening, lit by a warm lamp" />
+			<figcaption class="meta">Indianapolis <Clock /></figcaption>
 		</figure>
-		<div class="bio" data-turn="bio">
+		<div class="intro" data-turn="bio">
 			<p class="headline">I’ve spent a decade designing software. Now I build it, too.</p>
 			<p class="copy">
 				I studied human-computer interaction at Indiana University. I like the details you can’t see
 				in a mockup, like where focus goes when a dialog closes.
 			</p>
 		</div>
-		<ol role="list" data-turn="career">
-			{#each RECORD as job (job.from)}
-				<li>
-					<span class="meta">{job.from}</span>
-					<div><b>{job.role}</b><span>{job.place}</span></div>
-				</li>
-			{/each}
-		</ol>
+		<Tile
+			area="career"
+			tone="ink"
+			href={link('career')}
+			label="My career"
+			detail="→"
+			{tilt}
+			turned={showing(1)}
+		>
+			<div class="role"><span class="meta">Today · PMI</span>Design Engineer</div>
+			{#snippet back()}<div class="role">
+					<span class="meta">2016 · Allegion</span>Product Designer
+				</div>{/snippet}
+		</Tile>
 	</div>
 {:else if section.id === 'contact'}
 	<div class="contact" data-turn="contact">
@@ -139,17 +203,82 @@
 	.work,
 	.about,
 	.contact,
-	.learning {
+	.split {
 		height: 100%;
 		display: grid;
 		gap: 4cqh 6cqw;
 	}
+
 	.home {
-		grid-template: 'intro model' minmax(0, 1fr) 'links model' auto / 42% 1fr;
+		grid-template: 'profile wall' 100% / 34% minmax(0, 1fr);
+		gap: 5cqw;
 	}
-	.intro {
-		grid-area: intro;
-		align-self: center;
+	.profile {
+		display: grid;
+		grid-template-rows: auto auto minmax(0, 1fr);
+	}
+	.profile .headline {
+		font-size: clamp(1.625rem, min(3.65cqw, 7.2cqh), 5rem);
+	}
+	.profile .copy {
+		font-size: clamp(0.9375rem, min(1.85cqw, 3.5cqh), 1.75rem);
+		max-width: 28ch;
+	}
+	.model {
+		min-height: 0;
+		margin-top: 2.5cqh;
+	}
+	.start {
+		display: grid;
+		grid-area: wall;
+		gap: var(--gutter);
+		grid-template:
+			'hero hero log' minmax(0, 1fr)
+			'hero hero desk' minmax(0, 1fr)
+			'selected selected hello' minmax(0, 1fr);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.short {
+		font-size: clamp(1rem, min(15.5cqw, 25cqh), 3.75rem);
+		line-height: 1.05;
+		letter-spacing: -0.04em;
+		font-weight: 670;
+		text-wrap: balance;
+	}
+	.logo,
+	.wordmark {
+		display: flex;
+		gap: 0.3em;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		font-size: min(24cqw, 54cqh);
+		font-weight: 600;
+		letter-spacing: -0.06em;
+	}
+	.logo :global(svg) {
+		width: 1.14em;
+		height: 1.14em;
+		color: var(--ember);
+	}
+	.start img,
+	.project img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.start .map {
+		height: calc(100% - 2 * var(--pad) - 1.25rem);
+	}
+	.clock {
+		font-size: min(13cqw, 22cqh);
+		letter-spacing: -0.04em;
+	}
+	.clock :global(p) {
+		margin-top: 0.45em;
+		font-size: 1.27em;
 	}
 	.headline {
 		max-width: 16ch;
@@ -169,10 +298,6 @@
 	.headline + .copy {
 		margin-top: 3.8cqh;
 	}
-	.model {
-		grid-area: model;
-		min-height: 0;
-	}
 	a {
 		color: inherit;
 		text-decoration: none;
@@ -181,16 +306,8 @@
 		outline: 2px solid var(--ember);
 		outline-offset: 3px;
 	}
-	.copy a {
-		text-decoration: underline;
-		text-decoration-color: var(--mute);
-		text-underline-offset: 0.18em;
-	}
-	nav {
-		grid-area: links;
-	}
 	nav a,
-	.project a,
+	.intro a,
 	.mail {
 		display: flex;
 		gap: 0.75em;
@@ -221,46 +338,64 @@
 			translate: 0.2em 0;
 		}
 	}
-	.conversation {
+
+	.ai {
+		grid-template: 'intro transcript' 1fr / 39% 1fr;
+	}
+	.intro {
+		align-self: center;
+	}
+	.intro a {
+		margin-top: 5cqh;
+		justify-content: start;
+		font-size: clamp(1rem, 1.9cqw, 1.625rem);
+	}
+	.excerpt {
+		display: grid;
 		height: 100%;
+		grid-template-rows: auto 1fr;
+		gap: 3cqh;
+	}
+	.excerpt .meta {
+		color: var(--ink);
+		font-size: clamp(0.75rem, 4.1cqw, 1.25rem);
+	}
+	blockquote {
+		align-self: center;
+		margin: 0;
+		font-size: min(8.7cqw, 12cqh);
+		letter-spacing: -0.04em;
+		font-weight: 590;
+		line-height: 1.08;
+		text-wrap: pretty;
 	}
 	.learning {
-		grid-template-columns: 1fr 1fr;
-		gap: 7cqw;
+		grid-template: 'ladder skills' minmax(0, 1fr) / 1fr 1fr;
 	}
-	.learning > div {
+	.ladder {
 		container-type: size;
 	}
 	.work {
 		grid-template-columns: 58% 1fr;
+		gap: 3.4cqw;
 	}
 	.project {
-		position: relative;
 		display: grid;
-		min-height: 0;
-		grid-template-rows: minmax(0, 1fr) auto;
-		gap: 4cqh;
+		grid-template: 'datapoint' minmax(0, 1fr) 'caption' auto / minmax(0, 1fr);
+		gap: 3cqh;
 	}
-	figure {
-		position: relative;
-		min-height: 0;
+	.project:nth-child(2) {
+		grid-template-areas: 'zentra' 'caption';
+	}
+	.project .copy {
+		margin-top: 1.5cqh;
 	}
 	.symbol {
-		min-height: 0;
-		color: var(--ember);
-		padding: 3cqh;
+		height: 100%;
+		padding: 10cqh;
 	}
-	.project a {
-		font-size: clamp(2rem, min(4.6cqw, 9cqh), 5.5rem);
-		margin: 0.18em 0 0.28em;
-	}
-	.project a::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-	}
-	.project figure {
-		z-index: 1;
+	.wordmark {
+		font-size: min(28cqw, 58cqh);
 	}
 	.meta {
 		color: var(--mute);
@@ -271,11 +406,11 @@
 	.project .copy,
 	.about .copy {
 		font-size: clamp(0.9375rem, min(1.78cqw, 3.55cqh), 1.625rem);
-		min-height: 4.2em;
+		min-height: 5.6em;
 		max-width: 50ch;
 	}
 	.about {
-		grid-template: 'photo bio' auto 'photo jobs' minmax(0, 1fr) / 36% 1fr;
+		grid-template: 'photo bio' auto 'photo career' minmax(0, 1fr) / 36% 1fr;
 		gap: 5cqh 6cqw;
 	}
 	.about figure {
@@ -295,40 +430,29 @@
 		align-items: baseline;
 		justify-content: space-between;
 	}
-	.bio {
+	.about .intro {
 		grid-area: bio;
 	}
-	.bio .headline {
+	.about .intro .headline {
 		font-size: clamp(1.75rem, min(4cqw, 7.5cqh), 5rem);
 		max-width: 24ch;
 	}
-	.bio .copy {
+	.about .intro .copy {
 		margin-top: 2cqh;
 		min-height: 0;
 	}
-	ol {
-		grid-area: jobs;
-		display: grid;
-		grid-template-rows: repeat(6, 1fr);
+
+	.role {
+		font-size: min(9cqw, 45cqh);
+		line-height: 1.12;
+		font-weight: 590;
+		letter-spacing: -0.05em;
 	}
-	li {
-		display: grid;
-		grid-template-columns: 12% 1fr;
-		align-items: center;
-		gap: 2cqw;
-		border-top: 1px solid var(--line);
-		font-size: clamp(0.875rem, min(1.68cqw, 3.4cqh), 1.5rem);
-		line-height: 1.25;
-	}
-	li b,
-	li div span {
+	.role .meta {
 		display: block;
-	}
-	li div span {
-		color: var(--dim);
-		font-size: max(0.8125rem, 0.85em);
-	}
-	li:first-child .meta {
+		margin-bottom: 0.65em;
+		font-size: clamp(0.75rem, min(4cqw, 16cqh), 1.25rem);
+		letter-spacing: 0;
 		color: var(--ember);
 	}
 	.contact {
@@ -362,82 +486,82 @@
 	.contact nav a:last-child .arrow {
 		rotate: 180deg;
 	}
+
 	@container (width < 40rem) {
 		.home {
-			grid-template: 'intro' auto 'model' minmax(0, 1fr) 'links' auto / 1fr;
-			gap: 1.5cqh;
+			grid-template: 'profile' auto 'wall' minmax(0, 1fr) / 1fr;
+			gap: 2.5cqh;
 		}
-		.headline {
-			font-size: clamp(1.625rem, min(9.3cqw, 5.4cqh), 3.5rem);
-			max-width: 24ch;
+		.profile .headline {
+			font-size: clamp(1.25rem, min(7.3cqw, 4cqh), 2.25rem);
+			max-width: 28ch;
 		}
-		.headline + .copy {
-			margin-top: 1.6cqh;
+		.profile .copy,
+		.model {
+			display: none;
 		}
-		.copy {
-			font-size: clamp(0.9375rem, 4.5cqw, 1.25rem);
-			max-width: 45ch;
+		.start {
+			grid-template:
+				'hero hero' minmax(0, 1fr)
+				'hero hero' minmax(0, 1fr)
+				'log desk' minmax(0, 1fr)
+				'selected hello' minmax(0, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		nav a {
-			min-height: clamp(2.5rem, 6.9cqh, 4rem);
+		.intro .headline,
+		.about .intro .headline {
+			font-size: clamp(1.4375rem, min(8cqw, 5cqh), 2.625rem);
+		}
+		.headline + .copy,
+		.intro a {
+			margin-top: 2cqh;
+		}
+		.ai {
+			grid-template: 'intro' auto 'transcript' minmax(0, 1fr) / 1fr;
+		}
+		.ai br {
+			display: none;
+		}
+		.ai .headline {
+			max-width: none;
 		}
 		.learning {
-			grid-template-columns: 1fr;
-			grid-template-rows: 1fr 1fr;
-			gap: 5cqh;
+			grid-template: 'ladder' 1.25fr 'skills' 1fr /1fr;
+			gap: 1.75cqh;
 		}
 		.work {
 			grid-template-columns: 1fr;
-			grid-template-rows: 60% 1fr;
-			gap: 4cqh;
+			grid-template-rows: 1.07fr 1fr;
+			gap: 3cqh;
 		}
 		.project {
-			gap: 2cqh;
+			gap: 1.25cqh;
 		}
-		.project a {
-			font-size: clamp(1.5rem, 8cqw, 2.5rem);
-		}
-		.project .copy,
-		.about .copy {
+		.project .copy {
+			margin-top: 0.5cqh;
 			min-height: 0;
-			font-size: clamp(0.875rem, min(4.4cqw, 2.6cqh), 1.125rem);
-			line-height: 1.32;
-		}
-		.zentra {
-			grid-template: auto / 27% 1fr;
-			align-items: center;
-			gap: 6cqw;
-			border-top: 1px solid var(--line);
-		}
-		.symbol {
-			padding: 0;
+			font-size: clamp(0.875rem, 2.4cqh, 1.125rem);
+			line-height: 1.28;
 		}
 		.about {
-			grid-template: 'photo bio' auto 'jobs jobs' 1fr / 30% 1fr;
-			gap: 3cqh 4cqw;
+			grid-template: 'bio' auto 'photo' minmax(0, 1fr) 'career' max(7.75rem, 22cqh) / 1fr;
+			gap: 2.5cqh;
 		}
 		.about figure {
-			grid-template-rows: minmax(0, 1fr);
+			gap: 0.5rem;
 		}
 		.about img {
-			position: absolute;
-			inset: 0;
-		}
-		.about figcaption {
-			display: none;
-		}
-		.bio .headline {
-			font-size: clamp(1.125rem, min(6.5cqw, 4.5cqh), 2rem);
-		}
-		li {
-			grid-template-columns: 3rem 1fr;
-			font-size: clamp(0.9375rem, 4.4cqw, 1.25rem);
+			object-position: center 59%;
 		}
 		.contact nav {
-			display: block;
+			flex-direction: column;
+			gap: 0;
+		}
+		.contact .headline {
+			font-size: 24cqw;
 		}
 		.mail {
-			font-size: 7.5cqw;
+			font-size: 7.1cqw;
 		}
 	}
 </style>

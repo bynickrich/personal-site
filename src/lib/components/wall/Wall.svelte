@@ -10,13 +10,23 @@
 		curl: boolean;
 		navigate: (id: string, replace?: boolean) => void;
 		route: string;
+		reading: boolean;
 		scroller?: HTMLElement;
 		body: Snippet<[section: Section, live: boolean]>;
 		heading: Snippet<[section: Section, live: boolean]>;
 		name: Snippet;
 	}
 
-	let { curl, navigate, route, scroller = $bindable(), body, heading, name }: Props = $props();
+	let {
+		curl,
+		navigate,
+		route,
+		reading,
+		scroller = $bindable(),
+		body,
+		heading,
+		name
+	}: Props = $props();
 
 	/** The built page can't know the screen, so it stays hidden until it has been measured. */
 	let measured = $state(false);
@@ -132,7 +142,7 @@
 	// A swipe or a wheel can also change the current section. Replace the URL in place
 	// so Back from a story returns here, without snapping the wall at the end of a gesture.
 	const settle = () => {
-		if (frame || scroller?.clientWidth !== width) return;
+		if (reading || frame || scroller?.clientWidth !== width) return;
 		target = undefined;
 		if (route !== currentId()) navigate(currentId(), true);
 	};
@@ -141,6 +151,8 @@
 		const { deltaX, deltaY, deltaMode, ctrlKey, currentTarget: view } = event;
 		if (ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return;
 		if (view.scrollHeight > view.clientHeight + 1) return;
+		const list = event.target instanceof Element && event.target.closest('[data-stack]');
+		if (list && list.scrollHeight > list.clientHeight + 1) return;
 		event.preventDefault();
 		const by = deltaMode === 0 ? deltaY : deltaY * 32;
 		// Trackpads send many small steps and feel best 1:1. A wheel's big clicks need smoothing.
@@ -154,7 +166,7 @@
 	};
 
 	const onkeydown = (event: KeyboardEvent): void => {
-		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (reading || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 		if (
 			event.target instanceof Element &&
 			event.target.closest('input,textarea,select,[contenteditable]')
@@ -172,7 +184,7 @@
 	};
 
 	const reveal = (event: FocusEvent): void => {
-		if (!scroller || !(event.target instanceof HTMLElement)) return;
+		if (reading || !scroller || !(event.target instanceof HTMLElement)) return;
 		// Keyboard only: a press must never move the wall under the pointer.
 		if (event.target.tabIndex < 0 || !event.target.matches(':focus-visible')) return;
 		const section = event.target.closest('section');
@@ -244,7 +256,6 @@
 			<!-- Copies for the eye only. Pressing the bend pulls more of the wall round. -->
 			<div
 				class="bend"
-				style:view-transition-name="bend"
 				style:opacity={opacity(stride - ((at + width * 0.05) % stride) + width * 0.05)}
 				style:width="{depth}px"
 				aria-hidden="true"
@@ -275,7 +286,6 @@
 
 <style>
 	.scroller {
-		view-transition-name: wall;
 		position: absolute;
 		inset: 0;
 		overflow: auto;

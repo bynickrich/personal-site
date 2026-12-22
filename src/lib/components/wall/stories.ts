@@ -50,7 +50,7 @@ export interface Project {
 export interface Story {
 	id: string;
 	/** The section of the wall it opens from. */
-	parent: 'katas' | 'work';
+	parent: 'katas' | 'work' | 'ai' | 'about';
 	/** The tile it grows out of. */
 	tile: string;
 	title: string;
@@ -135,7 +135,26 @@ const projectStory = (project: Project, index: number): Story => {
 	};
 };
 
-export const STORIES: Story[] = [...KATAS.map(kataStory), ...PROJECTS.map(projectStory)];
+export const STORIES: Story[] = [
+	...KATAS.map(kataStory),
+	...PROJECTS.map(projectStory),
+	{
+		id: 'making-of',
+		parent: 'ai',
+		tile: 'transcript',
+		title: 'Making this panorama',
+		summary: 'Five exchanges that shaped the design of this site.',
+		chapters: []
+	},
+	{
+		id: 'career',
+		parent: 'about',
+		tile: 'career',
+		title: 'From product design to code',
+		summary: 'My path from designing interfaces to building the components behind them.',
+		chapters: []
+	}
+];
 
 export const findStory = (id: string): Story | undefined =>
 	STORIES.find((story) => story.id === id);

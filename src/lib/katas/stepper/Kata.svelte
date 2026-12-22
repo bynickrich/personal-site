@@ -6,7 +6,7 @@
 	import type { KataProps } from '../index';
 	import { count } from './state.svelte';
 
-	let { live }: KataProps = $props();
+	let { live, paused = false }: KataProps = $props();
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : 160);
 	const text = $derived(String(count.value).padStart(2, '0'));
@@ -29,9 +29,11 @@
 		return () => observer.disconnect();
 	};
 	// Both digits roll together, 00 11 22 to 99. Any press takes over.
+	const rolling = $derived(
+		live && !paused && !prefersReducedMotion.current && count.running && count.value < count.max
+	);
 	const roll = () => {
-		if (!visible || !count.running || prefersReducedMotion.current || count.value >= count.max)
-			return;
+		if (!visible || !rolling) return;
 		const wait = count.value === 0 ? 500 : 190 + 190 * (count.value / count.max) ** 3;
 		const timer = setTimeout(() => (count.value = Math.min(count.value + 11, count.max)), wait);
 		return () => clearTimeout(timer);
@@ -64,8 +66,8 @@
 			</span>
 		{/each}
 	</div>
-	{#if live}<output class="spoken">
-			{!prefersReducedMotion.current && count.running && count.value < count.max ? '' : count.value}
+	{#if live}<output class="spoken" aria-live={visible ? 'polite' : 'off'}>
+			{rolling ? '' : count.value}
 		</output>{/if}
 	<div class="buttons">
 		<button

@@ -11,6 +11,8 @@ import type { Component } from 'svelte';
 export interface KataProps {
 	/** False for copies in the bend. Skip ids, radio names and live regions there. */
 	live: boolean;
+	/** Stop automatic motion without disabling the controls. */
+	paused?: boolean;
 }
 
 const components = import.meta.glob<Component<KataProps>>('./*/Kata.svelte', {
