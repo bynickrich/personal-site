@@ -304,7 +304,7 @@
 			tilt={feel.tilt}
 		>
 			<h2>DataPoint and Zentra</h2>
-			{#snippet back()}<h2>Two products, from research to release</h2>{/snippet}
+			{#snippet back()}<h2>Research, screens and what I’d change</h2>{/snippet}
 		</Tile>
 	{:else if box.id === 'about'}
 		<Tile
