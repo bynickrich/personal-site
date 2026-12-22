@@ -62,15 +62,20 @@
 			: undefined
 	);
 
+	let waiting: ReturnType<typeof setTimeout> | undefined;
 	const lean = (event: PointerEvent & { currentTarget: HTMLElement }): void => {
 		if (event.button !== 0) return;
 		const area = event.currentTarget.getBoundingClientRect();
-		press = {
+		const next = {
 			x: ((event.clientX - area.left) / area.width) * 2 - 1,
 			y: ((event.clientY - area.top) / area.height) * 2 - 1
 		};
+		// A finger may be starting a scroll. Wait to see, so tiles don't twitch as the wall moves.
+		if (event.pointerType === 'mouse') press = next;
+		else waiting = setTimeout(() => (press = next), 80);
 	};
 	const release = (): void => {
+		clearTimeout(waiting);
 		press = undefined;
 	};
 </script>

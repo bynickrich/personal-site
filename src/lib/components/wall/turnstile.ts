@@ -26,9 +26,11 @@ const REACH = 600;
 export const tileSpots = (scope: HTMLElement): Spots => {
 	const spots: Spots = new Map();
 	const parts = [...scope.querySelectorAll<HTMLElement>('[data-turn]')];
-	const edge = Math.min(...parts.map((part) => part.getBoundingClientRect().left));
-	for (const part of parts) {
-		const box = part.getBoundingClientRect();
+	// Every read before any write, or each part would force its own layout.
+	const boxes = parts.map((part) => part.getBoundingClientRect());
+	const edge = Math.min(...boxes.map(({ left }) => left));
+	for (const [index, part] of parts.entries()) {
+		const box = boxes[index];
 		if (box.bottom < 0 || box.top > innerHeight) continue;
 		const name = `tile-${part.dataset.turn}`;
 		part.style.setProperty('view-transition-name', name);

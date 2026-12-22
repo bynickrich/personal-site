@@ -504,13 +504,10 @@
 		inset: 0;
 		overflow: clip;
 		pointer-events: none;
-		mix-blend-mode: overlay;
-		/* Matched to the Figma frames by measuring both. */
-		opacity: 0.36;
 	}
 	.grain div {
-		width: calc(100% + 256px);
-		height: calc(100% + 256px);
+		width: calc(100% + 128px);
+		height: calc(100% + 128px);
 		background: var(--grain, none) 0 0 / var(--grain-size, 128px);
 	}
 	@media (forced-colors: active) {

@@ -1,16 +1,12 @@
 import type { Attachment } from 'svelte/attachments';
 
 /*
- * Page grain, ported from the Pencil grain-fx.glsl shader: the same hash, the
- * same 1.8× cell scale in device pixels and the same red/blue chroma split. The
- * shader ran per frame over the whole object; here the noise renders once into a
- * tile that lies over the whole page with `mix-blend-mode: overlay`.
- * Overlay changes darker pixels less, which stands in for the shader's
- * luminance weighting.
+ * Page grain, ported from the grain shader on the Figma frames: the same hash and the same 1.8x cell
+ * scale in device pixels. The noise renders once into a tile of faint black and white specks. Specks
+ * need no blend mode, which would make the browser redo the whole screen whenever anything moved.
  */
 const TILE = 256; // device pixels
-const SPREAD = 0.5; // grey range around 0.5 in the tile
-const STRENGTH = 0.45; // tile alpha: how strongly overlay applies (u_amount stand-in)
+const STRENGTH = 0.02; // the strongest speck's alpha, matched to the Figma frames by measuring both
 
 const fract = (value: number): number => value - Math.floor(value);
 
@@ -34,19 +30,15 @@ const renderTile = (): Promise<Blob | null> => {
 	if (!context) return Promise.resolve(null);
 
 	const image = context.createImageData(TILE, TILE);
-	const alpha = Math.round(STRENGTH * 255);
 	for (let y = 0; y < TILE; y++) {
 		for (let x = 0; x < TILE; x++) {
 			/* gl_FragCoord is the pixel centre; grain-fx samples floor(coord * 1.8). */
 			const gx = Math.floor((x + 0.5) * 1.8);
 			const gy = Math.floor((y + 0.5) * 1.8);
-			const n = hash(gx, gy) - 0.5;
-			const n2 = hash(gx + 17, gy + 17) - 0.5;
+			const n = (hash(gx, gy) - 0.5) * 2;
 			const i = (y * TILE + x) * 4;
-			image.data[i] = (0.5 + (n + n2 * 0.08) * SPREAD) * 255;
-			image.data[i + 1] = (0.5 + n * SPREAD) * 255;
-			image.data[i + 2] = (0.5 + (n - n2 * 0.08) * SPREAD) * 255;
-			image.data[i + 3] = alpha;
+			image.data.fill(n > 0 ? 255 : 0, i, i + 3);
+			image.data[i + 3] = Math.round(Math.abs(n) * STRENGTH * 255);
 		}
 	}
 	context.putImageData(image, 0, 0);
@@ -98,19 +90,26 @@ export const grain: Attachment<HTMLElement> = (node) => {
 };
 
 const FPS = 18;
+/** How far the tile can jump, in CSS pixels. The element must be this much bigger than what it covers. */
+const REACH = 128;
 
 /**
  * The Figma shader redraws its noise 18 times a second. Jumping the tile somewhere new each time looks
- * the same and costs one composited layer. Needs an element at least one tile bigger than what it covers.
+ * the same and costs one composited layer. Each spot is held by two keyframes: Safari runs steps() on the
+ * main thread, but this on the compositor.
  */
 export const boil: Attachment<HTMLElement> = (node) => {
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-	/* Whole pixels, so the grain stays crisp. */
-	const jumps = Array.from({ length: FPS }, (_, frame) => ({
-		translate: `${-Math.floor(hash(frame, 7) * TILE)}px ${-Math.floor(hash(frame, 91) * TILE)}px`,
-		easing: 'steps(1, end)'
-	}));
-	const animation = node.animate([...jumps, jumps[0]], { duration: 1000, iterations: Infinity });
+	const jumps = Array.from({ length: FPS }, (_, frame) => {
+		/* Whole pixels, so the grain stays crisp. */
+		const [x, y] = [7, 91].map((seed) => -Math.floor(hash(frame, seed) * REACH));
+		const transform = `translate(${x}px, ${y}px)`;
+		return [
+			{ transform, offset: frame / FPS },
+			{ transform, offset: (frame + 1) / FPS }
+		];
+	}).flat();
+	const animation = node.animate(jumps, { duration: 1000, iterations: Infinity });
 	const follow = (): void => (still.matches ? animation.cancel() : animation.play());
 	follow();
 	still.addEventListener('change', follow);

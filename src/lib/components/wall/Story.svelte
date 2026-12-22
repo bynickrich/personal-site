@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	import { SECTIONS, type Tone } from './content';
 	import Name from './Name.svelte';
@@ -27,6 +28,8 @@
 
 	const TONES: Tone[] = ['paper', 'ink', 'next'];
 
+	/** The ruler only shows here, so only here is it worth updating. */
+	const wide = new MediaQuery('(min-width: 64rem)', true);
 	let scrollY = $state(0);
 	let innerHeight = $state(0);
 	let topHeight = $state(0);
@@ -49,12 +52,15 @@
 	};
 
 	/** The big heading shrinks to whatever room is left above the page. CSS sets the smallest. */
-	const scale = $derived.by(() => {
+	const sizes = $derived.by(() => {
 		if (!topHeight || !page) return undefined;
 		const { fontSize } = getComputedStyle(page.querySelector('.top a') ?? page);
 		const keep = Number(getComputedStyle(page).getPropertyValue('--keep'));
-		return Math.max(keep, Math.min(1, (topHeight - scrollY - 12) / parseFloat(fontSize)));
+		return { font: parseFloat(fontSize), keep };
 	});
+	const scale = $derived(
+		sizes && Math.max(sizes.keep, Math.min(1, (topHeight - scrollY - 12) / sizes.font))
+	);
 
 	/** A chapter's tile shows its number until you get there, then slides over to its headline. */
 	const reached = (index: number): boolean =>
@@ -231,7 +237,9 @@
 		</div>
 	</article>
 
-	<div class="measure"><Ruler {progress} {marks} /></div>
+	<div class="measure">
+		{#if wide.current}<Ruler {progress} {marks} />{/if}
+	</div>
 </div>
 
 <style>

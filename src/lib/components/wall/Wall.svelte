@@ -2,6 +2,7 @@
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { expoOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	import type { Section } from './content';
 	import { plan, type Box, type Stretch } from './layout';
@@ -39,7 +40,13 @@
 	let width = $state(1440);
 	let height = $state(900);
 	let scroll = $state(0);
-	let travelling = $state(false);
+	/**
+	 * Fingers get the browser's own scrolling: the wall is real content that moves with you, momentum and
+	 * bounce included. The bend needs the wall moved by script, which trails a fast screen, so touch goes
+	 * without it. Nothing snaps either: iOS brakes hard in any scroller that does.
+	 */
+	const touch = new MediaQuery('(pointer: coarse)', false);
+	const native = $derived(touch.current);
 
 	// The wall is a strip of paper: at the right edge it rounds a bend and runs toward you.
 	const small = $derived(height > width * 1.1);
@@ -68,17 +75,9 @@
 	const layout = $derived(plan(sections, width, height, depth));
 	const overflow = $derived(Math.max(0, layout.width - width));
 	const at = $derived(Math.max(0, Math.min(scroll, overflow)));
-	const curled = $derived(measured && curl && overflow > 1 && !prefersReducedMotion.current);
-	/** Phones settle on whole pairs of columns. */
-	const stops = $derived(
-		layout.tall
-			? layout.stretches.flatMap(({ tilesX, w }) => {
-					const page = (layout.cell.w + 8) * 2;
-					return Array.from({ length: Math.round(w / page) }, (_, n) => tilesX + n * page);
-				})
-			: []
+	const curled = $derived(
+		measured && !native && curl && overflow > 1 && !prefersReducedMotion.current
 	);
-
 	const crosses = (box: { x: number; w: number }, from: number, to: number): boolean =>
 		box.x < to && box.x + box.w > from;
 	const row = $derived(layout.cell.h + layout.gap);
@@ -148,24 +147,20 @@
 		drops[box.section] = shaft.scrollTop;
 	};
 	let frame = 0;
-	const halt = (): void => {
-		cancelAnimationFrame(frame);
-		travelling = false;
-	};
+	const halt = (): void => cancelAnimationFrame(frame);
 	/** Sideways to a section. Further takes longer, but never long. */
 	export const travel = (id: string): void => {
 		halt();
 		const from = at;
 		const by = Math.min(sectionAt(id), overflow) - from;
 		if (prefersReducedMotion.current || Math.abs(by) < 1) return glide(from + by, false);
+		if (native) return glide(from + by);
 		const duration = Math.min(720, 320 + 0.22 * Math.abs(by));
 		const started = performance.now();
-		travelling = true;
 		const move = (now: number): void => {
 			const progress = Math.min(1, Math.max(0, now - started) / duration);
 			if (scroller) scroller.scrollLeft = from + by * expoOut(progress);
 			if (progress < 1) frame = requestAnimationFrame(move);
-			else travelling = false;
 		};
 		frame = requestAnimationFrame(move);
 	};
@@ -247,7 +242,7 @@
 <svelte:window {onkeydown} ontouchstart={halt} />
 
 <div
-	class={['scroller', layout.tall && !travelling && 'snap', !measured && 'waiting']}
+	class={['scroller', native && 'native', !measured && 'waiting']}
 	{@attach () => {
 		measured = true;
 	}}
@@ -261,19 +256,33 @@
 	style:--h="{layout.cell.h}px"
 	style:--gap="{layout.gap}px"
 	style:--top="{layout.top}px"
+	style:--left="{layout.left}px"
 >
 	<!-- The scrollbar moves an empty spacer; the wall and its bend move from one number, so they can't tear. -->
-	<div class="view" style:width="{width}px" style:height="{layout.height}px" onfocusin={reveal}>
+	<div
+		class="view"
+		style:width="{native ? width + overflow : width}px"
+		style:height="{layout.height}px"
+		onfocusin={reveal}
+	>
 		<div class="name" style:left="{layout.left}px">
 			{@render name()}
 		</div>
 		<div class="flat" style:clip-path={curled ? `inset(0 ${depth}px 0 0)` : undefined}>
-			<div class="strip" style:transform="translateX({-at}px)">
+			<div class="strip" style:transform={native ? undefined : `translateX(${-at}px)`}>
 				{#each layout.stretches as stretch (stretch.section.id)}
 					<section aria-label={stretch.section.title}>
-						<div class="heading" style:left="{stretch.x + stick(stretch)}px">
-							{@render heading(stretch, true, layout.tall)}
-						</div>
+						{#if native}
+							<div class="track" style:left="{stretch.x}px" style:width="{stretch.w}px">
+								<div class={{ stuck: !stretch.section.lead || layout.tall }}>
+									{@render heading(stretch, true, layout.tall)}
+								</div>
+							</div>
+						{:else}
+							<div class="heading" style:left="{stretch.x + stick(stretch)}px">
+								{@render heading(stretch, true, layout.tall)}
+							</div>
+						{/if}
 						{#snippet tiles()}
 							{#each layout.tiles.filter((box) => box.section === stretch.section.id) as box (box.id)}
 								{@render tile(box, true, naming && crosses(box, at, at + width) && inView(box))}
@@ -302,11 +311,7 @@
 								<div
 									class="depth"
 									style:height="{layout.height - layout.top + EDGE + stretch.below * row}px"
-								>
-									{#each rests(stretch) as rest (rest)}
-										<i style:top="{rest}px"></i>
-									{/each}
-								</div>
+								></div>
 							</div>
 						{:else}
 							{@render tiles()}
@@ -356,9 +361,7 @@
 			</div>
 		{/if}
 	</div>
-	<div class="spacer" style:width="{width + overflow}px">
-		{#each stops as stop (stop)}<i style:left="{stop - layout.left}px"></i>{/each}
-	</div>
+	<div class="spacer" style:width="{width + overflow}px"></div>
 </div>
 
 <style>
@@ -372,9 +375,6 @@
 	}
 	.waiting {
 		visibility: hidden;
-	}
-	.snap {
-		scroll-snap-type: x proximity;
 	}
 	.view {
 		position: sticky;
@@ -401,27 +401,36 @@
 		overscroll-behavior-y: contain;
 		scrollbar-width: none;
 	}
-	/* A wheel's small steps would keep snapping back, so only fingers snap. */
-	@media (pointer: coarse) {
-		.shaft {
-			scroll-snap-type: y mandatory;
-		}
-	}
 	.depth {
 		position: relative;
 		width: 1px;
 		visibility: hidden;
 	}
-	.depth i {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		scroll-snap-align: start;
-	}
 	.name {
 		z-index: 1;
 		position: absolute;
 		top: calc(var(--above) - var(--name) * 0.1);
+	}
+	.native .view {
+		position: relative;
+		overflow: visible;
+	}
+	.native .name {
+		position: sticky;
+		left: var(--left);
+		width: max-content;
+	}
+	.native .view {
+		padding-top: calc(var(--above) - var(--name) * 0.1);
+	}
+	.track {
+		position: absolute;
+		top: calc(var(--top) - var(--head) * 1.1 - var(--gap));
+	}
+	.stuck {
+		position: sticky;
+		left: var(--left);
+		width: max-content;
 	}
 	.bend {
 		position: absolute;
@@ -443,11 +452,5 @@
 		left: 0;
 		height: 1px;
 		visibility: hidden;
-	}
-	.spacer i {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		scroll-snap-align: start;
 	}
 </style>
