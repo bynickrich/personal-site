@@ -184,30 +184,33 @@
 
 		{#each story.chapters as chapter, index (chapter.id)}
 			{const { text, demo, spec, code } = $derived(chapter.parts)}
-			<section class="chapter chapter-tiles" id={chapter.id}>
-				{@render opener(
-					chapter.id,
-					chapter.title,
-					chapter.line ?? chapter.title,
-					TONES[index % TONES.length],
-					index + 1
-				)}
-				<div class="body">
-					{#if chapter.draft}
-						<div class="block draft">
-							<p>{chapter.draft}</p>
-							<p class="tag">Draft, only you can see this</p>
-						</div>
-					{/if}
-					{#if isPart(text)}
-						<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
-					{/if}
-					{#if isPart(code)}
-						<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
-					{/if}
-					{#if isPart(spec)}
-						<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
-					{/if}
+			<section class="chapter" id={chapter.id}>
+				<!-- Its own box, so the sticky opener stops beside the text and never slides over the figure. -->
+				<div class="chapter-tiles">
+					{@render opener(
+						chapter.id,
+						chapter.title,
+						chapter.line ?? chapter.title,
+						TONES[index % TONES.length],
+						index + 1
+					)}
+					<div class="body">
+						{#if chapter.draft}
+							<div class="block draft">
+								<p>{chapter.draft}</p>
+								<p class="tag">Draft, only you can see this</p>
+							</div>
+						{/if}
+						{#if isPart(text)}
+							<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
+						{/if}
+						{#if isPart(code)}
+							<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
+						{/if}
+						{#if isPart(spec)}
+							<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
+						{/if}
+					</div>
 				</div>
 				{#if isPart(demo)}
 					<figure>
@@ -321,11 +324,15 @@
 	}
 
 	/* The wall, stacked downwards: a colour tile that stays with you, and what it's about beside it. */
-	.chapter-tiles {
+	.chapter-tiles,
+	.chapter {
 		display: grid;
 		gap: var(--gap);
 		margin-top: clamp(2.5rem, 8vh, 4.5rem);
 		scroll-margin-top: calc(var(--strip) + var(--gap));
+	}
+	.chapter > .chapter-tiles {
+		margin-top: 0;
 	}
 	.opener {
 		aspect-ratio: 3 / 2;
