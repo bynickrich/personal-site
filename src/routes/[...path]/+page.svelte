@@ -264,7 +264,7 @@
 	{:else if box.id === 'waiting'}
 		<Tile {...shared} tone="ink">
 			<p class="huge figure">30</p>
-			<p>customers or so, waiting to start.</p>
+			<p>customers waiting to start.</p>
 		</Tile>
 	{:else if box.id === 'pin'}
 		<Tile {...shared} tone="next"><img class="pin" src={pin} alt="" /></Tile>
@@ -727,7 +727,18 @@
 		padding: 1rem var(--pad);
 		background: var(--ember);
 	}
+	.start {
+		align-items: center;
+	}
+	/* The same key every link on the wall ends in. */
 	.start span:last-child {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		margin-block: -0.375rem;
+		place-items: center;
+		background: var(--ink);
+		color: var(--paper);
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
 	}
 	.start:active span:last-child {
