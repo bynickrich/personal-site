@@ -9,7 +9,6 @@
 	import {
 		DONE,
 		FEEL,
-		HABITS,
 		KATAS,
 		RECORD,
 		SECTIONS,
@@ -18,14 +17,11 @@
 		type Kata
 	} from '#lib/components/wall/content.js';
 	import IsoGrid from '#lib/components/wall/IsoGrid.svelte';
-	import Ladder from '#lib/components/wall/Ladder.svelte';
 	import type { Box, Stretch } from '#lib/components/wall/layout.js';
 	import Mark from '#lib/components/wall/Mark.svelte';
 	import Name from '#lib/components/wall/Name.svelte';
-	import SkillMap from '#lib/components/wall/SkillMap.svelte';
 	import { findStory, pathTo, PROJECTS, readPath, STORIES } from '#lib/components/wall/stories.js';
 	import Story from '#lib/components/wall/Story.svelte';
-	import Thread from '#lib/components/wall/Thread.svelte';
 	import Tile from '#lib/components/wall/Tile.svelte';
 	import Tuner from '#lib/components/wall/Tuner.svelte';
 	import { arrive, forgetSpots, tileSpots, turnstile } from '#lib/components/wall/turnstile.js';
@@ -35,15 +31,15 @@
 	import { count } from '#lib/katas/stepper/state.svelte.js';
 	import datapoint from '#lib/work/images/datapoint-after.webp';
 	import pin from '#lib/work/images/datapoint-pin.webp';
+	import turning from '#lib/work/images/dp-tile-turning.webp';
 
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const INTRO =
-		'I’m building forty small things in Svelte and keeping a log of how I work with AI.';
+	const INTRO = 'I design interfaces and ship them in code.';
 	/** One tile moves at a time: null is a beat where everything rests. */
-	const BEATS = [null, 'ai', null, 'about'] as const;
+	const BEATS = [null, 'work', null, 'about'] as const;
 	const TONES: Record<string, 'paper' | 'ink' | 'quiet'> = {
 		k1: 'paper',
 		k4: 'ink',
@@ -235,7 +231,6 @@
 {#snippet onwall(box: Box, live: boolean, named: boolean)}
 	{const shared = $derived({ box, live, named })}
 	{const item = $derived(KATAS.find(({ number }) => `k${number}` === box.id))}
-	{const habit = $derived(HABITS.find(({ id }) => id === box.id))}
 	{const project = $derived(PROJECTS.find(({ id }) => id === box.id))}
 	{const strength = $derived(STRENGTHS.find((candidate) => candidate.id === box.id))}
 	{#if item}
@@ -255,11 +250,6 @@
 			<h2>{strength.title}</h2>
 			<p>{strength.text}</p>
 		</Tile>
-	{:else if habit}
-		<Tile {...shared}>
-			<h2>{habit.title}</h2>
-			<p>“{habit.said}”</p>
-		</Tile>
 	{:else if project}
 		<Tile
 			{...shared}
@@ -274,10 +264,35 @@
 	{:else if box.id === 'waiting'}
 		<Tile {...shared} tone="ink">
 			<p class="huge figure">30</p>
-			<p>customers or so waiting to start, last time I asked.</p>
+			<p>customers waiting to start.</p>
 		</Tile>
 	{:else if box.id === 'pin'}
 		<Tile {...shared} tone="next"><img class="pin" src={pin} alt="" /></Tile>
+	{:else if box.id === 'turning'}
+		<Tile
+			{...shared}
+			tone="paper"
+			href="{link('datapoint')}#intersections"
+			label="Intersections"
+			tilt={feel.tilt}
+		>
+			<img class="turning" src={turning} alt="" />
+		</Tile>
+	{:else if box.id === 'palette'}
+		<Tile
+			{...shared}
+			tone="paper"
+			href="{link('zentra')}#a-calm-brand"
+			label="Zentra’s palette"
+			tilt={feel.tilt}
+		>
+			<!-- The brand book's colours, in its leaf shape. -->
+			<ul class="palette" role="list">
+				{#each ['#466810', '#45483d', '#c6f08a', '#386662', '#bcece6', '#e5e8d7'] as colour (colour)}
+					<li style:background={colour}></li>
+				{/each}
+			</ul>
+		</Tile>
 	{:else if box.id === 'dpline'}
 		<Tile {...shared}>
 			<h2>Quality Counts’ first production software</h2>
@@ -306,10 +321,16 @@
 				</a>
 			</div>
 		</Tile>
-	{:else if box.id === 'ai'}
-		<Tile {...shared} href={link('ai')} label="AI log" turned={turned === 'ai'} tilt={feel.tilt}>
-			<h2>How I work with AI</h2>
-			{#snippet back()}<h2>I direct, it builds</h2>{/snippet}
+	{:else if box.id === 'work'}
+		<Tile
+			{...shared}
+			href={link('work')}
+			label="Case studies"
+			turned={turned === 'work'}
+			tilt={feel.tilt}
+		>
+			<h2>DataPoint and Zentra</h2>
+			{#snippet back()}<h2>Research, screens and what I’d change</h2>{/snippet}
 		</Tile>
 	{:else if box.id === 'about'}
 		<Tile
@@ -325,32 +346,13 @@
 	{:else if box.id === 'editor'}
 		<Tile {...shared} tone="empty" label="Isometric editor"><IsoGrid /></Tile>
 	{:else if box.id === 'contact'}
-		<Tile {...shared} href={link('contact')} label="Contact" tilt={feel.tilt}>
+		<Tile {...shared} href={link('about')} label="Contact" tilt={feel.tilt}>
 			<h2>Say hello</h2>
 		</Tile>
 	{:else if box.id === 'togo'}
 		<Tile {...shared} tone="empty">
 			<h2>{TOTAL - KATAS.length} to go</h2>
 			<p>Each one is a small piece of interface, built in Svelte in about half an hour.</p>
-		</Tile>
-	{:else if box.id === 'rule'}
-		<Tile {...shared} tone="paper">
-			<p class="huge">I direct, AI builds</p>
-			<p class="lead">
-				Unless I’m learning. Then it teaches and I type: in my Svelte repo it can hint, quiz me and
-				review, but it can’t write the answer.
-			</p>
-		</Tile>
-	{:else if box.id === 'thread'}
-		<Tile {...shared} tone="next"><Thread /></Tile>
-	{:else if box.id === 'ladder'}
-		<Tile {...shared}><Ladder /></Tile>
-	{:else if box.id === 'map'}
-		<Tile {...shared} tone="ink"><SkillMap /></Tile>
-	{:else if box.id === 'slip'}
-		<Tile {...shared}>
-			<h2>Where it slipped</h2>
-			<p>I had AI build the core of kata 10, so I’m redoing that one by hand.</p>
 		</Tile>
 	{:else if box.id === 'me'}
 		<Tile {...shared} tone="paper">
@@ -629,6 +631,28 @@
 		height: 88%;
 		object-fit: contain;
 	}
+	.turning {
+		position: absolute;
+		inset: 7% 8% 30%;
+		width: 84%;
+		height: 63%;
+		object-fit: contain;
+	}
+	.palette {
+		position: absolute;
+		inset: var(--pad) var(--pad) 3.25rem;
+		display: grid;
+		/* Sized by whichever runs out first, so two rows always clear the label. */
+		grid-template-columns: repeat(3, min(25cqw, 26cqh));
+		align-content: start;
+		gap: 4cqmin;
+		padding: 0;
+	}
+	.palette li {
+		aspect-ratio: 1;
+		border-radius: 0 50% 0 50%;
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+	}
 	.strengths {
 		display: grid;
 		padding: 0;
@@ -703,7 +727,18 @@
 		padding: 1rem var(--pad);
 		background: var(--ember);
 	}
+	.start {
+		align-items: center;
+	}
+	/* The same key every link on the wall ends in. */
 	.start span:last-child {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		margin-block: -0.375rem;
+		place-items: center;
+		background: var(--ink);
+		color: var(--paper);
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
 	}
 	.start:active span:last-child {

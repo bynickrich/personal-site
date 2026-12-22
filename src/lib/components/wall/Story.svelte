@@ -7,7 +7,7 @@
 	import { SECTIONS, type Tone } from './content';
 	import Name from './Name.svelte';
 	import Ruler from './Ruler.svelte';
-	import { isPart, siblings, type Chapter, type Story } from './stories';
+	import { isPart, siblings, type Chapter, type Figure, type Story } from './stories';
 	import Tile from './Tile.svelte';
 
 	interface Props {
@@ -23,8 +23,22 @@
 	let { story, link, tilt, flying, page = $bindable(), stage }: Props = $props();
 
 	const parent = $derived(SECTIONS.find(({ id }) => id === story.parent)?.title ?? '');
-	/** Demos are numbered through the whole page, like figures in a book. */
-	const figures = $derived(story.chapters.filter(({ parts }) => isPart(parts.demo)));
+	/** Demos and pictures are numbered through the whole page, like figures in a book. */
+	const numbers = $derived.by(() => {
+		const all = story.chapters.flatMap((chapter) => [
+			...(isPart(chapter.parts.demo) ? [chapter] : []),
+			...(chapter.figures ?? [])
+		]);
+		return new Map<Chapter | Figure, number>(all.map((figure, index) => [figure, index + 1]));
+	});
+
+	/** The picture open at full size, if any. */
+	let viewer = $state<HTMLDialogElement>();
+	let viewing = $state<Figure>();
+	const view = (figure: Figure): void => {
+		viewing = figure;
+		viewer?.showModal();
+	};
 
 	const TONES: Tone[] = ['paper', 'ink', 'next'];
 
@@ -184,35 +198,38 @@
 
 		{#each story.chapters as chapter, index (chapter.id)}
 			{const { text, demo, spec, code } = $derived(chapter.parts)}
-			<section class="chapter chapter-tiles" id={chapter.id}>
-				{@render opener(
-					chapter.id,
-					chapter.title,
-					chapter.line ?? chapter.title,
-					TONES[index % TONES.length],
-					index + 1
-				)}
-				<div class="body">
-					{#if chapter.draft}
-						<div class="block draft">
-							<p>{chapter.draft}</p>
-							<p class="tag">Draft, only you can see this</p>
-						</div>
-					{/if}
-					{#if isPart(text)}
-						<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
-					{/if}
-					{#if isPart(code)}
-						<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
-					{/if}
-					{#if isPart(spec)}
-						<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
-					{/if}
+			<section class="chapter" id={chapter.id}>
+				<!-- Its own box, so the sticky opener stops beside the text and never slides over the figure. -->
+				<div class="chapter-tiles">
+					{@render opener(
+						chapter.id,
+						chapter.title,
+						chapter.line ?? chapter.title,
+						TONES[index % TONES.length],
+						index + 1
+					)}
+					<div class="body">
+						{#if chapter.draft}
+							<div class="block draft">
+								<p>{chapter.draft}</p>
+								<p class="tag">Draft, only you can see this</p>
+							</div>
+						{/if}
+						{#if isPart(text)}
+							<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
+						{/if}
+						{#if isPart(code)}
+							<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
+						{/if}
+						{#if isPart(spec)}
+							<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
+						{/if}
+					</div>
 				</div>
 				{#if isPart(demo)}
 					<figure>
 						<figcaption>
-							<b>{figures.indexOf(chapter) + 1}</b><span>{chapter.caption ?? chapter.title}</span>
+							<b>{numbers.get(chapter)}</b><span>{chapter.caption ?? chapter.title}</span>
 						</figcaption>
 						<div class="play">
 							<Tile area="{chapter.id}-demo" tone={chapter.tones.demo} busy>
@@ -220,6 +237,26 @@
 							</Tile>
 						</div>
 					</figure>
+				{/if}
+				{#if chapter.figures?.length}
+					<div class="gallery">
+						{#each chapter.figures as figure (figure.src)}
+							<figure class={['shot', figure.size ?? 'wide', { peek: figure.peek }]}>
+								<figcaption><b>{numbers.get(figure)}</b><span>{figure.caption}</span></figcaption>
+								<button type="button" class="frame" onclick={() => view(figure)}>
+									<img
+										src={figure.src}
+										alt={figure.alt}
+										width={figure.width}
+										height={figure.height}
+										loading="lazy"
+										decoding="async"
+									/>
+									<span class="open">{figure.peek ? 'See all of it' : 'Full size'}</span>
+								</button>
+							</figure>
+						{/each}
+					</div>
 				{/if}
 			</section>
 		{/each}
@@ -236,6 +273,26 @@
 			</Tile>
 		</div>
 	</article>
+
+	<dialog
+		class="viewer"
+		bind:this={viewer}
+		closedby="any"
+		aria-label={viewing?.caption}
+		onclose={() => (viewing = undefined)}
+		onkeydown={(event) => {
+			// Escape closes the picture, not the page behind it.
+			if (event.key !== 'Escape') return;
+			event.preventDefault();
+			viewer?.close();
+		}}
+	>
+		{#if viewing}
+			<form method="dialog"><button>Close</button></form>
+			<img src={viewing.src} alt={viewing.alt} width={viewing.width} height={viewing.height} />
+			<p>{viewing.caption}</p>
+		{/if}
+	</dialog>
 
 	<div class="measure">
 		{#if wide.current}<Ruler {progress} {marks} />{/if}
@@ -321,11 +378,15 @@
 	}
 
 	/* The wall, stacked downwards: a colour tile that stays with you, and what it's about beside it. */
-	.chapter-tiles {
+	.chapter-tiles,
+	.chapter {
 		display: grid;
 		gap: var(--gap);
 		margin-top: clamp(2.5rem, 8vh, 4.5rem);
 		scroll-margin-top: calc(var(--strip) + var(--gap));
+	}
+	.chapter > .chapter-tiles {
+		margin-top: 0;
 	}
 	.opener {
 		aspect-ratio: 3 / 2;
@@ -434,6 +495,103 @@
 	figcaption span {
 		padding: 0.625rem var(--pad);
 	}
+	/* Pictures sit on a twelve column grid, so two, three or four can share a row. */
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: var(--gap);
+	}
+	.shot.wide,
+	.shot.half {
+		grid-column: span 2;
+	}
+	.frame {
+		display: block;
+		position: relative;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: var(--face);
+		cursor: zoom-in;
+	}
+	.frame img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.peek .frame {
+		aspect-ratio: 16 / 10;
+		overflow: clip;
+	}
+	.peek .frame img {
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+	}
+	.open {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.75rem;
+		padding: 0.25rem 0.625rem;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 0.875rem;
+		font-weight: 600;
+		opacity: 0;
+		transition: opacity 160ms;
+	}
+	.peek .open,
+	.frame:hover .open,
+	.frame:focus-visible .open {
+		opacity: 1;
+	}
+	.frame:focus-visible {
+		outline: 3px solid var(--paper);
+		outline-offset: 3px;
+	}
+
+	.viewer {
+		width: min(100vw - 2rem, 90rem);
+		max-width: none;
+		max-height: calc(100dvh - 2rem);
+		padding: 0;
+		border: 0;
+		background: var(--ground);
+		color: var(--paper);
+	}
+	.viewer::backdrop {
+		background: rgb(0 0 0 / 0.8);
+	}
+	.viewer form {
+		position: sticky;
+		top: 0;
+		display: flex;
+		justify-content: end;
+		padding: 0.5rem;
+		background: var(--ground);
+	}
+	.viewer button {
+		padding: 0.375rem 0.875rem;
+		border: 0;
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.viewer img {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		height: auto;
+		margin-inline: auto;
+	}
+	.viewer p {
+		padding: 0.75rem 1rem 1rem;
+		color: var(--dim);
+	}
+
 	.play {
 		height: clamp(20rem, 62vh, 36rem);
 	}
@@ -496,6 +654,25 @@
 		}
 		figure {
 			grid-column: 1 / -1;
+		}
+		.gallery {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		.shot.wide {
+			grid-column: span 12;
+		}
+		.shot.half {
+			grid-column: span 6;
+		}
+		.shot.third {
+			grid-column: span 4;
+		}
+		.shot.quarter {
+			grid-column: span 3;
+		}
+		/* Two lines of caption, so pictures that share a row start level. */
+		.shot:not(.wide) figcaption {
+			min-height: 4.25rem;
 		}
 	}
 	@media (min-width: 64rem) {

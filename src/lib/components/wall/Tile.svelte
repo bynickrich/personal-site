@@ -51,6 +51,8 @@
 	}: Props = $props();
 
 	const group = $derived(stage ? 'tile stage' : 'tile');
+	// On the wall, only tiles you can press get a face. Reading is printed straight on the wall.
+	const info = $derived(!!box && !href && !busy);
 	const outside = $derived(href?.startsWith('http') ? 'noreferrer' : undefined);
 
 	let press = $state.raw<{ x: number; y: number }>();
@@ -83,7 +85,7 @@
 <svelte:window onpointerup={release} onpointercancel={release} />
 
 <div
-	class={['tile', tone, { busy, label, placed: area }]}
+	class={['tile', tone, { busy, info, label, placed: area }]}
 	data-turn={area && id}
 	data-stage={(area && stage) || undefined}
 	style:left={box && `${box.x}px`}
@@ -109,8 +111,8 @@
 			onpointerdown={live ? lean : undefined}
 		>
 			<span style:view-transition-name={live && flying ? 'title' : undefined}>{label}</span>
-			<span>{detail}</span>
 		</a>
+		<span class="key" aria-hidden="true">{detail}</span>
 	{:else if label}
 		<div class="foot"><span>{label}</span><span>{detail}</span></div>
 	{/if}
@@ -217,5 +219,41 @@
 	.ink .foot,
 	.empty .foot {
 		color: var(--dim);
+	}
+
+	/* Info: no face, just a hairline, so it can't be mistaken for something to press. */
+	.info {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px var(--face);
+		color: var(--paper);
+	}
+	.info .foot {
+		color: var(--dim);
+		font-weight: 500;
+	}
+
+	/* Links: every one carries the same key in its corner, so you can tell at rest, without hover. */
+	.key {
+		position: absolute;
+		z-index: 2;
+		top: 0;
+		right: 0;
+		display: grid;
+		width: 2.25rem;
+		height: 2.25rem;
+		place-items: center;
+		background: var(--ember);
+		color: var(--ink);
+		font-size: 1.125rem;
+		font-weight: 700;
+		pointer-events: none;
+		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
+	}
+	.next .key {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.tile:has(> a:active) .key {
+		transform: translate(3px, -3px);
 	}
 </style>

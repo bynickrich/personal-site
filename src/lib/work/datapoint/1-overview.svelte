@@ -25,8 +25,9 @@
 {#snippet role()}
 	<p class="huge">I was the only designer</p>
 	<p class="lead">
-		Quality Counts, 2021 to 2022. I owned the design and Cardinal, its design system. Developers
-		wrote the production code.
+		Quality Counts, 2021 to 2022. I led the product, brand and interface design, built Cardinal, its
+		design system, and worked with a contracted development team as the company set up its first
+		software team.
 	</p>
 {/snippet}
 

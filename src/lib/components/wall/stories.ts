@@ -16,9 +16,24 @@ import { KATAS, SECTIONS, type Kata, type Section, type Tone } from './content';
  *   code   a code sample
  *   spec   features, links and browser support
  *
+ * and `figures`, a list of pictures shown after them. Each one is numbered with the demos and opens
+ * full size when you click it.
+ *
  * A project's first file is its cover: tiles placed by `wide` and `tall` maps, where every name is
  * a snippet the file exports. Copy src/lib/katas/_template to start a write-up.
  */
+export interface Figure {
+	src: string;
+	alt: string;
+	caption: string;
+	width: number;
+	height: number;
+	/** How much of the row it takes. Wide is the whole row, quarter fits four phone screens. */
+	size?: 'wide' | 'half' | 'third' | 'quarter';
+	/** Show only the top of a long picture until it opens. */
+	peek?: boolean;
+}
+
 export interface Chapter {
 	id: string;
 	title: string;
@@ -26,6 +41,7 @@ export interface Chapter {
 	caption?: string;
 	tones: Partial<Record<string, Tone>>;
 	parts: Record<string, unknown>;
+	figures?: Figure[];
 	tiles?: Pick<Section, 'wide' | 'tall'>;
 	/** Only a plan so far. Shown while developing, never on the built site. */
 	draft?: string;
@@ -38,6 +54,7 @@ interface ChapterFile {
 	wide?: string[];
 	tall?: string[];
 	tones?: Partial<Record<string, Tone>>;
+	figures?: Figure[];
 	[part: string]: unknown;
 }
 
@@ -90,6 +107,7 @@ const written = (folder: string): Chapter[] =>
 			caption: file.caption,
 			tones: file.tones ?? {},
 			parts: file,
+			figures: file.figures,
 			tiles: file.wide && { wide: file.wide, tall: file.tall ?? file.wide }
 		}));
 

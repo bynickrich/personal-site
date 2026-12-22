@@ -26,8 +26,25 @@ export const SECTIONS: Section[] = [
 		id: 'home',
 		title: 'Design engineer',
 		lead: true,
-		wide: ['hero hero ai', 'hero hero about', 'editor editor contact'],
-		tall: ['hero hero', 'hero hero', 'ai about', 'editor contact']
+		wide: ['hero hero work', 'hero hero about', 'editor editor contact'],
+		tall: ['hero hero', 'hero hero', 'work about', 'editor contact']
+	},
+	{
+		id: 'work',
+		title: 'Case studies',
+		wide: [
+			'datapoint datapoint datapoint zentra zentra',
+			'datapoint datapoint datapoint zentra zentra',
+			'dpline dpline turning zline zline',
+			'waiting pin palette words words'
+		],
+		tall: [
+			'datapoint datapoint zentra zentra',
+			'datapoint datapoint zentra zentra',
+			'dpline dpline zline zline',
+			'turning waiting palette pin',
+			'words words words words'
+		]
 	},
 	{
 		id: 'katas',
@@ -55,52 +72,23 @@ export const SECTIONS: Section[] = [
 		]
 	},
 	{
-		id: 'ai',
-		title: 'How I work with AI',
-		wide: ['rule rule thread thread thread', 'rule rule thread thread thread', 'h1 h1 h2 h2 h2'],
-		tall: [
-			'rule rule thread thread',
-			'rule rule thread thread',
-			'h1 h1 thread thread',
-			'h2 h2 thread thread'
-		]
-	},
-	{
-		id: 'learning',
-		title: 'How I learn',
-		wide: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip'],
-		tall: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip', 'h3 h3 slip slip']
-	},
-	{
-		id: 'work',
-		title: 'Work',
-		wide: [
-			'datapoint datapoint datapoint zentra zentra',
-			'datapoint datapoint datapoint zentra zentra',
-			'dpline dpline pin zline zline'
-		],
-		tall: [
-			'datapoint datapoint zentra zentra',
-			'datapoint datapoint zentra zentra',
-			'dpline dpline zline zline',
-			'waiting pin words words'
-		]
-	},
-	{
+		// About and Contact in one section. Contact is the last row, so the wall ends on it.
 		id: 'about',
 		title: 'About',
 		wide: [
 			'me me record record clock',
 			'me me record record school',
-			'strengths strengths strengths strengths strengths'
+			'strengths strengths strengths strengths strengths',
+			'hello hello hello github start'
 		],
-		tall: ['me me s1 s1', 'me me s2 s2', 'record record s3 s3', 'record record clock school']
-	},
-	{
-		id: 'contact',
-		title: 'Contact',
-		wide: ['hello hello', 'hello hello', 'github start'],
-		tall: ['hello hello', 'hello hello', 'github github', 'start start']
+		tall: [
+			'me me s1 s1',
+			'me me s2 s2',
+			'record record s3 s3',
+			'record record clock school',
+			'hello hello hello hello',
+			'github github start start'
+		]
 	}
 ];
 
