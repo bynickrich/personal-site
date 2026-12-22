@@ -227,6 +227,10 @@
 		box-shadow: inset 0 0 0 1px var(--face);
 		color: var(--paper);
 	}
+	/* Plain words sit straight on the wall, with no frame at all. */
+	.info.bare {
+		box-shadow: none;
+	}
 	.info .foot {
 		color: var(--dim);
 		font-weight: 500;
@@ -242,16 +246,24 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		place-items: center;
-		background: var(--ember);
-		color: var(--ink);
+		/* Quiet at rest: the filled face already says "open me". Ember is saved for the press. */
+		color: currentColor;
 		font-size: 1.125rem;
 		font-weight: 700;
+		opacity: 0.7;
 		pointer-events: none;
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
 	}
-	.next .key {
-		background: var(--ink);
-		color: var(--paper);
+	@media (hover: hover) {
+		.tile:has(> a:hover) .key {
+			background: var(--ember);
+			color: var(--ink);
+			opacity: 1;
+		}
+		.next:has(> a:hover) .key {
+			background: var(--ink);
+			color: var(--paper);
+		}
 	}
 	.tile:has(> a:active) .key {
 		transform: translate(3px, -3px);

@@ -16,10 +16,10 @@
 		TOTAL,
 		type Kata
 	} from '#lib/components/wall/content.js';
-	import IsoGrid from '#lib/components/wall/IsoGrid.svelte';
 	import type { Box, Stretch } from '#lib/components/wall/layout.js';
 	import Mark from '#lib/components/wall/Mark.svelte';
 	import Name from '#lib/components/wall/Name.svelte';
+	import Plan from '#lib/components/wall/Plan.svelte';
 	import { findStory, pathTo, PROJECTS, readPath, STORIES } from '#lib/components/wall/stories.js';
 	import Story from '#lib/components/wall/Story.svelte';
 	import Tile from '#lib/components/wall/Tile.svelte';
@@ -309,46 +309,44 @@
 			<p>People couldn’t read the icons, so I gave the important ones labels.</p>
 		</Tile>
 	{:else if box.id === 'hero'}
+		<!-- The proof, not a door: a kata you can use right here. It opens nothing, so it has no arrow. -->
 		{const Stepper = $derived(kataComponent('stepper'))}
-		<Tile {...shared} tone="paper" busy>
+		<Tile {...shared} tone="paper" busy label="Kata 09 · Stepper" detail="↑ ↓">
 			<div class="hero">
 				<div class="fill">
 					{#if Stepper}<Stepper {live} />{/if}
 				</div>
-				<p class="caption"><span>Katas</span><span>{DONE} of {TOTAL} finished</span></p>
-				<a class="start" href={link('katas')} data-sveltekit-keepfocus>
-					<span>Start here</span><span>→</span>
-				</a>
 			</div>
 		</Tile>
 	{:else if box.id === 'work'}
 		<Tile
 			{...shared}
+			tone="ink"
 			href={link('work')}
 			label="Case studies"
 			turned={turned === 'work'}
 			tilt={feel.tilt}
 		>
-			<h2>DataPoint and Zentra</h2>
-			{#snippet back()}<h2>Research, screens and what I’d change</h2>{/snippet}
+			<div class="sheet">
+				<p class="tag">01 · DataPoint</p>
+				<div class="drawing"><Plan /></div>
+			</div>
+			{#snippet back()}
+				<div class="sheet">
+					<p class="tag">02 · Zentra</p>
+					<div class="drawing mark"><Mark /></div>
+				</div>
+			{/snippet}
 		</Tile>
-	{:else if box.id === 'about'}
-		<Tile
-			{...shared}
-			href={link('about')}
-			label="About"
-			turned={turned === 'about'}
-			tilt={feel.tilt}
-		>
-			<h2>I design it, then I build it</h2>
-			{#snippet back()}<h2>Ten years of design</h2>{/snippet}
+	{:else if box.id === 'katas'}
+		<Tile {...shared} href={link('katas')} label="Katas · {DONE} of {TOTAL}" tilt={feel.tilt}>
+			<!-- One cell per kata: the count is something you can see, not a number to read. -->
+			<ol class="tally" aria-hidden="true">
+				{#each { length: TOTAL } as _, i (i)}<li class={{ done: i < DONE }}></li>{/each}
+			</ol>
 		</Tile>
-	{:else if box.id === 'editor'}
-		<Tile {...shared} tone="empty" label="Isometric editor"><IsoGrid /></Tile>
-	{:else if box.id === 'contact'}
-		<Tile {...shared} href={link('about')} label="Contact" tilt={feel.tilt}>
-			<h2>Say hello</h2>
-		</Tile>
+	{:else if box.id === 'say'}
+		<Tile {...shared} tone="bare"><p class="say">{INTRO}</p></Tile>
 	{:else if box.id === 'togo'}
 		<Tile {...shared} tone="empty">
 			<h2>{TOTAL - KATAS.length} to go</h2>
@@ -700,6 +698,64 @@
 		white-space: pre-wrap;
 	}
 
+	.say {
+		display: flex;
+		height: 100%;
+		align-items: flex-end;
+		color: var(--paper);
+		font-size: clamp(1.5rem, 3.6vh, 2.25rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+	.tally {
+		display: grid;
+		margin-top: calc(var(--pad) + 0.75rem);
+		grid-template-columns: repeat(20, 1fr);
+		gap: 3px;
+		max-width: 100%;
+		padding: 0;
+		list-style: none;
+	}
+	.tally li {
+		aspect-ratio: 1;
+		border: 1px solid var(--line);
+	}
+	.tally .done {
+		border-color: var(--paper);
+		background: var(--paper);
+	}
+	/* The drawing fills the tile; the tag sits on top of it, like a note on a sheet. */
+	.sheet {
+		position: relative;
+		height: 100%;
+	}
+	.sheet .tag {
+		color: var(--mute);
+		font-family: 'Departure Mono', monospace;
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.drawing {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+	}
+	.drawing :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+	.drawing.mark {
+		inset: 12% 0;
+		color: var(--paper);
+	}
+	.sheet .tag {
+		position: relative;
+		z-index: 1;
+	}
 	.hero {
 		display: flex;
 		height: 100%;
@@ -710,43 +766,6 @@
 		min-height: 0;
 		flex: 1;
 		container-type: size;
-	}
-	.site .caption,
-	.start {
-		display: flex;
-		max-width: none;
-		margin: 0;
-		justify-content: space-between;
-		color: inherit;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		text-decoration: none;
-	}
-	.start {
-		margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1);
-		padding: 1rem var(--pad);
-		background: var(--ember);
-	}
-	.start {
-		align-items: center;
-	}
-	/* The same key every link on the wall ends in. */
-	.start span:last-child {
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		margin-block: -0.375rem;
-		place-items: center;
-		background: var(--ink);
-		color: var(--paper);
-		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
-	}
-	.start:active span:last-child {
-		transform: translateX(6px);
-	}
-	.start:focus-visible {
-		outline: 3px solid var(--ink);
-		outline-offset: -6px;
 	}
 
 	.record {
@@ -784,12 +803,16 @@
 		.intro {
 			width: 21.5rem;
 		}
+		/* Who I am is the loudest words on Home, more than the section's own title. */
 		.intro p {
-			max-width: 18.75rem;
-			margin-top: var(--gap);
-			color: var(--dim);
-			font-size: 1.125rem;
-			line-height: 1.45;
+			max-width: 20rem;
+			margin-top: calc(var(--gap) * 2);
+			color: var(--paper);
+			font-size: clamp(1.75rem, 4.4vh, 2.75rem);
+			font-weight: 700;
+			letter-spacing: -0.035em;
+			line-height: 1.04;
+			text-wrap: balance;
 		}
 		.site :global(pre) {
 			font-size: clamp(0.6875rem, 1.5vh, 1rem);

@@ -63,12 +63,13 @@ export const plan = (sections: Section[], width: number, height: number, bend: n
 			const column = inRow[first];
 			const across = map[first].lastIndexOf(id) - column + 1;
 			const down = inRow.filter((at) => at >= 0).length;
+			const bleed = section.bleed === id && column === 0 ? tilesX : 0;
 			tiles.push({
 				id,
 				section: section.id,
-				x: tilesX + column * (w + gap),
+				x: tilesX + column * (w + gap) - bleed,
 				y: top + first * (h + gap),
-				w: across * (w + gap) - gap,
+				w: across * (w + gap) - gap + bleed,
 				h: down * (h + gap) - gap
 			});
 		}

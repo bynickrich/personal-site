@@ -15,6 +15,8 @@ export interface Section {
 	tall: string[];
 	/** Room for the intro beside the tiles, on wide screens only. */
 	lead?: boolean;
+	/** A tile in the first column that runs off the left edge, like a Hub hero: no margin, no frame. */
+	bleed?: string;
 }
 
 /**
@@ -25,9 +27,10 @@ export const SECTIONS: Section[] = [
 	{
 		id: 'home',
 		title: 'Design engineer',
-		lead: true,
-		wide: ['hero hero work', 'hero hero about', 'editor editor contact'],
-		tall: ['hero hero', 'hero hero', 'work about', 'editor contact']
+		// The proof first: a live kata as the hero, off the left edge. Then two wide doors onward.
+		bleed: 'hero',
+		wide: ['hero hero work work', 'hero hero katas katas', 'hero hero say say'],
+		tall: ['hero hero', 'hero hero', 'work work', 'katas katas']
 	},
 	{
 		id: 'work',

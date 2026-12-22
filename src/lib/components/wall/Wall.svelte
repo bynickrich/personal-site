@@ -275,7 +275,12 @@
 		style:height="{layout.height}px"
 		onfocusin={reveal}
 	>
-		<div class="name" style:left="{layout.left}px">
+		<!-- Like a Panorama title, the name drifts slower than the tiles, so the wall has depth. -->
+		<div
+			class="name"
+			style:left="{layout.left}px"
+			style:translate={prefersReducedMotion.current ? undefined : `${-at * 0.3}px 0`}
+		>
 			{@render name()}
 		</div>
 		<div class="flat" style:clip-path={curled ? `inset(0 ${depth}px 0 0)` : undefined}>

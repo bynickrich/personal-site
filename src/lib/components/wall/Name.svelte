@@ -25,8 +25,8 @@
 		margin-left: -0.05em;
 		color: var(--paper);
 		font-size: var(--name);
-		font-weight: 700;
-		letter-spacing: -0.055em;
+		font-weight: 300;
+		letter-spacing: -0.04em;
 		line-height: 1;
 		text-decoration: none;
 		transform-origin: 0 100%;
