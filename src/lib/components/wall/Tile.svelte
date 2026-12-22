@@ -2,13 +2,17 @@
 	import type { Snippet } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 
+	import type { Tone } from './content';
 	import type { Box } from './layout';
 
 	interface Props {
-		box: Box;
+		/** Where it sits on the wall. */
+		box?: Box;
+		/** Or its area in a page's grid. */
+		area?: string;
 		/** What this tile is across pages. A tile and the page it opens share one. */
 		id?: string;
-		tone?: 'quiet' | 'next' | 'paper' | 'ink' | 'empty';
+		tone?: Tone;
 		href?: string;
 		label?: string;
 		detail?: string;
@@ -21,13 +25,16 @@
 		live?: boolean;
 		named?: boolean;
 		stage?: boolean;
+		/** Lets the label fly off to become the next page's heading. */
+		flying?: boolean;
 		children: Snippet;
 		back?: Snippet;
 	}
 
 	let {
 		box,
-		id = box.id,
+		area,
+		id = box?.id ?? area,
 		tone = 'quiet',
 		href,
 		label,
@@ -38,13 +45,12 @@
 		live = true,
 		named = false,
 		stage = false,
+		flying = false,
 		children,
 		back
 	}: Props = $props();
 
-	const group = $derived(
-		['tile', stage && 'stage', tone === 'next' && 'next'].filter(Boolean).join(' ')
-	);
+	const group = $derived(stage ? 'tile stage' : 'tile');
 	const outside = $derived(href?.startsWith('http') ? 'noreferrer' : undefined);
 
 	let press = $state.raw<{ x: number; y: number }>();
@@ -72,11 +78,14 @@
 <svelte:window onpointerup={release} onpointercancel={release} />
 
 <div
-	class={['tile', tone, { busy, label }]}
-	style:left="{box.x}px"
-	style:top="{box.y}px"
-	style:width="{box.w}px"
-	style:height="{box.h}px"
+	class={['tile', tone, { busy, label, placed: area }]}
+	data-turn={area && id}
+	data-stage={(area && stage) || undefined}
+	style:left={box && `${box.x}px`}
+	style:top={box && `${box.y}px`}
+	style:width={box && `${box.w}px`}
+	style:height={box && `${box.h}px`}
+	style:grid-area={area}
 	style:transform
 	style:view-transition-name={named ? `tile-${id}` : undefined}
 	style:view-transition-class={group}
@@ -92,10 +101,10 @@
 			rel={outside}
 			draggable="false"
 			data-sveltekit-keepfocus
-			data-sveltekit-noscroll
 			onpointerdown={live ? lean : undefined}
 		>
-			<span>{label}</span><span>{detail}</span>
+			<span style:view-transition-name={live && flying ? 'title' : undefined}>{label}</span>
+			<span>{detail}</span>
 		</a>
 	{:else if label}
 		<div class="foot"><span>{label}</span><span>{detail}</span></div>
@@ -109,6 +118,10 @@
 		background: var(--face);
 		color: var(--paper);
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
+	}
+	.placed {
+		position: relative;
+		height: 100%;
 	}
 	.tile:active {
 		transition-duration: 90ms;
@@ -132,6 +145,18 @@
 	.empty {
 		background: transparent;
 		box-shadow: inset 0 0 0 1px var(--face);
+	}
+
+	/* Reading sits straight on the wall, so the things you can play with stand out. */
+	.bare {
+		background: transparent;
+	}
+	.photo .foot {
+		inset: auto auto 0 0;
+		gap: 1rem;
+		padding: 0.75rem var(--pad);
+		background: var(--ember);
+		color: var(--ink);
 	}
 
 	.strip {

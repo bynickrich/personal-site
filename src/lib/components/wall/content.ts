@@ -2,20 +2,29 @@
 export const FEEL = { open: 400, turn: 500, hold: 3500, tilt: 7, curl: true };
 export type Feel = typeof FEEL;
 
+export type Tone = 'quiet' | 'next' | 'paper' | 'ink' | 'empty' | 'photo' | 'bare';
+
 export interface Section {
 	id: string;
 	title: string;
-	/** Tile maps, drawn like grid-template-areas: three rows on wide screens, four on tall ones. */
+	/**
+	 * Tile maps, drawn like grid-template-areas: three rows on wide screens, four on tall ones.
+	 * Give a section more rows than that and it scrolls down on its own.
+	 */
 	wide: string[];
 	tall: string[];
 	/** Room for the intro beside the tiles, on wide screens only. */
 	lead?: boolean;
 }
 
+/**
+ * On wide screens a section is never more than five tiles across, about the width of Home. It fits on
+ * one screen with the next one showing, so nobody has to remember what's off to the side.
+ */
 export const SECTIONS: Section[] = [
 	{
 		id: 'home',
-		title: 'Nick Richardson',
+		title: 'Design engineer',
 		lead: true,
 		wide: ['hero hero ai', 'hero hero about', 'editor editor contact'],
 		tall: ['hero hero', 'hero hero', 'ai about', 'editor contact']
@@ -23,32 +32,67 @@ export const SECTIONS: Section[] = [
 	{
 		id: 'katas',
 		title: 'Katas',
-		wide: ['k1 k2 k2 k7 k8 k8 togo', 'k3 k3 k4 k9 k8 k8 togo', 'k5 k6 k4 k10 k10 k11 k11'],
+		wide: [
+			'k1 k2 k2 k8 k8',
+			'k3 k3 k4 k8 k8',
+			'k5 k6 k7 k10 k10',
+			'k9 k9 togo k11 k11',
+			'k9 k9 togo k11 k11'
+		],
 		tall: [
-			'k1 k5 k4 k9 k10 k10',
-			'k2 k2 k4 k9 k11 k11',
-			'k3 k3 k8 k8 k11 k11',
-			'k6 k7 k8 k8 togo togo'
+			'k1 k5',
+			'k2 k2',
+			'k3 k3',
+			'k6 k7',
+			'k8 k8',
+			'k8 k8',
+			'k4 k9',
+			'k4 k9',
+			'k10 k10',
+			'k11 k11',
+			'k11 k11',
+			'togo togo'
 		]
 	},
 	{
 		id: 'ai',
 		title: 'How I work with AI',
-		wide: ['rule rule ladder ladder map', 'rule rule ladder ladder map', 'log log slip slip map'],
+		wide: ['rule rule thread thread thread', 'rule rule thread thread thread', 'h1 h1 h2 h2 h2'],
 		tall: [
-			'rule rule map map',
-			'rule rule map map',
-			'ladder ladder log log',
-			'ladder ladder slip slip'
+			'rule rule thread thread',
+			'rule rule thread thread',
+			'h1 h1 thread thread',
+			'h2 h2 thread thread'
+		]
+	},
+	{
+		id: 'learning',
+		title: 'How I learn',
+		wide: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip'],
+		tall: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip', 'h3 h3 slip slip']
+	},
+	{
+		id: 'work',
+		title: 'Work',
+		wide: [
+			'datapoint datapoint datapoint zentra zentra',
+			'datapoint datapoint datapoint zentra zentra',
+			'dpline dpline pin zline zline'
+		],
+		tall: [
+			'datapoint datapoint zentra zentra',
+			'datapoint datapoint zentra zentra',
+			'dpline dpline zline zline',
+			'waiting pin words words'
 		]
 	},
 	{
 		id: 'about',
 		title: 'About',
 		wide: [
-			'me me record record clock clock',
-			'me me record record school school',
-			's1 s1 s2 s2 s3 s3'
+			'me me record record clock',
+			'me me record record school',
+			'strengths strengths strengths strengths strengths'
 		],
 		tall: ['me me s1 s1', 'me me s2 s2', 'record record s3 s3', 'record record clock school']
 	},
@@ -66,6 +110,8 @@ export interface Kata {
 	name: string;
 	brief: string;
 	idea: string;
+	/** Chapters worth writing, with the question each should answer. Only seen while developing. */
+	plan: [title: string, question: string][];
 	/** The part worth reading, copied from svelte-practice. */
 	code?: string;
 	note?: string;
@@ -77,12 +123,33 @@ export const DONE = 10;
 const KATA_LIST: Omit<Kata, 'number'>[] = [
 	{
 		id: 'counter',
+		plan: [
+			[
+				'Tabular numbers',
+				'Why does the number jiggle without tabular-nums? Show both side by side.'
+			],
+			[
+				'Disabled, or just quiet?',
+				'When is aria-disabled kinder than disabled? What happens to focus at zero?'
+			]
+		],
 		name: 'Counter',
 		brief: 'A counter with − and + buttons. It can’t drop below 0, and − is disabled at 0.',
 		idea: '$state turns a plain variable into something the template watches.'
 	},
 	{
 		id: 'textarea',
+		plan: [
+			['Store less', 'What goes wrong if you store the count instead of deriving it?'],
+			[
+				'A box that fits its words',
+				'field-sizing: content. What did it take before, and who supports it now?'
+			],
+			[
+				'Telling people they’re running out',
+				'When should a live region speak, so it helps and doesn’t nag?'
+			]
+		],
 		name: 'Textarea',
 		brief: 'A 140-character textarea that says how many are left, and warns you under 20.',
 		idea: '$derived is a formula, like a spreadsheet cell. Store the text and derive the rest.',
@@ -95,6 +162,16 @@ let status = $derived(
 	},
 	{
 		id: 'temperature',
+		plan: [
+			[
+				'One truth, two inputs',
+				'Why keep only Celsius? What does the class’s getter and setter buy you?'
+			],
+			[
+				'Rounding without lying',
+				'How do you show one decimal place without the other input drifting?'
+			]
+		],
 		name: 'Temperature',
 		brief: 'Celsius and Fahrenheit inputs. Typing in either one updates the other.',
 		idea: 'Pick one value as the truth and convert on the way in and out.',
@@ -111,6 +188,14 @@ let status = $derived(
 	},
 	{
 		id: 'loot',
+		plan: [
+			[
+				'Rows that know who they are',
+				'What breaks when the each block has no key? Make it visible.'
+			],
+			['Moving house', 'View transitions or animate:flip when a row is ticked and moves?'],
+			['Styling the parent', ':has(:checked), and what it replaced.']
+		],
 		name: 'Loot list',
 		brief: 'A checklist of loot with a running total, and an input that adds more on Enter.',
 		idea: '$state arrays are deep proxies, so push() and item.done = true just work.',
@@ -126,6 +211,17 @@ let status = $derived(
 	},
 	{
 		id: 'accent',
+		plan: [
+			['A theme in one line', 'How far can one custom property reach?'],
+			[
+				'Colours from one colour',
+				'Relative color syntax and color-mix(): hover, border and tint from a single value.'
+			],
+			[
+				'Readable on anything',
+				'contrast-color(), its support, and what to do until it’s everywhere.'
+			]
+		],
 		name: 'Accent picker',
 		brief: 'Four swatches. The one you pick recolours the card’s border, heading and button.',
 		idea: 'Custom properties inherit. Set one at the top and everything inside can use it.',
@@ -141,6 +237,10 @@ let status = $derived(
 	},
 	{
 		id: 'badge',
+		plan: [
+			['Let TypeScript hold the line', 'What happens when someone types variant="mythic"?'],
+			['Leaving the door open', 'Why do rest props matter to whoever uses the component next?']
+		],
 		name: 'Badge',
 		brief: 'One badge, four rarities: common, rare, epic and legendary.',
 		idea: 'A component’s API is its props. Rest props keep it open for things you didn’t plan for.',
@@ -155,6 +255,10 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	},
 	{
 		id: 'panel',
+		plan: [
+			['Slots for grown-ups', 'What can a snippet do that a string prop can’t?'],
+			['No header, no element', 'Why not hide it with CSS? What would a screen reader find?']
+		],
 		name: 'Panel',
 		brief: 'A panel with an optional header and footer. No header passed means no header element.',
 		idea: 'Snippets are chunks of markup you pass like props.',
@@ -172,6 +276,15 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	},
 	{
 		id: 'accordion',
+		plan: [
+			['The browser did it first', 'What do details and summary give you for free?'],
+			[
+				'Animating to auto',
+				'interpolate-size, calc-size() and ::details-content. What happens without them?'
+			],
+			['One at a time', 'The name attribute, and when an exclusive accordion annoys people.'],
+			['Turning the chevron', 'Timing it against the panel, and reduced motion.']
+		],
 		name: 'Accordion',
 		brief: 'Three questions with a rotating chevron and a smooth open.',
 		idea: 'The platform already ships the behaviour. Your job is the feel.',
@@ -186,6 +299,7 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	},
 	{
 		id: 'stepper',
+		plan: [],
 		name: 'Stepper',
 		brief: 'A stepper the parent can bind to, with limits and arrow keys.',
 		idea: 'Props flow down by default. $bindable is opting in to letting a child write back.',
@@ -201,6 +315,14 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	},
 	{
 		id: 'tabs',
+		plan: [
+			['The pattern, by the book', 'What does the APG ask for, and why each piece?'],
+			[
+				'One stop on the Tab key',
+				'What does moving focus feel like without it? Let people try both.'
+			],
+			['Hidden, but findable', 'hidden="until-found" and what it does for find in page.']
+		],
 		name: 'Tabs',
 		brief: 'Three tabs you can arrow between, with only the active one in the tab order.',
 		idea: 'Accessibility is mostly copying a known pattern exactly.',
@@ -208,6 +330,14 @@ let { variant = 'common', children, ...rest }: Props = $props();
 	},
 	{
 		id: 'stopwatch',
+		plan: [
+			[
+				'What time is it, really?',
+				'Why does counting ticks drift, and what do you measure instead?'
+			],
+			['Saying a duration', 'Intl.DurationFormat: what it handles that padStart doesn’t.'],
+			['Digits that hold still', 'Showing hundredths without the layout shaking.']
+		],
 		name: 'Stopwatch',
 		brief: 'Start, stop, reset and lap, with the newest lap first.',
 		idea: 'An $effect keeps the outside world in sync with your state. Return a function to undo it.',
@@ -216,43 +346,6 @@ let { variant = 'common', children, ...rest }: Props = $props();
 ];
 
 export const KATAS: Kata[] = KATA_LIST.map((kata, index) => ({ ...kata, number: index + 1 }));
-
-/** The address of a section or a kata. */
-export const pathTo = (id: string): string =>
-	id === 'home' ? '' : findKata(id) ? `katas/${id}` : id;
-export const readPath = (path = ''): { id: string; kata?: Kata } | undefined => {
-	const kata = path.startsWith('katas/') ? findKata(path.slice(6)) : undefined;
-	if (kata) return { id: kata.id, kata };
-	const id = path || 'home';
-	return path !== 'home' && SECTIONS.some((section) => section.id === id) ? { id } : undefined;
-};
-export const findKata = (value: string): Kata | undefined =>
-	KATAS.find((kata) => kata.id === value);
-/** The tile that belongs to a kata on the wall. */
-export const kataTile = (kata: Kata): string => `k${kata.number}`;
-
-export const kataPage = (kata: Kata): Section => ({
-	id: kata.id,
-	title: kata.name,
-	...(kata.code
-		? {
-				wide: [
-					'stage stage code code code',
-					'stage stage code code code',
-					'brief brief write write next'
-				],
-				tall: [
-					'stage stage code code',
-					'stage stage code code',
-					'brief brief write write',
-					'brief brief next next'
-				]
-			}
-		: {
-				wide: ['stage stage brief brief', 'stage stage brief brief', 'write write next next'],
-				tall: ['stage stage', 'brief brief', 'write write', 'next next']
-			})
-});
 
 /** The hint ladder from svelte-practice/AGENTS.md. */
 export const RUNGS = [
@@ -295,5 +388,24 @@ export const STRENGTHS = [
 		id: 's3',
 		title: 'Frontend craft',
 		text: 'I work in production code, where I can sweat the interaction details, accessibility and responsive behavior.'
+	}
+] as const;
+
+/** How Nick works with AI, in their own messages from 21 December 2026. Spelling included. */
+export const HABITS = [
+	{
+		id: 'h1',
+		title: 'I judge it running',
+		said: 'Its moving back and forth like crazy even after trying tabular nums'
+	},
+	{
+		id: 'h2',
+		title: 'I steer by reference, flaws included',
+		said: 'it did not feel like it worked on a large screen IE why windows 8 people had feelings lol'
+	},
+	{
+		id: 'h3',
+		title: 'I argue with the answer',
+		said: 'That would break if you delete a lap though is what I am saying'
 	}
 ] as const;

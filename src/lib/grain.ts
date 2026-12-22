@@ -4,7 +4,7 @@ import type { Attachment } from 'svelte/attachments';
  * Page grain, ported from the Pencil grain-fx.glsl shader: the same hash, the
  * same 1.8× cell scale in device pixels and the same red/blue chroma split. The
  * shader ran per frame over the whole object; here the noise renders once into a
- * tile that global.css lays over the whole page with `mix-blend-mode: overlay`.
+ * tile that lies over the whole page with `mix-blend-mode: overlay`.
  * Overlay changes darker pixels less, which stands in for the shader's
  * luminance weighting.
  */
@@ -94,5 +94,28 @@ export const grain: Attachment<HTMLElement> = (node) => {
 		if (url) URL.revokeObjectURL(url);
 		node.style.removeProperty('--grain');
 		node.style.removeProperty('--grain-size');
+	};
+};
+
+const FPS = 18;
+
+/**
+ * The Figma shader redraws its noise 18 times a second. Jumping the tile somewhere new each time looks
+ * the same and costs one composited layer. Needs an element at least one tile bigger than what it covers.
+ */
+export const boil: Attachment<HTMLElement> = (node) => {
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+	/* Whole pixels, so the grain stays crisp. */
+	const jumps = Array.from({ length: FPS }, (_, frame) => ({
+		translate: `${-Math.floor(hash(frame, 7) * TILE)}px ${-Math.floor(hash(frame, 91) * TILE)}px`,
+		easing: 'steps(1, end)'
+	}));
+	const animation = node.animate([...jumps, jumps[0]], { duration: 1000, iterations: Infinity });
+	const follow = (): void => (still.matches ? animation.cancel() : animation.play());
+	follow();
+	still.addEventListener('change', follow);
+	return () => {
+		still.removeEventListener('change', follow);
+		animation.cancel();
 	};
 };
