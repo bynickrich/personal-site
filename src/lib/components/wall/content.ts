@@ -13,96 +13,9 @@ export interface Section {
 	 */
 	wide: string[];
 	tall: string[];
-	/** Room for the intro beside the tiles, on wide screens only. */
-	lead?: boolean;
+	/** Two text entries take up the height of one square tile. */
+	dense?: boolean;
 }
-
-/**
- * On wide screens a section is never more than five tiles across, about the width of Home. It fits on
- * one screen with the next one showing, so nobody has to remember what's off to the side.
- */
-export const SECTIONS: Section[] = [
-	{
-		id: 'home',
-		title: 'Design engineer',
-		lead: true,
-		wide: ['hero hero ai', 'hero hero about', 'editor editor contact'],
-		tall: ['hero hero', 'hero hero', 'ai about', 'editor contact']
-	},
-	{
-		id: 'katas',
-		title: 'Katas',
-		wide: [
-			'k1 k2 k2 k8 k8',
-			'k3 k3 k4 k8 k8',
-			'k5 k6 k7 k10 k10',
-			'k9 k9 togo k11 k11',
-			'k9 k9 togo k11 k11'
-		],
-		tall: [
-			'k1 k5',
-			'k2 k2',
-			'k3 k3',
-			'k6 k7',
-			'k8 k8',
-			'k8 k8',
-			'k4 k9',
-			'k4 k9',
-			'k10 k10',
-			'k11 k11',
-			'k11 k11',
-			'togo togo'
-		]
-	},
-	{
-		id: 'ai',
-		title: 'How I work with AI',
-		wide: ['rule rule thread thread thread', 'rule rule thread thread thread', 'h1 h1 h2 h2 h2'],
-		tall: [
-			'rule rule thread thread',
-			'rule rule thread thread',
-			'h1 h1 thread thread',
-			'h2 h2 thread thread'
-		]
-	},
-	{
-		id: 'learning',
-		title: 'How I learn',
-		wide: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip'],
-		tall: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip', 'h3 h3 slip slip']
-	},
-	{
-		id: 'work',
-		title: 'Work',
-		wide: [
-			'datapoint datapoint datapoint zentra zentra',
-			'datapoint datapoint datapoint zentra zentra',
-			'dpline dpline pin zline zline'
-		],
-		tall: [
-			'datapoint datapoint zentra zentra',
-			'datapoint datapoint zentra zentra',
-			'dpline dpline zline zline',
-			'waiting pin words words'
-		]
-	},
-	{
-		id: 'about',
-		title: 'About',
-		wide: [
-			'me me record record clock',
-			'me me record record school',
-			'strengths strengths strengths strengths strengths'
-		],
-		tall: ['me me s1 s1', 'me me s2 s2', 'record record s3 s3', 'record record clock school']
-	},
-	{
-		id: 'contact',
-		title: 'Contact',
-		wide: ['hello hello', 'hello hello', 'github start'],
-		tall: ['hello hello', 'hello hello', 'github github', 'start start']
-	}
-];
 
 export interface Kata {
 	id: string;
@@ -346,6 +259,66 @@ let { variant = 'common', children, ...rest }: Props = $props();
 ];
 
 export const KATAS: Kata[] = KATA_LIST.map((kata, index) => ({ ...kata, number: index + 1 }));
+
+const index = ['togo togo', ...KATAS.map(({ number }) => `k${number} k${number}`).reverse()];
+
+export const SECTIONS: Section[] = [
+	{
+		id: 'home',
+		title: 'Design engineer',
+		wide: ['hero hero ai', 'hero hero about', 'intro intro contact'],
+		tall: ['hero hero', 'hero hero', 'intro intro', 'ai about']
+	},
+	{ id: 'katas', title: 'Katas', dense: true, wide: index, tall: index },
+	{
+		id: 'work',
+		title: 'Work',
+		wide: [
+			'datapoint datapoint zentra zentra',
+			'datapoint datapoint pin editor',
+			'dpline dpline zline zline'
+		],
+		tall: [
+			'datapoint datapoint zentra zentra',
+			'datapoint datapoint zentra zentra',
+			'dpline dpline zline zline',
+			'waiting pin editor editor'
+		]
+	},
+	{
+		id: 'ai',
+		title: 'How I work with AI',
+		wide: ['rule rule thread thread thread', 'rule rule thread thread thread', 'h1 h1 h2 h2 h2'],
+		tall: [
+			'rule rule thread thread',
+			'rule rule thread thread',
+			'h1 h1 thread thread',
+			'h2 h2 thread thread'
+		]
+	},
+	{
+		id: 'learning',
+		title: 'How I learn',
+		wide: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip'],
+		tall: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip', 'h3 h3 slip slip']
+	},
+	{
+		id: 'about',
+		title: 'About',
+		wide: [
+			'me me record record clock',
+			'me me record record school',
+			'strengths strengths strengths strengths strengths'
+		],
+		tall: ['me me s1 s1', 'me me s2 s2', 'record record s3 s3', 'record record clock school']
+	},
+	{
+		id: 'contact',
+		title: 'Contact',
+		wide: ['hello hello', 'hello hello', 'social start'],
+		tall: ['hello hello', 'hello hello', 'social social', 'start start']
+	}
+];
 
 /** The hint ladder from svelte-practice/AGENTS.md. */
 export const RUNGS = [

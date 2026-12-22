@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { dev } from '$app/env';
-	import { onNavigate } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 
+	import portrait from '#lib/assets/about-portrait.jpg';
 	import Clock from '#lib/components/wall/Clock.svelte';
 	import {
 		DONE,
@@ -41,7 +42,7 @@
 	let { data }: PageProps = $props();
 
 	const INTRO =
-		'I’m building forty small things in Svelte and keeping a log of how I work with AI.';
+		'After hours, I’m building forty small Svelte interfaces and documenting how I work with AI.';
 	/** One tile moves at a time: null is a beat where everything rests. */
 	const BEATS = [null, 'ai', null, 'about'] as const;
 	const TONES: Record<string, 'paper' | 'ink' | 'quiet'> = {
@@ -68,6 +69,8 @@
 	let mark = $state<string>();
 	/** Where you left the wall, so Back puts you there again. */
 	let left: number | undefined;
+	/** The stepper can open from either Home or the Katas index. */
+	let fromHome = $state(false);
 	let drops = $state<Record<string, number>>({});
 
 	const story = $derived(findStory(data.id));
@@ -80,7 +83,7 @@
 	const link = (to: string): string => resolve('/[...path]', { path: pathTo(to) });
 
 	// Both digits roll together, 00 11 22 to 99. Each step outlasts the 160ms roll, so none pile up. Any press takes over.
-	$effect(() => {
+	const roll = () => {
 		if (!count.running) return;
 		if (prefersReducedMotion.current) {
 			count.value = count.max;
@@ -90,15 +93,15 @@
 		const wait = count.value === 0 ? 500 : 190 + 190 * (count.value / count.max) ** 3;
 		const timer = setTimeout(() => (count.value = Math.min(count.value + 11, count.max)), wait);
 		return () => clearTimeout(timer);
-	});
+	};
 
 	// Tiles hold still while you're pointing at them, on another page, or in another tab.
-	$effect(() => {
+	const cycle = () => {
 		if (story || hidden || resting || prefersReducedMotion.current) return;
 		const current = beat;
 		const timer = setTimeout(() => (beat = (current + 1) % BEATS.length), feel.hold);
 		return () => clearTimeout(timer);
-	});
+	};
 
 	onMount(() => {
 		const start = story ? undefined : wall?.place(wall.sectionAt(data.id));
@@ -121,15 +124,29 @@
 			return;
 		}
 		if (!leaving) left = wall?.position();
+		if (opening) {
+			fromHome =
+				opening.id === 'stepper' &&
+				navigation.type === 'link' &&
+				navigation.event.target instanceof Element &&
+				!!navigation.event.target.closest('[data-tile="hero"]');
+		} else if (fromHome && to === leaving?.parent) {
+			// The Katas heading explicitly asks for the index, even from the home demo.
+			fromHome = false;
+			left = undefined;
+		}
 		const swap = async (): Promise<void> => {
 			resting = false;
 			await tick();
 			if (wall && leaving) {
 				// Up one level puts you back at the tile you opened. The name always goes to the start.
+				const tile = fromHome ? 'hero' : leaving.tile;
 				const rest = left ?? wall.sectionAt(leaving.parent);
-				const there = to === leaving.parent ? wall.showing(leaving.tile, rest) : wall.sectionAt(to);
+				const resume =
+					to === leaving.parent || (navigation.type === 'popstate' && left !== undefined);
+				const there = resume ? wall.showing(tile, rest) : wall.sectionAt(to);
 				await wall.place(there);
-				if (to === leaving.parent) wall.lower(leaving.tile);
+				if (resume) wall.lower(tile);
 				await tick();
 			}
 			document.getElementById(`title-${to}`)?.focus({ preventScroll: true });
@@ -181,53 +198,45 @@
 
 	const onkeydown = (event: KeyboardEvent): void => {
 		if (event.key !== 'Escape' || event.defaultPrevented || !story) return;
-		document.querySelector<HTMLAnchorElement>('.top a')?.click();
+		if (fromHome) void goto(link('home'));
+		else document.querySelector<HTMLAnchorElement>('.top a')?.click();
 	};
 
 	// View transition layers hang off <html>, so their timing has to live there too.
 	const timing = (): (() => void) => {
 		const root = document.documentElement;
-		$effect(() => root.style.setProperty('--open', `${feel.open}ms`));
+		root.style.setProperty('--open', `${feel.open}ms`);
 		return () => root.style.removeProperty('--open');
 	};
 </script>
 
 <svelte:head>
 	<title>{pageTitle}</title>
-	<meta name="description" content={story?.summary ?? `Design engineer. ${INTRO}`} />
+	<meta name="description" content={story?.summary ?? `I build design systems at PMI. ${INTRO}`} />
 </svelte:head>
 
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 <svelte:window {onkeydown} />
 
-{#snippet heading({ section }: Stretch, live: boolean, tall: boolean)}
-	{const intro = $derived(section.lead && !tall)}
-	<div class={['title', { intro, first: section.lead }]}>
-		<svelte:element
-			this={!live ? 'div' : section.lead ? 'h1' : 'h2'}
-			class="big"
-			id={live ? `title-${section.id}` : undefined}
-			tabindex={live ? -1 : undefined}
-			style:view-transition-name={live && mark === section.id ? 'landmark' : undefined}
-		>
-			{section.title}
-		</svelte:element>
-		{#if intro}
-			<p>
-				{INTRO}
-			</p>
-		{/if}
-	</div>
+{#snippet heading({ section }: Stretch, live: boolean)}
+	<svelte:element
+		this={!live ? 'div' : section.id === 'home' ? 'h1' : 'h2'}
+		class="big"
+		id={live ? `title-${section.id}` : undefined}
+		tabindex={live ? -1 : undefined}
+		style:view-transition-name={live && mark === section.id ? 'landmark' : undefined}
+	>
+		{section.title}
+	</svelte:element>
 {/snippet}
 
-{#snippet show(item: Kata, live: boolean, brief: boolean)}
+{#snippet show(item: Kata, live: boolean)}
 	{const Live = $derived(kataComponent(item.id))}
 	{#if Live}
 		<Live {live} />
 	{:else}
 		<div class="poster" style:--digits={String(item.number).length}>
 			<span class="number" aria-hidden="true">{item.number}</span>
-			{#if brief}<p>{item.brief}</p>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -239,26 +248,33 @@
 	{const project = $derived(PROJECTS.find(({ id }) => id === box.id))}
 	{const strength = $derived(STRENGTHS.find((candidate) => candidate.id === box.id))}
 	{#if item}
-		<Tile
-			{...shared}
-			tone={TONES[box.id]}
-			href={link(item.id)}
-			label={item.name}
-			flying={flying === item.id}
-			tilt={feel.tilt}
-			busy={!!kataComponent(item.id)}
-		>
-			{@render show(item, live, true)}
+		<Tile {...shared} tone="bare">
+			<a class="entry" href={link(item.id)}>
+				<span class="index">{String(item.number).padStart(2, '0')}</span>
+				<span>
+					<span
+						class="subject"
+						style:view-transition-name={live && !fromHome && flying === item.id
+							? 'title'
+							: undefined}
+					>
+						{item.name}
+					</span>
+					<span class="brief">{item.brief}</span>
+				</span>
+			</a>
 		</Tile>
 	{:else if strength}
-		<Tile {...shared}>
+		<Tile {...shared} tone="bare">
 			<h2>{strength.title}</h2>
-			<p>{strength.text}</p>
+			<p class="strength">{strength.text}</p>
 		</Tile>
 	{:else if habit}
-		<Tile {...shared}>
-			<h2>{habit.title}</h2>
-			<p>“{habit.said}”</p>
+		<Tile {...shared} tone="bare">
+			<div class="copy">
+				<span class="meta">{habit.title}</span>
+				<blockquote>“{habit.said}”</blockquote>
+			</div>
 		</Tile>
 	{:else if project}
 		<Tile
@@ -273,72 +289,112 @@
 		</Tile>
 	{:else if box.id === 'waiting'}
 		<Tile {...shared} tone="ink">
-			<p class="huge figure">30</p>
-			<p>customers or so waiting to start, last time I asked.</p>
+			<p class="figure">~30</p>
+			<p class="waiting">customers waiting at last check</p>
 		</Tile>
 	{:else if box.id === 'pin'}
 		<Tile {...shared} tone="next"><img class="pin" src={pin} alt="" /></Tile>
 	{:else if box.id === 'dpline'}
-		<Tile {...shared}>
-			<h2>Quality Counts’ first production software</h2>
-			<p>I was the only designer.</p>
+		<Tile {...shared} tone="bare">
+			<div class="copy">
+				<span class="meta">Quality Counts / 2021–22</span>
+				<h2>Who needs traffic data?</h2>
+				<p>
+					I designed DataPoint so city planners and residents could look up traffic counts on the
+					same map.
+				</p>
+			</div>
 		</Tile>
 	{:else if box.id === 'zline'}
-		<Tile {...shared}>
-			<h2>Share the brand, respect each platform</h2>
-			<p>One product for web, iOS and Android at Allegion.</p>
-		</Tile>
-	{:else if box.id === 'words'}
-		<Tile {...shared}>
-			<h2>Say it in words</h2>
-			<p>People couldn’t read the icons, so I gave the important ones labels.</p>
+		<Tile {...shared} tone="bare">
+			<div class="copy">
+				<span class="meta">Allegion / 2022–23</span>
+				<h2>One key, three platforms</h2>
+				<p>
+					For Zentra, I had to make the same access controls feel at home on the web, iOS and
+					Android.
+				</p>
+			</div>
 		</Tile>
 	{:else if box.id === 'hero'}
 		{const Stepper = $derived(kataComponent('stepper'))}
-		<Tile {...shared} tone="paper" busy>
+		<Tile
+			{...shared}
+			tone="next"
+			href={link('stepper')}
+			label="Stepper"
+			flying={fromHome && flying === 'stepper'}
+			busy
+		>
 			<div class="hero">
-				<div class="fill">
-					{#if Stepper}<Stepper {live} />{/if}
-				</div>
-				<p class="caption"><span>Katas</span><span>{DONE} of {TOTAL} finished</span></p>
-				<a class="start" href={link('katas')} data-sveltekit-keepfocus>
-					<span>Start here</span><span>→</span>
-				</a>
+				{#if Stepper}<Stepper {live} />{/if}
+			</div>
+		</Tile>
+	{:else if box.id === 'intro'}
+		<Tile {...shared} tone="bare">
+			<div class="copy intro">
+				<h2>I build design systems at PMI.</h2>
+				<p>{INTRO}</p>
+				<a href={link('katas')}>Explore the katas <span aria-hidden="true">→</span></a>
 			</div>
 		</Tile>
 	{:else if box.id === 'ai'}
-		<Tile {...shared} href={link('ai')} label="AI log" turned={turned === 'ai'} tilt={feel.tilt}>
-			<h2>How I work with AI</h2>
-			{#snippet back()}<h2>I direct, it builds</h2>{/snippet}
+		<Tile
+			{...shared}
+			tone="paper"
+			href={link('ai')}
+			label="AI log"
+			turned={turned === 'ai'}
+			tilt={feel.tilt}
+		>
+			<svg class="symbol" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+				<path d="M3 5h6v4H3zm6 4h5v4H9zm5 4h5v6h-5zm-5 6h5v4H9zm-6 4h6v4H3zm14 0h13v4H17z" />
+			</svg>
+			{#snippet back()}<h2>How I work with AI</h2>{/snippet}
 		</Tile>
 	{:else if box.id === 'about'}
 		<Tile
 			{...shared}
+			tone="ink"
 			href={link('about')}
 			label="About"
 			turned={turned === 'about'}
 			tilt={feel.tilt}
 		>
-			<h2>I design it, then I build it</h2>
+			<img class="shot portrait" src={portrait} alt="" />
 			{#snippet back()}<h2>Ten years of design</h2>{/snippet}
 		</Tile>
 	{:else if box.id === 'editor'}
 		<Tile {...shared} tone="empty" label="Isometric editor"><IsoGrid /></Tile>
 	{:else if box.id === 'contact'}
 		<Tile {...shared} href={link('contact')} label="Contact" tilt={feel.tilt}>
-			<h2>Say hello</h2>
+			<svg
+				class="symbol"
+				viewBox="0 0 32 32"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"
+				aria-hidden="true"
+			>
+				<path d="M2 6h28v20H2zM2 7l14 11L30 7" />
+			</svg>
 		</Tile>
 	{:else if box.id === 'togo'}
-		<Tile {...shared} tone="empty">
-			<h2>{TOTAL - KATAS.length} to go</h2>
-			<p>Each one is a small piece of interface, built in Svelte in about half an hour.</p>
+		<Tile {...shared} tone="bare">
+			<div class="meter">
+				<span class="meta">{DONE} of {TOTAL} finished</span>
+				<div class="track" aria-hidden="true">
+					{#each Array(TOTAL) as _, i (i)}<i class={{ done: i < DONE, current: i === DONE }}
+						></i>{/each}
+				</div>
+			</div>
 		</Tile>
 	{:else if box.id === 'rule'}
-		<Tile {...shared} tone="paper">
-			<p class="huge">I direct, AI builds</p>
+		<Tile {...shared} tone="bare">
+			<p class="huge">I direct, AI builds.</p>
 			<p class="lead">
-				Unless I’m learning. Then it teaches and I type: in my Svelte repo it can hint, quiz me and
-				review, but it can’t write the answer.
+				When I’m learning, we switch roles. In my Svelte repo, AI can give me hints, quiz me and
+				review my code. I’m supposed to write every line.
 			</p>
 		</Tile>
 	{:else if box.id === 'thread'}
@@ -348,19 +404,22 @@
 	{:else if box.id === 'map'}
 		<Tile {...shared} tone="ink"><SkillMap /></Tile>
 	{:else if box.id === 'slip'}
-		<Tile {...shared}>
-			<h2>Where it slipped</h2>
-			<p>I had AI build the core of kata 10, so I’m redoing that one by hand.</p>
+		<Tile {...shared} tone="bare">
+			<div class="copy">
+				<span class="meta">Where I slipped / 10</span>
+				<p>I let AI build the core of my tabs component. I’m redoing it by hand.</p>
+			</div>
 		</Tile>
 	{:else if box.id === 'me'}
-		<Tile {...shared} tone="paper">
-			<p class="huge">I design it, then I build it</p>
+		<Tile {...shared} tone="bare">
+			<p class="huge">I design it, then I build it.</p>
 			<p class="lead">
-				I’ve spent the past decade designing software. These days, I also build it.
+				I’ve spent a decade designing software. Today I work on Catalyst, the design system at
+				Project Management Institute.
 			</p>
 		</Tile>
 	{:else if box.id === 'strengths'}
-		<Tile {...shared}>
+		<Tile {...shared} tone="bare">
 			<ul class="strengths" role="list">
 				{#each STRENGTHS as { id, title, text } (id)}
 					<li>
@@ -371,7 +430,7 @@
 			</ul>
 		</Tile>
 	{:else if box.id === 'record'}
-		<Tile {...shared}>
+		<Tile {...shared} tone="bare">
 			<ol class="record" role="list">
 				{#each RECORD as job (job.from)}
 					<li><span>{job.from}</span><b>{job.role}</b><span>{job.place}</span></li>
@@ -382,25 +441,42 @@
 		<Tile {...shared} tone="ink" label="Greater Indianapolis"><Clock /></Tile>
 	{:else if box.id === 'school'}
 		<Tile {...shared} label="Indiana University">
-			<h2>Human-computer interaction</h2>
+			<h2 class="school">Human-computer interaction</h2>
 		</Tile>
 	{:else if box.id === 'hello'}
 		<Tile
 			{...shared}
 			tone="next"
-			href="https://www.linkedin.com/in/bynickrich/"
-			label="LinkedIn"
+			href="mailto:hello@bynickrich.com"
+			label="hello@bynickrich.com"
 			tilt={feel.tilt}
 		>
 			<p class="huge">Say hello</p>
+			<div class="dither"></div>
 		</Tile>
-	{:else if box.id === 'github'}
-		<Tile {...shared} href="https://github.com/bynickrich" label="GitHub" tilt={feel.tilt}>
-			<h2>See the code</h2>
+	{:else if box.id === 'social'}
+		<Tile {...shared} tone="bare">
+			<div class="social">
+				<a href="https://www.linkedin.com/in/bynickrich/" rel="noreferrer">
+					LinkedIn <span aria-hidden="true">→</span>
+				</a>
+				<a href="https://github.com/bynickrich" rel="noreferrer">
+					GitHub <span aria-hidden="true">→</span>
+				</a>
+			</div>
 		</Tile>
 	{:else if box.id === 'start'}
-		<Tile {...shared} tone="empty" href={link('home')} label="Back" detail="←" tilt={feel.tilt}>
-			<h2>To the start</h2>
+		<Tile
+			{...shared}
+			tone="empty"
+			href={link('home')}
+			label="Back to start"
+			detail=""
+			tilt={feel.tilt}
+		>
+			<svg class="symbol" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+				<path d="M2 14h4v-4h4V6h4V2h4v4h-4v4h-4v4h20v4H10v4h4v4h4v4h-4v-4h-4v-4H6v-4H2z" />
+			</svg>
 		</Tile>
 	{/if}
 {/snippet}
@@ -415,6 +491,8 @@
 			!!event.target.closest('.tile'))}
 	onpointerleave={() => (resting = false)}
 	{@attach timing}
+	{@attach roll}
+	{@attach cycle}
 >
 	{#if story}
 		{#key story.id}
@@ -423,12 +501,12 @@
 					{#if story.kata}
 						<Tile
 							area="stage"
-							id={story.tile}
+							id={fromHome ? 'hero' : story.tile}
 							tone={TONES[story.tile]}
 							label={kataComponent(story.id) ? undefined : `Kata ${story.kata.number}`}
 							stage
 						>
-							{@render show(story.kata, true, false)}
+							{@render show(story.kata, true)}
 						</Tile>
 					{/if}
 				{/snippet}
@@ -518,7 +596,7 @@
 
 	.site :global(:is(h2, .huge)),
 	.big {
-		font-weight: 700;
+		font-weight: 420;
 		text-wrap: balance;
 	}
 	/* Zero specificity, so any component can restyle these. */
@@ -555,6 +633,8 @@
 	.site .big {
 		max-width: none;
 		font-size: var(--head);
+		font-weight: 300;
+		text-transform: lowercase;
 		letter-spacing: -0.035em;
 		line-height: 1.1;
 		white-space: nowrap;
@@ -562,12 +642,10 @@
 	.big:focus {
 		outline: none;
 	}
-	/* Until a kata moves in, its number fills the tile and wide or tall tiles add the brief. */
+	/* A kata without a live demo opens on its number. */
 	.poster {
 		display: flex;
 		height: 100%;
-		justify-content: space-between;
-		gap: 1rem;
 	}
 	.number {
 		margin: 0.03em 0 0 -0.06em;
@@ -575,32 +653,6 @@
 		font-size: min(142cqh, 150cqw / var(--digits), 48rem);
 		letter-spacing: -0.04em;
 		line-height: 0.64;
-	}
-	.poster p {
-		display: none;
-	}
-	@container (min-width: 17rem) and (min-height: 7.5rem) {
-		.poster .number {
-			font-size: min(142cqh, 76cqw / var(--digits), 48rem);
-		}
-		.poster p {
-			display: block;
-			width: 46cqw;
-			margin: 0;
-		}
-	}
-	@container (max-aspect-ratio: 11/10) and (min-height: 15rem) and (min-width: 9rem) {
-		.poster {
-			flex-direction: column;
-		}
-		.poster .number {
-			font-size: min(80cqh, 150cqw / var(--digits), 48rem);
-		}
-		.poster p {
-			display: block;
-			width: auto;
-			margin: 0;
-		}
 	}
 	/* Chapters live in their own files, so these two are shared with them. */
 	.site :global(.huge) {
@@ -611,8 +663,17 @@
 	}
 	.site .figure {
 		font-family: 'Departure Mono', monospace;
-		font-size: min(68cqw, 52cqh);
+		font-size: min(50cqw, 43cqh);
+		color: var(--ember);
 		line-height: 0.75;
+	}
+	.site .figure + .waiting {
+		font-size: clamp(0.8125rem, 11cqw, 1.125rem);
+		line-height: 1.25;
+	}
+	.site h2.school {
+		font-size: clamp(1rem, min(14.2cqw, 23cqh), 2rem);
+		hyphens: auto;
 	}
 	.shot {
 		position: absolute;
@@ -646,10 +707,6 @@
 		line-height: 1.3;
 		text-wrap: pretty;
 	}
-	/* Alone on its page, the number takes the whole tile. */
-	.poster:not(:has(p)) .number {
-		font-size: min(142cqh, 150cqw / var(--digits));
-	}
 	/* Short tiles can't pin the text to the bottom without running into the headline. */
 	@container (max-height: 12rem) {
 		.site :global(.huge:has(+ .lead)) {
@@ -677,43 +734,168 @@
 	}
 
 	.hero {
-		display: flex;
 		height: 100%;
-		flex-direction: column;
-		gap: 1rem;
+		display: grid;
+		--key: var(--ink);
 	}
-	.fill {
-		min-height: 0;
-		flex: 1;
-		container-type: size;
+	.site :global(.two h2) {
+		font-size: clamp(1rem, min(17cqw, 26cqh), 2.25rem);
+		font-weight: 360;
 	}
-	.site .caption,
-	.start {
+	.symbol {
+		display: block;
+		margin: auto;
+		padding-top: 8%;
+		width: 50%;
+		height: 100%;
+	}
+	.portrait {
+		object-position: 50% 50%;
+		filter: grayscale(1) brightness(0.8);
+		mask-image: linear-gradient(#000 48%, transparent);
+	}
+	.meta,
+	.index,
+	.record span:first-child {
+		color: var(--ember);
+		font-family: 'Departure Mono', monospace;
+	}
+	.meta {
+		display: block;
+		font-size: clamp(0.75rem, 3.35cqw, 1rem);
+		text-transform: uppercase;
+	}
+	.meter {
+		padding-top: 0.4em;
+	}
+	.track {
 		display: flex;
-		max-width: none;
-		margin: 0;
-		justify-content: space-between;
-		color: inherit;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		text-decoration: none;
+		height: clamp(12px, 22cqh, 26px);
+		margin-top: 0.65rem;
+		gap: 3px;
 	}
-	.start {
-		margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1);
-		padding: 1rem var(--pad);
+	.track i {
+		flex: 1;
+		background: var(--face);
+	}
+	.track .done {
 		background: var(--ember);
 	}
-	.start span:last-child {
-		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
+	.track .current,
+	.dither {
+		background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 6px 6px;
 	}
-	.start:active span:last-child {
-		transform: translateX(6px);
+	.track .current {
+		color: var(--ember);
 	}
-	.start:focus-visible {
-		outline: 3px solid var(--ink);
-		outline-offset: -6px;
+	.social {
+		display: grid;
+		align-content: center;
+		height: 100%;
 	}
-
+	.social a {
+		width: fit-content;
+		padding-block: 0.5rem;
+		color: inherit;
+		font-size: clamp(1.25rem, 12cqw, 2rem);
+		font-weight: 340;
+		text-decoration: none;
+	}
+	.social span {
+		display: inline-block;
+		rotate: -45deg;
+	}
+	.social span,
+	.social a:hover {
+		color: var(--ember);
+	}
+	.social a:focus-visible {
+		outline-offset: -2px;
+	}
+	.dither {
+		position: absolute;
+		inset: 0 0 calc(var(--pad) * 2 + 1.25rem);
+		mask-image: linear-gradient(125deg, transparent 50%, black);
+	}
+	.entry {
+		display: flex;
+		align-items: baseline;
+		gap: 4cqw;
+		height: 100%;
+		color: inherit;
+		text-decoration: none;
+	}
+	.index {
+		font-size: min(6.5cqw, 32cqh);
+		line-height: 1;
+	}
+	.subject {
+		display: block;
+		width: fit-content;
+		font-size: clamp(1.125rem, min(6.2cqw, 32cqh), 2.25rem);
+		line-height: 1.1;
+		font-weight: 350;
+		letter-spacing: -0.03em;
+	}
+	.brief {
+		display: block;
+		color: var(--dim);
+		margin-top: 0.3em;
+		font-size: clamp(0.8125rem, min(3.9cqw, 18cqh), 1.25rem);
+		line-height: 1.3;
+	}
+	.entry:is(:hover, :focus-visible) .subject,
+	.intro a:hover {
+		color: var(--ember);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+	.entry:focus-visible {
+		outline: 2px solid var(--paper);
+		outline-offset: -2px;
+	}
+	.copy {
+		padding: min(1rem, 8cqh) 0.5rem 0 0;
+	}
+	.site .copy h2,
+	.copy blockquote {
+		max-width: none;
+		margin: 0;
+		font-weight: 340;
+		text-wrap: pretty;
+		font-size: clamp(1.125rem, min(6.5cqw, 17cqh), 2.125rem);
+		line-height: 1.16;
+		letter-spacing: -0.03em;
+	}
+	.copy .meta {
+		margin-bottom: 0.55rem;
+	}
+	.site .copy p {
+		max-width: 43ch;
+		margin: 0.55rem 0;
+		font-size: clamp(0.875rem, min(4.2cqw, 10.2cqh), 1.25rem);
+		line-height: 1.4;
+		color: var(--dim);
+	}
+	.intro a {
+		display: inline-block;
+		padding-block: 0.2em;
+		color: var(--ember);
+		font-size: clamp(0.9375rem, 4cqw, 1.25rem);
+		text-decoration: none;
+	}
+	.site:not(.reading) :global(.huge) {
+		font-weight: 260;
+		font-size: min(16cqw, 16cqh);
+		line-height: 1;
+	}
+	.site:not(.reading) :global(.lead) {
+		position: static;
+		margin: 1.25rem 1rem 0 0;
+		color: var(--dim);
+		font-size: clamp(1rem, min(5.3cqw, 6.2cqh), 1.875rem);
+		font-weight: 340;
+	}
 	.record {
 		display: flex;
 		height: 100%;
@@ -724,10 +906,11 @@
 		flex: 1;
 		align-content: center;
 		grid-template-columns: 3.5rem 1fr;
-		line-height: 1.25rem;
+		font-size: clamp(0.8125rem, min(3.85cqw, 4.25cqh), 1.25rem);
+		line-height: 1.25;
 	}
-	.record li + li {
-		border-top: 1px solid var(--line);
+	.record b {
+		font-weight: 480;
 	}
 	.record span {
 		color: var(--dim);
@@ -736,6 +919,24 @@
 		grid-column: 2;
 	}
 
+	@container (max-height: 9.5rem) {
+		.copy {
+			padding-top: 0.25rem;
+		}
+		.site .copy p {
+			margin-block: 0.35rem;
+			line-height: 1.3;
+		}
+		.copy .meta {
+			margin-bottom: 0.25rem;
+		}
+		.site .copy blockquote {
+			font-size: 1.05rem;
+		}
+		.site .strength {
+			font-size: 0.9375rem;
+		}
+	}
 	@media (min-aspect-ratio: 10/11) {
 		.site {
 			--pad: clamp(0.875rem, 2.1vh, 1.25rem);
@@ -745,16 +946,6 @@
 		}
 		.site :global(h2) {
 			font-size: clamp(1.25rem, 2.9vh, 1.75rem);
-		}
-		.intro {
-			width: 21.5rem;
-		}
-		.intro p {
-			max-width: 18.75rem;
-			margin-top: var(--gap);
-			color: var(--dim);
-			font-size: 1.125rem;
-			line-height: 1.45;
 		}
 		.site :global(pre) {
 			font-size: clamp(0.6875rem, 1.5vh, 1rem);

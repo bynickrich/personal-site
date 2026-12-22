@@ -14,7 +14,7 @@
 </script>
 
 <!-- Always there, always the way back up. -->
-<a {href} data-sveltekit-keepfocus aria-label={label} style:scale style:view-transition-name={as}>
+<a {href} aria-label={label} style:scale style:view-transition-name={as}>
 	{text}
 </a>
 
@@ -25,7 +25,8 @@
 		margin-left: -0.05em;
 		color: var(--paper);
 		font-size: var(--name);
-		font-weight: 700;
+		font-weight: 220;
+		text-transform: lowercase;
 		letter-spacing: -0.055em;
 		line-height: 1;
 		text-decoration: none;

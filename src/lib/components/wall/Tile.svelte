@@ -65,7 +65,8 @@
 	let waiting: ReturnType<typeof setTimeout> | undefined;
 	const lean = (event: PointerEvent & { currentTarget: HTMLElement }): void => {
 		if (event.button !== 0) return;
-		const area = event.currentTarget.getBoundingClientRect();
+		const area = event.currentTarget.closest('.tile')?.getBoundingClientRect();
+		if (!area) return;
 		const next = {
 			x: ((event.clientX - area.left) / area.width) * 2 - 1,
 			y: ((event.clientY - area.top) / area.height) * 2 - 1
@@ -84,6 +85,7 @@
 
 <div
 	class={['tile', tone, { busy, label, placed: area }]}
+	data-tile={box?.id}
 	data-turn={area && id}
 	data-stage={(area && stage) || undefined}
 	style:left={box && `${box.x}px`}
@@ -100,14 +102,7 @@
 		{#if back}<div class="face" aria-hidden={!turned}>{@render back()}</div>{/if}
 	</div>
 	{#if href}
-		<a
-			class="foot"
-			{href}
-			rel={outside}
-			draggable="false"
-			data-sveltekit-keepfocus
-			onpointerdown={live ? lean : undefined}
-		>
+		<a class="foot" {href} rel={outside} draggable="false" onpointerdown={live ? lean : undefined}>
 			<span style:view-transition-name={live && flying ? 'title' : undefined}>{label}</span>
 			<span>{detail}</span>
 		</a>
@@ -119,7 +114,7 @@
 <style>
 	.tile {
 		position: absolute;
-		overflow: hidden;
+		overflow: clip;
 		background: var(--face);
 		color: var(--paper);
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
@@ -156,6 +151,23 @@
 	.bare {
 		background: transparent;
 	}
+	.bare:not(.placed) .face {
+		padding: 0;
+	}
+	.empty:not(.placed) {
+		--tick: linear-gradient(var(--mute) 0 0);
+		background:
+			var(--tick) left top / 12px 1px,
+			var(--tick) left top / 1px 12px,
+			var(--tick) right top / 12px 1px,
+			var(--tick) right top / 1px 12px,
+			var(--tick) left bottom / 12px 1px,
+			var(--tick) left bottom / 1px 12px,
+			var(--tick) right bottom / 12px 1px,
+			var(--tick) right bottom / 1px 12px;
+		background-repeat: no-repeat;
+		box-shadow: none;
+	}
 	.photo .foot {
 		inset: auto auto 0 0;
 		gap: 1rem;
@@ -187,6 +199,9 @@
 		padding-bottom: calc(var(--pad) + 2rem);
 	}
 
+	.tile:not(.placed) .foot {
+		font-size: clamp(0.875rem, 1.8vh, 1.125rem);
+	}
 	.foot {
 		position: absolute;
 		inset: auto var(--pad) var(--pad);
@@ -194,7 +209,7 @@
 		justify-content: space-between;
 		color: inherit;
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 470;
 		letter-spacing: -0.01em;
 		line-height: 1.25rem;
 		text-decoration: none;
@@ -204,7 +219,7 @@
 	a.foot::after {
 		content: '';
 		position: absolute;
-		inset: -100rem calc(var(--pad) * -1) calc(var(--pad) * -1);
+		inset: -100rem;
 	}
 	a.foot:focus-visible {
 		outline: none;

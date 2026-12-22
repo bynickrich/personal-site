@@ -54,10 +54,14 @@
 	button {
 		display: flex;
 		justify-content: space-between;
-		font-weight: 700;
+		font-weight: 480;
 	}
 	.thread p.count {
 		max-width: none;
+		text-transform: uppercase;
+		font:
+			clamp(0.75rem, 3.3cqw, 1rem) / 1.2 'Departure Mono',
+			monospace;
 	}
 	.said {
 		display: flex;
@@ -69,15 +73,15 @@
 	}
 	blockquote {
 		margin: 0;
-		font-size: clamp(1.375rem, min(7.4cqw, 9.5cqh), 3.75rem);
-		font-weight: 700;
+		font-size: clamp(1.125rem, min(7.3cqw, 9.5cqh), 3.75rem);
+		font-weight: 350;
 		letter-spacing: -0.04em;
-		line-height: 1;
+		line-height: 1.08;
 		text-wrap: balance;
 	}
 	.thread p.then {
-		margin-top: 1.25rem;
-		font-size: 1.125rem;
+		margin-top: min(1.25rem, 4cqh);
+		font-size: clamp(0.9375rem, 4.75cqh, 1.4rem);
 		line-height: 1.35;
 	}
 	button {

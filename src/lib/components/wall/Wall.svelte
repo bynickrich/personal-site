@@ -16,8 +16,8 @@
 		/** Names the tiles on screen, so a view transition can move each one. */
 		naming: boolean;
 		tile: Snippet<[box: Box, live: boolean, named: boolean]>;
-		heading: Snippet<[stretch: Stretch, live: boolean, tall: boolean]>;
-		/** Sits above every section and holds still as the wall moves. */
+		heading: Snippet<[stretch: Stretch, live: boolean]>;
+		/** Sits above every section and drifts more slowly as the wall moves. */
 		name: Snippet;
 	}
 
@@ -70,14 +70,23 @@
 			return slice;
 		});
 	});
-	const depth = $derived(Math.ceil(slices[slices.length - 1].x) + shape.lift);
+	const depth = $derived(
+		native || !curl || prefersReducedMotion.current
+			? 0
+			: Math.ceil(slices[slices.length - 1].x) + shape.lift
+	);
 
 	const layout = $derived(plan(sections, width, height, depth));
 	const overflow = $derived(Math.max(0, layout.width - width));
 	const at = $derived(Math.max(0, Math.min(scroll, overflow)));
-	const curled = $derived(
-		measured && !native && curl && overflow > 1 && !prefersReducedMotion.current
+	// The name crosses the viewport only once over the full length of the panorama.
+	const drift = $derived(
+		prefersReducedMotion.current
+			? 0
+			: (at / (overflow || 1)) *
+					Math.max(width * 0.18, layout.name * 6.35 - width + 2 * layout.left)
 	);
+	const curled = $derived(measured && depth > 0 && overflow > 1);
 	const crosses = (box: { x: number; w: number }, from: number, to: number): boolean =>
 		box.x < to && box.x + box.w > from;
 	const row = $derived(layout.cell.h + layout.gap);
@@ -92,8 +101,8 @@
 		return y + h > layout.top && y < layout.height;
 	};
 	/** Where a section can rest: any row that doesn't cut a tile in half. */
-	const rests = ({ section, below }: Stretch): number[] =>
-		Array.from({ length: below + 1 }, (_, step) => step * row).filter((down) =>
+	const rests = ({ section, below, step }: Stretch): number[] =>
+		Array.from({ length: below + 1 }, (_, index) => index * step).filter((down) =>
 			layout.tiles.every((box) => {
 				const from = box.y - layout.top;
 				return box.section !== section.id || from >= down - 1 || from + box.h <= down;
@@ -103,7 +112,7 @@
 		scroller?.querySelector<HTMLElement>(`[data-shaft="${id}"]`) ?? null;
 	/** A section's title stays with you until its section ends. */
 	const stick = ({ section, x, w }: Stretch): number =>
-		section.lead && !layout.tall
+		section.id === 'home' && !layout.tall
 			? 0
 			: Math.max(0, Math.min(at + layout.left - x, w - (layout.tall ? layout.cell.w * 2 : 420)));
 	const glide = (left: number, smooth = true): void =>
@@ -235,7 +244,8 @@
 		const past = box.right - (width - depth - 8);
 		const short = box.left - layout.left;
 		// Set outright, not added: the browser has already scrolled by its own guess.
-		scroller.scrollLeft = at + (past > 0 ? past : Math.min(short, 0));
+		scroller.scrollLeft =
+			(native ? scroller.scrollLeft : at) + (past > 0 ? past : Math.min(short, 0));
 	};
 </script>
 
@@ -243,10 +253,13 @@
 
 <div
 	class={['scroller', native && 'native', !measured && 'waiting']}
-	{@attach () => {
+	{@attach (node) => {
+		scroller = node;
 		measured = true;
+		return () => {
+			if (scroller === node) scroller = undefined;
+		};
 	}}
-	bind:this={scroller}
 	bind:clientWidth={width}
 	bind:clientHeight={height}
 	onscroll={(event) => (scroll = event.currentTarget.scrollLeft)}
@@ -255,6 +268,8 @@
 	style:--w="{layout.cell.w}px"
 	style:--h="{layout.cell.h}px"
 	style:--gap="{layout.gap}px"
+	style:--head="{layout.head}px"
+	style:--name="{layout.name}px"
 	style:--top="{layout.top}px"
 	style:--left="{layout.left}px"
 >
@@ -265,7 +280,7 @@
 		style:height="{layout.height}px"
 		onfocusin={reveal}
 	>
-		<div class="name" style:left="{layout.left}px">
+		<div class="name" style:left="{layout.left}px" style:transform="translate({-drift}px, -10%)">
 			{@render name()}
 		</div>
 		<div class="flat" style:clip-path={curled ? `inset(0 ${depth}px 0 0)` : undefined}>
@@ -274,13 +289,13 @@
 					<section aria-label={stretch.section.title}>
 						{#if native}
 							<div class="track" style:left="{stretch.x}px" style:width="{stretch.w}px">
-								<div class={{ stuck: !stretch.section.lead || layout.tall }}>
-									{@render heading(stretch, true, layout.tall)}
+								<div class={{ stuck: stretch.section.id !== 'home' || layout.tall }}>
+									{@render heading(stretch, true)}
 								</div>
 							</div>
 						{:else}
 							<div class="heading" style:left="{stretch.x + stick(stretch)}px">
-								{@render heading(stretch, true, layout.tall)}
+								{@render heading(stretch, true)}
 							</div>
 						{/if}
 						{#snippet tiles()}
@@ -292,9 +307,9 @@
 							<div
 								class="shaft"
 								data-shaft={stretch.section.id}
-								style:left="{stretch.tilesX - EDGE}px"
+								style:left="{stretch.x - EDGE}px"
 								style:top="{layout.top - EDGE}px"
-								style:width="{stretch.x + stretch.w - stretch.tilesX + EDGE + 140}px"
+								style:width="{stretch.w + 2 * EDGE}px"
 								style:height="{layout.height - layout.top + EDGE}px"
 								onscroll={(event) => (drops[stretch.section.id] = event.currentTarget.scrollTop)}
 								{@attach (shaft) => {
@@ -303,14 +318,17 @@
 							>
 								<div
 									class="strip"
-									style:left="{EDGE - stretch.tilesX}px"
+									style:left="{EDGE - stretch.x}px"
 									style:top="{EDGE - layout.top}px"
 								>
 									{@render tiles()}
 								</div>
 								<div
 									class="depth"
-									style:height="{layout.height - layout.top + EDGE + stretch.below * row}px"
+									style:height="{layout.height -
+										layout.top +
+										EDGE +
+										stretch.below * stretch.step}px"
 								></div>
 							</div>
 						{:else}
@@ -342,7 +360,7 @@
 						<div class="strip" style:transform="translateX({-from}px)">
 							{#each layout.stretches.filter( (stretch) => crosses(stretch, from, to) ) as stretch (stretch.section.id)}
 								<div class="heading" style:left="{stretch.x + stick(stretch)}px">
-									{@render heading(stretch, false, layout.tall)}
+									{@render heading(stretch, false)}
 								</div>
 							{/each}
 							{#each layout.tiles.filter((box) => crosses(box, from, to) && inView(box)) as box (`${box.section}-${box.id}`)}
@@ -409,7 +427,8 @@
 	.name {
 		z-index: 1;
 		position: absolute;
-		top: calc(var(--above) - var(--name) * 0.1);
+		top: 0;
+		width: 0;
 	}
 	.native .view {
 		position: relative;
@@ -418,10 +437,6 @@
 	.native .name {
 		position: sticky;
 		left: var(--left);
-		width: max-content;
-	}
-	.native .view {
-		padding-top: calc(var(--above) - var(--name) * 0.1);
 	}
 	.track {
 		position: absolute;

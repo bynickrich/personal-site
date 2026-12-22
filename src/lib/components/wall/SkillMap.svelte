@@ -23,37 +23,37 @@
 		display: flex;
 		height: 100%;
 		flex-direction: column;
-		gap: 1rem;
+		gap: min(1rem, 4cqh);
 	}
+	/* Twenty columns and nine rows keep every topic visible, including on short screens. */
 	.grid {
-		--size: clamp(0.5rem, calc((100cqw - 3rem) / 12), 1.15rem);
 		display: grid;
 		min-height: 0;
 		flex: 1;
-		grid-template-columns: repeat(auto-fill, var(--size));
-		grid-auto-rows: var(--size);
-		gap: 0.25rem;
-		overflow: clip;
+		container-type: size;
+		grid-template-columns: repeat(20, 1fr);
+		grid-template-rows: repeat(9, 1fr);
+		gap: 3px;
 	}
-	/* Wide and short on phones, so the squares shrink to keep all of them in view. */
-	@container (min-width: 16rem) {
-		.grid {
-			--size: calc((100cqw - 5rem) / 20);
-		}
+	.grid i {
+		align-self: center;
+		justify-self: center;
+		width: min(100%, (100cqh - 24px) / 9);
+		aspect-ratio: 1;
 	}
 	i {
-		box-shadow: inset 0 0 0 1px var(--mute);
+		box-shadow: inset 0 0 0 1px var(--face);
 	}
 	[data-level='1'] {
-		background: #6b665e;
+		background: repeating-conic-gradient(var(--mute) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
 		box-shadow: none;
 	}
 	[data-level='2'] {
-		background: var(--mute);
+		background: var(--paper);
 		box-shadow: none;
 	}
 	[data-level='3'] {
-		background: var(--paper);
+		background: var(--ember);
 		box-shadow: none;
 	}
 	li {
@@ -62,6 +62,15 @@
 		align-items: center;
 		color: var(--dim);
 		line-height: 1.375rem;
+	}
+	li span:last-child {
+		font-family: 'Departure Mono', monospace;
+	}
+	@container (max-height: 17rem) {
+		li {
+			font-size: 0.875rem;
+			line-height: 1.15rem;
+		}
 	}
 	li i {
 		width: 0.625rem;

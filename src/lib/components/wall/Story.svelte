@@ -4,7 +4,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
 
-	import { SECTIONS, type Tone } from './content';
+	import { SECTIONS } from './content';
 	import Name from './Name.svelte';
 	import Ruler from './Ruler.svelte';
 	import { isPart, siblings, type Chapter, type Story } from './stories';
@@ -26,7 +26,7 @@
 	/** Demos are numbered through the whole page, like figures in a book. */
 	const figures = $derived(story.chapters.filter(({ parts }) => isPart(parts.demo)));
 
-	const TONES: Tone[] = ['paper', 'ink', 'next'];
+	const folio = (number: number): string => String(number).padStart(2, '0');
 
 	/** The ruler only shows here, so only here is it worth updating. */
 	const wide = new MediaQuery('(min-width: 64rem)', true);
@@ -37,6 +37,13 @@
 	let length = $state(1);
 	const progress = $derived(Math.max(0, Math.min(1, scrollY / length)));
 	const current = $derived(marks.findLastIndex((mark) => mark <= progress + 0.01));
+
+	const mount: Attachment<HTMLElement> = (node) => {
+		page = node;
+		return () => {
+			if (page === node) page = undefined;
+		};
+	};
 
 	const measure: Attachment<HTMLElement> = (article) => {
 		const read = (): void => {
@@ -62,7 +69,7 @@
 		sizes && Math.max(sizes.keep, Math.min(1, (topHeight - scrollY - 12) / sizes.font))
 	);
 
-	/** A chapter's tile shows its number until you get there, then slides over to its headline. */
+	/** The chapter number rolls up to reveal the headline as it comes into view. */
 	const reached = (index: number): boolean =>
 		prefersReducedMotion.current ||
 		!(index in marks) ||
@@ -73,18 +80,20 @@
 
 <svelte:window bind:scrollY bind:innerHeight />
 
-{#snippet opener(id: string, title: string, line: string, tone: Tone, number?: number)}
+{#snippet opener(id: string, title: string, line?: string, number?: number)}
 	{const turned = $derived(number === undefined || reached(number - 1))}
 	<div class="opener">
-		<Tile area="lead-{id}" {tone}>
-			<div class="window">
-				<div class={['flip', { turned }]}>
-					<span class="digit" aria-hidden="true">{number}</span>
-					<p class="line">{line}</p>
-				</div>
+		<header data-turn="lead-{id}">
+			<div class={['flip', { turned }]}>
+				{#if number}
+					<div class="digit" aria-hidden="true"><span>{folio(number)}</span></div>
+				{/if}
+				<h2>
+					{#if number}<span>{folio(number)}</span>{/if}{title}
+				</h2>
+				{#if line && line !== title}<p class="line">{line}</p>{/if}
 			</div>
-			<h2>{title}</h2>
-		</Tile>
+		</header>
 	</div>
 {/snippet}
 
@@ -117,7 +126,7 @@
 	{/if}
 {/snippet}
 
-<div class="page" bind:this={page}>
+<div class="page" {@attach mount}>
 	<div class="top" bind:clientHeight={topHeight}>
 		<Name text={parent} href={link(story.parent)} label="Back to {parent}" as="landmark" {scale} />
 	</div>
@@ -127,11 +136,7 @@
 			{#each siblings(story) as sibling, index (sibling.id)}
 				{const here = $derived(sibling.id === story.id)}
 				<li>
-					<a
-						href={link(sibling.id)}
-						data-sveltekit-keepfocus
-						aria-current={here ? 'page' : undefined}
-					>
+					<a href={link(sibling.id)} aria-current={here ? 'page' : undefined}>
 						<span>{index + 1}</span><b>{sibling.title}</b>
 					</a>
 					{#if here && story.chapters.length}
@@ -167,16 +172,16 @@
 		{#if story.kata}
 			{const { idea, code, note } = $derived(story.kata)}
 			<div class={['chapter-tiles', { alone: !code && !note }]}>
-				{@render opener('idea', 'The idea', idea, 'next')}
+				{@render opener('idea', 'The idea', idea)}
 				{#if code || note}
 					<div class="body">
 						{#if code}
-							<div class="block ink code" data-turn="code">
+							<div class="code" data-turn="code">
 								<pre>{code}</pre>
 								<p class="tag">From my practice repo</p>
 							</div>
 						{/if}
-						{#if note}<div class="block" data-turn="note"><p>{note}</p></div>{/if}
+						{#if note}<p data-turn="note">{note}</p>{/if}
 					</div>
 				{/if}
 			</div>
@@ -185,34 +190,29 @@
 		{#each story.chapters as chapter, index (chapter.id)}
 			{const { text, demo, spec, code } = $derived(chapter.parts)}
 			<section class="chapter chapter-tiles" id={chapter.id}>
-				{@render opener(
-					chapter.id,
-					chapter.title,
-					chapter.line ?? chapter.title,
-					TONES[index % TONES.length],
-					index + 1
-				)}
+				{@render opener(chapter.id, chapter.title, chapter.line, index + 1)}
 				<div class="body">
 					{#if chapter.draft}
-						<div class="block draft">
+						<div>
 							<p>{chapter.draft}</p>
 							<p class="tag">Draft, only you can see this</p>
 						</div>
 					{/if}
 					{#if isPart(text)}
-						<div class="block prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
+						<div class="prose" data-turn="{chapter.id}-text">{@render text(true)}</div>
 					{/if}
 					{#if isPart(code)}
-						<div class="block ink code" data-turn="{chapter.id}-code">{@render code(true)}</div>
+						<div class="code" data-turn="{chapter.id}-code">{@render code(true)}</div>
 					{/if}
 					{#if isPart(spec)}
-						<div class="block" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
+						<div class="prose" data-turn="{chapter.id}-spec">{@render spec(true)}</div>
 					{/if}
 				</div>
 				{#if isPart(demo)}
 					<figure>
 						<figcaption>
-							<b>{figures.indexOf(chapter) + 1}</b><span>{chapter.caption ?? chapter.title}</span>
+							<b>Fig. {folio(figures.indexOf(chapter) + 1)}</b>
+							<span>{chapter.caption ?? chapter.title}</span>
 						</figcaption>
 						<div class="play">
 							<Tile area="{chapter.id}-demo" tone={chapter.tones.demo} busy>
@@ -289,9 +289,9 @@
 		width: fit-content;
 		margin-left: -0.04em;
 		font-size: clamp(2.25rem, 5vw, 4rem);
-		font-weight: 700;
+		font-weight: 345;
 		letter-spacing: -0.05em;
-		line-height: 0.95;
+		line-height: 1;
 	}
 	h1:focus {
 		outline: none;
@@ -300,7 +300,9 @@
 		max-width: 38rem;
 		margin: 1rem 0 1.5rem;
 		color: var(--dim);
-		font-size: 1.25rem;
+		font-size: clamp(1.125rem, 2vw, 1.375rem);
+		font-weight: 365;
+		letter-spacing: -0.015em;
 		line-height: 1.4;
 		text-wrap: pretty;
 	}
@@ -320,119 +322,105 @@
 		aspect-ratio: 1;
 	}
 
-	/* The wall, stacked downwards: a colour tile that stays with you, and what it's about beside it. */
 	.chapter-tiles {
 		display: grid;
-		gap: var(--gap);
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem 5%;
 		margin-top: clamp(2.5rem, 8vh, 4.5rem);
 		scroll-margin-top: calc(var(--strip) + var(--gap));
 	}
 	.opener {
-		aspect-ratio: 3 / 2;
+		container-type: inline-size;
 	}
-	.window {
-		position: absolute;
-		inset: var(--pad) var(--pad) 3.25rem;
+	header {
 		overflow: clip;
 	}
 	.flip {
-		height: 200%;
-		transition: transform 620ms cubic-bezier(0.1, 0.9, 0.2, 1);
+		position: relative;
 	}
-	.flip.turned {
-		transform: translateY(-50%);
-	}
-	.digit,
-	.opener .line {
-		display: block;
-		height: 50%;
+	@media (prefers-reduced-motion: no-preference) {
+		.flip {
+			transition: transform 620ms cubic-bezier(0.1, 0.9, 0.2, 1);
+		}
+		.flip:not(.turned) {
+			transform: translateY(100%);
+		}
 	}
 	.digit {
-		font-family: 'Departure Mono', monospace;
-		font-size: 108cqmin;
-		letter-spacing: -0.04em;
-		line-height: 0.64;
-		text-indent: -0.06em;
+		position: absolute;
+		inset: 0;
+		transform: translateY(-100%);
+		container-type: size;
 	}
-	.page .opener .line {
-		max-width: 12em;
-		font-size: clamp(1.625rem, 10.4cqmin, 3rem);
-		font-weight: 700;
-		letter-spacing: -0.04em;
-		line-height: 1;
-		text-wrap: balance;
+	.digit span,
+	h2 span,
+	figcaption b {
+		color: var(--ember);
+		font-family: 'Departure Mono', monospace;
+		font-weight: 400;
+	}
+	.digit span {
+		display: block;
+		font-size: min(76cqw, 115cqh);
+		letter-spacing: -0.055em;
+		line-height: 0.86;
+		text-indent: -0.05em;
 	}
 	.page .opener h2 {
-		position: absolute;
-		inset: auto var(--pad) var(--pad);
+		display: flex;
+		gap: 0.75rem;
+		align-items: baseline;
 		max-width: none;
-		font-size: 1rem;
-		line-height: 1.25rem;
-		letter-spacing: -0.01em;
+		font-size: 1.0625rem;
+		font-weight: 500;
+		letter-spacing: -0.015em;
+		line-height: 1.35;
+	}
+	.page .opener .line {
+		max-width: 24ch;
+		margin-top: 0.875rem;
+		font-size: clamp(1.375rem, 11cqw, 2.25rem);
+		font-weight: 340;
+		letter-spacing: -0.035em;
+		line-height: 1.13;
+		text-wrap: balance;
 	}
 
 	.body {
 		display: flex;
 		min-width: 0;
 		flex-direction: column;
-		gap: var(--gap);
-	}
-	.block {
-		flex: 1 0 auto;
-		padding: calc(var(--pad) * 1.25);
-		background: var(--face);
-	}
-	.block + .block {
-		flex-grow: 0;
-	}
-	.block.ink {
-		background: var(--ink);
-	}
-	.block.draft {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--face);
-		font-size: 1.25rem;
-	}
-	.code {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 2rem;
-	}
-	.page .code :global(pre) {
-		max-height: none;
-		font-size: 0.875rem;
+		gap: 1.5rem;
+		color: var(--dim);
+		font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
 		line-height: 1.6;
 	}
+	.page .code :global(pre) {
+		padding: var(--pad);
+		max-height: none;
+		background: var(--ink);
+		font-size: 0.875rem;
+		line-height: 1.6;
+		overflow-wrap: anywhere;
+	}
 	.page .tag {
-		color: var(--dim);
-		font-size: 1rem;
-		font-weight: 700;
+		margin-top: 0.625rem;
+		color: var(--mute);
+		font-size: 0.9375rem;
 	}
 
 	figure {
 		margin: 0;
 	}
-	/* A number and its name: the same pair as the list on the left. */
 	figcaption {
 		display: flex;
-		background: var(--face);
-		font-weight: 600;
-		line-height: 1.5rem;
+		align-items: baseline;
+		gap: 1rem;
+		margin-bottom: 0.875rem;
+		line-height: 1.4;
 	}
 	figcaption b {
-		width: 2.75rem;
 		flex: none;
-		padding-block: 0.625rem;
-		background: var(--ember);
-		color: var(--ink);
-		font:
-			1.25rem/1.5rem 'Departure Mono',
-			monospace;
-		text-align: center;
-	}
-	figcaption span {
-		padding: 0.625rem var(--pad);
 	}
 	.play {
 		height: clamp(20rem, 62vh, 36rem);
@@ -446,8 +434,6 @@
 	}
 
 	.prose {
-		font-size: 1.125rem;
-		line-height: 1.6;
 		text-wrap: pretty;
 	}
 	.page .prose :global {
@@ -460,8 +446,10 @@
 		}
 		h3 {
 			margin: 1.75rem 0 0.375rem;
-			font-size: 1.125rem;
-			font-weight: 700;
+			color: var(--paper);
+			font-size: 1.125em;
+			font-weight: 500;
+			letter-spacing: -0.015em;
 		}
 	}
 
@@ -479,20 +467,12 @@
 			aspect-ratio: 16 / 10;
 		}
 		.chapter-tiles:not(.alone) {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
 		}
-		:not(.alone) > .opener {
+		/* Only follow the copy in this row, leaving the demo below it clear. */
+		.opener header {
 			position: sticky;
 			top: calc(var(--strip) + var(--gap));
-			grid-column: span 2;
-			align-self: start;
-			aspect-ratio: 1;
-		}
-		.alone > .opener {
-			aspect-ratio: 3;
-		}
-		.body {
-			grid-column: span 4;
 		}
 		figure {
 			grid-column: 1 / -1;
