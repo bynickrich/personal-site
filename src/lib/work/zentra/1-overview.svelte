@@ -19,14 +19,17 @@
 {#snippet role()}
 	<p class="huge">Old buildings, new locks</p>
 	<p class="lead">
-		Allegion, 2022 to 2023. I led interface design and the design system across web, iOS and
-		Android.
+		Allegion, 2022 to 2023. I led interface design and creative direction for a new brand, and built
+		its design system across web, iOS and Android.
 	</p>
 {/snippet}
 
 {#snippet what()}
 	<h2>One system, gate to door</h2>
-	<p>Electronic entry at the gate, ordinary keys at the door. Zentra set out to join them up.</p>
+	<p>
+		Electronic entry at the gate, ordinary keys at the door. Zentra set out to join them up without
+		rewiring the building.
+	</p>
 {/snippet}
 
 <style>

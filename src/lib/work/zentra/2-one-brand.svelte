@@ -11,16 +11,22 @@
 {#snippet text()}
 	<p>
 		Zentra had to feel like itself on web, iOS and Android, and still feel like it belonged on each.
-		So the design system, Niwa, has a shared core, and the platforms build on it.
+		So the design system, Niwa, has a shared core, and the platforms build on it. Marketing and
+		print get their own libraries on the same core.
 	</p>
 	<p>
-		Colour, icons and tokens stay the same everywhere. Navigation, type, controls and alerts follow
-		whatever each platform already does.
+		Colour, icons and tokens stay the same everywhere. Type scales, back buttons, alerts and
+		navigation follow whatever each platform already does.
+	</p>
+	<p>
+		I worked with an outside agency on the brand as its creative director, and made the colour
+		palette myself. Niwa means “garden” in Japanese, and its three principles were approachable,
+		progressive disclosure and polish.
 	</p>
 	<h3>What it cost</h3>
 	<p>
-		Several libraries take more looking after than one. The team had to keep deciding what belonged
-		in Core and what didn’t.
+		Several libraries take more looking after than one, and every new piece raises the same
+		question: does it belong in Core?
 	</p>
 {/snippet}
 
