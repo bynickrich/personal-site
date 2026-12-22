@@ -15,11 +15,11 @@
 	let { word, after = '' }: Props = $props();
 </script>
 
-<span class="swap-word"
-	><span class="swap" {@attach fitMono}
-		><span class="serif">{word}</span><span class="mono" aria-hidden="true">{word}</span></span
-	>{after}</span
->
+<span class="swap-word">
+	<span class="swap" {@attach fitMono}>
+		<span class="serif">{word}</span><span class="mono" aria-hidden="true">{word}</span>
+	</span>{after}
+</span>
 
 <style>
 	.swap-word {

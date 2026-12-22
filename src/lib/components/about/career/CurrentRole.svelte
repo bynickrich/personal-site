@@ -22,11 +22,11 @@
 
 <li class="role" onpointerenter={() => ticker.run()} onpointerleave={leave}>
 	<div class="year">
-		<span
-			><span class="visually-hidden">2024 — Now</span><span aria-hidden="true"
-				>2024 — {ticker.end}</span
-			></span
-		>
+		<span>
+			<span class="visually-hidden">2024 — Now</span><span aria-hidden="true">
+				2024 — {ticker.end}
+			</span>
+		</span>
 		<span class="tenure" aria-hidden="true"></span>
 	</div>
 	<span class="rail" aria-hidden="true"></span>
