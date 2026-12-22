@@ -31,6 +31,7 @@
 	import { count } from '#lib/katas/stepper/state.svelte.js';
 	import datapoint from '#lib/work/images/datapoint-after.webp';
 	import pin from '#lib/work/images/datapoint-pin.webp';
+	import turning from '#lib/work/images/dp-tile-turning.webp';
 
 	import type { PageProps } from './$types';
 
@@ -263,10 +264,35 @@
 	{:else if box.id === 'waiting'}
 		<Tile {...shared} tone="ink">
 			<p class="huge figure">30</p>
-			<p>customers or so waiting to start, last time I asked.</p>
+			<p>customers or so, waiting to start.</p>
 		</Tile>
 	{:else if box.id === 'pin'}
 		<Tile {...shared} tone="next"><img class="pin" src={pin} alt="" /></Tile>
+	{:else if box.id === 'turning'}
+		<Tile
+			{...shared}
+			tone="paper"
+			href="{link('datapoint')}#intersections"
+			label="Intersections"
+			tilt={feel.tilt}
+		>
+			<img class="turning" src={turning} alt="" />
+		</Tile>
+	{:else if box.id === 'palette'}
+		<Tile
+			{...shared}
+			tone="paper"
+			href="{link('zentra')}#a-calm-brand"
+			label="Zentra’s palette"
+			tilt={feel.tilt}
+		>
+			<!-- The brand book's colours, in its leaf shape. -->
+			<ul class="palette" role="list">
+				{#each ['#466810', '#45483d', '#c6f08a', '#386662', '#bcece6', '#e5e8d7'] as colour (colour)}
+					<li style:background={colour}></li>
+				{/each}
+			</ul>
+		</Tile>
 	{:else if box.id === 'dpline'}
 		<Tile {...shared}>
 			<h2>Quality Counts’ first production software</h2>
@@ -604,6 +630,28 @@
 		width: 88%;
 		height: 88%;
 		object-fit: contain;
+	}
+	.turning {
+		position: absolute;
+		inset: 7% 8% 30%;
+		width: 84%;
+		height: 63%;
+		object-fit: contain;
+	}
+	.palette {
+		position: absolute;
+		inset: var(--pad) var(--pad) 3.25rem;
+		display: grid;
+		/* Sized by whichever runs out first, so two rows always clear the label. */
+		grid-template-columns: repeat(3, min(25cqw, 26cqh));
+		align-content: start;
+		gap: 4cqmin;
+		padding: 0;
+	}
+	.palette li {
+		aspect-ratio: 1;
+		border-radius: 0 50% 0 50%;
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 	}
 	.strengths {
 		display: grid;

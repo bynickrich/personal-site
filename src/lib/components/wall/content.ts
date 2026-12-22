@@ -35,13 +35,15 @@ export const SECTIONS: Section[] = [
 		wide: [
 			'datapoint datapoint datapoint zentra zentra',
 			'datapoint datapoint datapoint zentra zentra',
-			'dpline dpline pin zline zline'
+			'dpline dpline turning zline zline',
+			'waiting pin palette words words'
 		],
 		tall: [
 			'datapoint datapoint zentra zentra',
 			'datapoint datapoint zentra zentra',
 			'dpline dpline zline zline',
-			'waiting pin words words'
+			'turning waiting palette pin',
+			'words words words words'
 		]
 	},
 	{
