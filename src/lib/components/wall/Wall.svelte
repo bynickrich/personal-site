@@ -91,13 +91,18 @@
 		const { y, h } = lowered(box);
 		return y + h > layout.top && y < layout.height;
 	};
-	/** Where a section can rest: any row that doesn't cut a tile in half. */
+	/**
+	 * Where a section can rest: any row that doesn't cut a tile in half, plus the bottom, so the
+	 * last row is always reachable even when a tall tile above it has to be cut.
+	 */
 	const rests = ({ section, below }: Stretch): number[] =>
-		Array.from({ length: below + 1 }, (_, step) => step * row).filter((down) =>
-			layout.tiles.every((box) => {
-				const from = box.y - layout.top;
-				return box.section !== section.id || from >= down - 1 || from + box.h <= down;
-			})
+		Array.from({ length: below + 1 }, (_, step) => step * row).filter(
+			(down, step) =>
+				step === below ||
+				layout.tiles.every((box) => {
+					const from = box.y - layout.top;
+					return box.section !== section.id || from >= down - 1 || from + box.h <= down;
+				})
 		);
 	const shaftOf = (id: string): HTMLElement | null =>
 		scroller?.querySelector<HTMLElement>(`[data-shaft="${id}"]`) ?? null;
@@ -201,7 +206,12 @@
 		if (event.target instanceof Element && event.target.closest('input, textarea, [role]')) return;
 		const page = (width - depth) * 0.7;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			const here = layout.stretches.findLast(({ x }) => x <= at + layout.left + 1);
+			// The section that fills most of the flat part. The last one never reaches the left edge.
+			const seen = ({ x, w }: Stretch): number =>
+				Math.min(x + w, at + width - depth) - Math.max(x, at);
+			const here = layout.stretches.reduce((best, stretch) =>
+				seen(stretch) > seen(best) ? stretch : best
+			);
 			const shaft = here?.below ? shaftOf(here.section.id) : null;
 			if (!here || !shaft) return;
 			event.preventDefault();
