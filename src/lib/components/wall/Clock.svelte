@@ -21,12 +21,12 @@
 		max-width: none;
 		color: var(--paper);
 		font-family: 'Departure Mono', monospace;
-		font-size: min(24cqw, 62cqh);
+		font-size: inherit;
 		line-height: 1;
 		white-space: nowrap;
 	}
 	small {
 		margin-left: 0.4em;
-		font-size: 0.4em;
+		font-size: 0.85em;
 	}
 </style>

@@ -25,27 +25,19 @@ const REACH = 600;
 /** Finds everything on screen that can turn. Parts of a page get their names here, just in time. */
 export const tileSpots = (scope: HTMLElement): Spots => {
 	const spots: Spots = new Map();
-	const parts = [...scope.querySelectorAll<HTMLElement>('[data-turn]')];
+	// Never name the decorative copies around the bend.
+	const flat = scope.querySelector('.flat');
+	const parts = [...(flat ?? scope).querySelectorAll<HTMLElement>('[data-turn]')];
 	// Every read before any write, or each part would force its own layout.
 	const boxes = parts.map((part) => part.getBoundingClientRect());
 	const edge = Math.min(...boxes.map(({ left }) => left));
 	for (const [index, part] of parts.entries()) {
 		const box = boxes[index];
-		if (box.bottom < 0 || box.top > innerHeight) continue;
+		if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) continue;
 		const name = `tile-${part.dataset.turn}`;
 		part.style.setProperty('view-transition-name', name);
 		part.style.setProperty('view-transition-class', part.dataset.stage ? 'tile stage' : 'tile');
 		spots.set(name, { box, hinge: Math.max(edge, box.left - REACH) });
-	}
-	for (const section of scope.querySelectorAll('.flat section')) {
-		const tiles = [...section.querySelectorAll<HTMLElement>('.tile')];
-		const start = Math.min(...tiles.map((tile) => tile.getBoundingClientRect().left));
-		for (const tile of tiles) {
-			const name = tile.style.getPropertyValue('view-transition-name');
-			if (!name) continue;
-			const box = tile.getBoundingClientRect();
-			spots.set(name, { box, hinge: Math.max(start, box.left - REACH) });
-		}
 	}
 	return spots;
 };
@@ -124,7 +116,7 @@ export const arrive = (scope: HTMLElement): void => {
 	const name = scope.querySelector('.name');
 	if (name) from(name, '28vw', 0, 1100, 0);
 	if (heading) from(heading, '140px', 0, 700, 60);
-	[...scope.querySelectorAll('.flat .tile')]
+	[...scope.querySelectorAll('.flat [data-turn]')]
 		.filter(seen)
 		.map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
 		.sort((a, b) => a.box.left + a.box.top * 0.35 - (b.box.left + b.box.top * 0.35))

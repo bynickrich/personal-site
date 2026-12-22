@@ -12,7 +12,6 @@
 	const DIALS = [
 		{ key: 'open', label: 'Tile opens', min: 0, max: 2000, step: 50, unit: 'ms' },
 		{ key: 'turn', label: 'Tile turns', min: 0, max: 2000, step: 50, unit: 'ms' },
-		{ key: 'hold', label: 'Wait between turns', min: 1000, max: 8000, step: 250, unit: 'ms' },
 		{ key: 'tilt', label: 'Press tilt', min: 0, max: 20, step: 1, unit: '°' }
 	] as const;
 </script>

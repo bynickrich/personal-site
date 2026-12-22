@@ -1,44 +1,26 @@
 <script lang="ts">
-	import { tick, untrack, type Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { expoOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
 
-	import type { Section } from './content';
-	import { plan, type Box, type Stretch } from './layout';
+	import { SECTIONS, type Section } from './content';
 
 	interface Props {
-		sections: Section[];
 		curl: boolean;
+		navigate: (id: string, replace?: boolean) => void;
+		route: string;
 		scroller?: HTMLElement;
-		/** How far down each section that scrolls has gone. Kept outside, so it survives a page. */
-		drops: Record<string, number>;
-		/** Names the tiles on screen, so a view transition can move each one. */
-		naming: boolean;
-		tile: Snippet<[box: Box, live: boolean, named: boolean]>;
-		heading: Snippet<[stretch: Stretch, live: boolean, tall: boolean]>;
-		/** Sits above every section and holds still as the wall moves. */
+		body: Snippet<[section: Section, live: boolean]>;
+		heading: Snippet<[section: Section, live: boolean]>;
 		name: Snippet;
 	}
 
-	let {
-		sections,
-		curl,
-		scroller = $bindable(),
-		drops = $bindable(),
-		naming,
-		tile,
-		heading,
-		name
-	}: Props = $props();
-
-	/** Room around a scrolling section, so focus outlines aren't cut off. */
-	const EDGE = 8;
+	let { curl, navigate, route, scroller = $bindable(), body, heading, name }: Props = $props();
 
 	/** The built page can't know the screen, so it stays hidden until it has been measured. */
 	let measured = $state(false);
 	let width = $state(1440);
-	let height = $state(900);
 	let scroll = $state(0);
 	/**
 	 * Fingers get the browser's own scrolling: the wall is real content that moves with you, momentum and
@@ -49,10 +31,7 @@
 	const native = $derived(touch.current);
 
 	// The wall is a strip of paper: at the right edge it rounds a bend and runs toward you.
-	const small = $derived(height > width * 1.1);
-	const shape = $derived(
-		small ? { slice: 9, bend: 5, floor: 3, lift: 8 } : { slice: 14, bend: 8, floor: 6, lift: 34 }
-	);
+	const shape = { slice: 14, bend: 8, floor: 6, lift: 34 };
 	const slices = $derived.by(() => {
 		let x = 0;
 		let z = 0;
@@ -72,48 +51,29 @@
 	});
 	const depth = $derived(Math.ceil(slices[slices.length - 1].x) + shape.lift);
 
-	const layout = $derived(plan(sections, width, height, depth));
-	const overflow = $derived(Math.max(0, layout.width - width));
-	const at = $derived(Math.max(0, Math.min(scroll, overflow)));
+	// Leave a glimpse of the next chapter on the flat part, even when the bend is off.
 	const curled = $derived(
-		measured && !native && curl && overflow > 1 && !prefersReducedMotion.current
+		measured && !native && curl && width >= 960 && !prefersReducedMotion.current
 	);
-	const crosses = (box: { x: number; w: number }, from: number, to: number): boolean =>
-		box.x < to && box.x + box.w > from;
-	const row = $derived(layout.cell.h + layout.gap);
-	const deep = $derived(
-		new Set(layout.stretches.filter(({ below }) => below).map(({ section }) => section.id))
-	);
-	/** Where a tile is once its section has scrolled down. */
-	const lowered = (box: Box): Box =>
-		deep.has(box.section) ? { ...box, y: box.y - (drops[box.section] ?? 0) } : box;
-	const inView = (box: Box): boolean => {
-		const { y, h } = lowered(box);
-		return y + h > layout.top && y < layout.height;
-	};
-	/** Where a section can rest: any row that doesn't cut a tile in half. */
-	const rests = ({ section, below }: Stretch): number[] =>
-		Array.from({ length: below + 1 }, (_, step) => step * row).filter((down) =>
-			layout.tiles.every((box) => {
-				const from = box.y - layout.top;
-				return box.section !== section.id || from >= down - 1 || from + box.h <= down;
-			})
-		);
-	const shaftOf = (id: string): HTMLElement | null =>
-		scroller?.querySelector<HTMLElement>(`[data-shaft="${id}"]`) ?? null;
-	/** A section's title stays with you until its section ends. */
-	const stick = ({ section, x, w }: Stretch): number =>
-		section.lead && !layout.tall
-			? 0
-			: Math.max(0, Math.min(at + layout.left - x, w - (layout.tall ? layout.cell.w * 2 : 420)));
+	const left = $derived(Math.min(88, Math.max(16, width * 0.05)));
+	const gap = $derived(left * 1.1);
+	const span = $derived(width - left - gap - width * 0.05 - (width < 960 ? 0 : depth));
+	const stride = $derived(span + gap);
+	const overflow = $derived(stride * (SECTIONS.length - 1));
+	const at = $derived(Math.max(0, Math.min(scroll, overflow)));
+	const current = $derived(Math.round(at / stride));
+	const sections = $derived(SECTIONS.map((section, i) => ({ section, x: left + stride * i })));
+	// Ease the neighbouring section into the background. Fade the bend as one layer
+	// to keep overlapping slice edges from showing through.
+	const opacity = (distance: number) =>
+		Math.min(1, Math.max(0.46, 1.6 - Math.abs(distance / stride) * 1.14));
 	const glide = (left: number, smooth = true): void =>
 		scroller?.scrollTo({
 			left,
 			behavior: smooth && !prefersReducedMotion.current ? 'smooth' : 'instant'
 		});
 
-	/** How far along the wall you are. */
-	export const position = (): number => at;
+	export const currentId = () => SECTIONS[current].id;
 	/** Jump without animating. Safe inside a view transition, where scroll events are paused. */
 	export const place = async (left: number): Promise<void> => {
 		await tick();
@@ -122,35 +82,38 @@
 		await tick();
 	};
 	export const sectionAt = (id: string): number => {
-		const stretch = layout.stretches.find(({ section }) => section.id === id);
-		return stretch ? Math.max(0, stretch.x - layout.left) : 0;
-	};
-	/** The nearest position to `from` that has this tile fully on the flat part of the wall. */
-	export const showing = (id: string, from: number): number => {
-		const box = layout.tiles.find((candidate) => candidate.id === id);
-		if (!box) return from;
-		const last = box.x + box.w - (width - depth);
-		return Math.max(0, Math.min(Math.max(from, last), box.x - layout.left));
-	};
-	/** Scrolls a tile's own section down, only as far as it needs to show it. */
-	export const lower = (id: string): void => {
-		const box = layout.tiles.find((candidate) => candidate.id === id);
-		const shaft = box && shaftOf(box.section);
-		if (!shaft) return;
-		const from = drops[box.section] ?? 0;
-		const first = box.y - layout.top;
-		const last = first + box.h + layout.gap - row * (layout.tall ? 4 : 3);
-		const stretch = layout.stretches.find(({ section }) => section.id === box.section);
-		const fits = stretch ? rests(stretch).filter((y) => y >= last - 1 && y <= first + 1) : [];
-		fits.sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
-		shaft.scrollTop = fits[0] ?? first;
-		drops[box.section] = shaft.scrollTop;
+		const index = SECTIONS.findIndex((section) => section.id === id);
+		return Math.max(0, index) * stride;
 	};
 	let frame = 0;
-	const halt = (): void => cancelAnimationFrame(frame);
+	const halt = (): void => {
+		cancelAnimationFrame(frame);
+		frame = 0;
+	};
+	// Remember the chapter across resizes, including rotations while deep in the panorama.
+	const mount = (node: HTMLElement) => {
+		scroller = node;
+		width = node.clientWidth;
+		measured = true;
+		const resize = new ResizeObserver(() => {
+			if (node.clientWidth === width) return;
+			const id = route;
+			halt();
+			width = node.clientWidth;
+			void place(sectionAt(id));
+		});
+		resize.observe(node);
+		return () => {
+			halt();
+			resize.disconnect();
+			scroller = undefined;
+		};
+	};
+
 	/** Sideways to a section. Further takes longer, but never long. */
 	export const travel = (id: string): void => {
 		halt();
+		if (scroller) scroller.scrollTop = 0;
 		const from = at;
 		const by = Math.min(sectionAt(id), overflow) - from;
 		if (prefersReducedMotion.current || Math.abs(by) < 1) return glide(from + by, false);
@@ -160,30 +123,24 @@
 		const move = (now: number): void => {
 			const progress = Math.min(1, Math.max(0, now - started) / duration);
 			if (scroller) scroller.scrollLeft = from + by * expoOut(progress);
-			if (progress < 1) frame = requestAnimationFrame(move);
+			frame = progress < 1 ? requestAnimationFrame(move) : 0;
 		};
 		frame = requestAnimationFrame(move);
 	};
 
 	let target: number | undefined;
-	/** One gesture moves one thing: reaching the end of a list never flings the wall sideways. */
-	let owner: Element | undefined;
-	let turnedAt = 0;
-	const listUnder = (event: WheelEvent, view: HTMLElement): Element | undefined => {
-		for (let el = event.target; el instanceof Element && el !== view; el = el.parentElement) {
-			const { scrollHeight, clientHeight, scrollTop } = el;
-			const room = event.deltaY > 0 ? scrollHeight - clientHeight - scrollTop : scrollTop;
-			if (room > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
-		}
+	// A swipe or a wheel can also change the current section. Replace the URL in place
+	// so Back from a story returns here, without snapping the wall at the end of a gesture.
+	const settle = () => {
+		if (frame || scroller?.clientWidth !== width) return;
+		target = undefined;
+		if (route !== currentId()) navigate(currentId(), true);
 	};
 	const onwheel = (event: WheelEvent & { currentTarget: HTMLElement }): void => {
 		halt();
 		const { deltaX, deltaY, deltaMode, ctrlKey, currentTarget: view } = event;
 		if (ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return;
 		if (view.scrollHeight > view.clientHeight + 1) return;
-		if (event.timeStamp - turnedAt > 200) owner = listUnder(event, view);
-		turnedAt = event.timeStamp;
-		if (owner) return;
 		event.preventDefault();
 		const by = deltaMode === 0 ? deltaY : deltaY * 32;
 		// Trackpads send many small steps and feel best 1:1. A wheel's big clicks need smoothing.
@@ -198,29 +155,18 @@
 
 	const onkeydown = (event: KeyboardEvent): void => {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-		if (event.target instanceof Element && event.target.closest('input, textarea, [role]')) return;
-		const page = (width - depth) * 0.7;
-		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			const here = layout.stretches.findLast(({ x }) => x <= at + layout.left + 1);
-			const shaft = here?.below ? shaftOf(here.section.id) : null;
-			if (!here || !shaft) return;
-			event.preventDefault();
-			const y = shaft.scrollTop;
-			const stops = rests(here);
-			const next =
-				event.key === 'ArrowDown'
-					? stops.find((stop) => stop > y + 2)
-					: stops.findLast((stop) => stop < y - 2);
-			return shaft.scrollTo({
-				top: next ?? y,
-				behavior: prefersReducedMotion.current ? 'instant' : 'smooth'
-			});
-		}
+		if (
+			event.target instanceof Element &&
+			event.target.closest('input,textarea,select,[contenteditable]')
+		)
+			return;
 		if (/^(Arrow|Page|Home|End)/.test(event.key)) halt();
-		if (event.key === 'ArrowRight' || event.key === 'PageDown') glide(at + page);
-		else if (event.key === 'ArrowLeft' || event.key === 'PageUp') glide(at - page);
-		else if (event.key === 'Home') glide(0);
-		else if (event.key === 'End') glide(overflow);
+		if (event.key === 'ArrowRight' || event.key === 'PageDown')
+			navigate(SECTIONS[Math.min(current + 1, SECTIONS.length - 1)].id);
+		else if (event.key === 'ArrowLeft' || event.key === 'PageUp')
+			navigate(SECTIONS[Math.max(current - 1, 0)].id);
+		else if (event.key === 'Home') navigate('home');
+		else if (event.key === 'End') navigate('contact');
 		else return;
 		event.preventDefault();
 	};
@@ -228,14 +174,14 @@
 	const reveal = (event: FocusEvent): void => {
 		if (!scroller || !(event.target instanceof HTMLElement)) return;
 		// Keyboard only: a press must never move the wall under the pointer.
-		if (!event.target.matches(':focus-visible')) return;
-		const tile = event.target.closest('.tile');
-		if (!tile) return;
-		const box = tile.getBoundingClientRect();
-		const past = box.right - (width - depth - 8);
-		const short = box.left - layout.left;
-		// Set outright, not added: the browser has already scrolled by its own guess.
-		scroller.scrollLeft = at + (past > 0 ? past : Math.min(short, 0));
+		if (event.target.tabIndex < 0 || !event.target.matches(':focus-visible')) return;
+		const section = event.target.closest('section');
+		if (!section) return;
+		const rect = section.getBoundingClientRect();
+		if (rect.left < 0 || rect.right > width - (curled ? depth : 0)) {
+			halt();
+			glide(sectionAt(section.id), false);
+		}
 	};
 </script>
 
@@ -243,80 +189,54 @@
 
 <div
 	class={['scroller', native && 'native', !measured && 'waiting']}
-	{@attach () => {
-		measured = true;
-	}}
-	bind:this={scroller}
-	bind:clientWidth={width}
-	bind:clientHeight={height}
+	{@attach mount}
 	onscroll={(event) => (scroll = event.currentTarget.scrollLeft)}
-	onscrollend={() => (target = undefined)}
+	onscrollend={settle}
 	{onwheel}
-	style:--w="{layout.cell.w}px"
-	style:--h="{layout.cell.h}px"
-	style:--gap="{layout.gap}px"
-	style:--top="{layout.top}px"
-	style:--left="{layout.left}px"
+	style:--span="{span}px"
+	style:--left="{left}px"
 >
 	<!-- The scrollbar moves an empty spacer; the wall and its bend move from one number, so they can't tear. -->
-	<div
-		class="view"
-		style:width="{native ? width + overflow : width}px"
-		style:height="{layout.height}px"
-		onfocusin={reveal}
-	>
-		<div class="name" style:left="{layout.left}px">
+	<div class="view" style:width="{native ? width + overflow : width}px" onfocusin={reveal}>
+		<header class="name">
 			{@render name()}
-		</div>
+			<nav aria-label="Panorama">
+				<span class="position">
+					{String(current + 1).padStart(2, '0')} <span>/ 0{SECTIONS.length}</span>
+				</span>
+				{#each [-1, 1] as direction (direction)}
+					{const dest = $derived(SECTIONS[current + direction])}
+					<button
+						disabled={!dest}
+						aria-label={`${direction === 1 ? 'Next' : 'Previous'} section${dest ? ', ' + dest.title : ''}`}
+						onclick={() => dest && navigate(dest.id)}
+					>
+						<svg
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							style:rotate={direction === -1 ? '180deg' : undefined}
+						>
+							<path d="M3 12h17m-8-8 8 8-8 8" stroke-width="2" stroke="currentColor" fill="none" />
+						</svg>
+					</button>
+				{/each}
+			</nav>
+		</header>
+		{#snippet chapter(section: Section, x: number, live: boolean)}
+			<section
+				aria-label={section.title}
+				id={live ? section.id : undefined}
+				style:left="{x}px"
+				style:opacity={live ? opacity(x - left - at) : undefined}
+			>
+				<div class="heading">{@render heading(section, live)}</div>
+				<div class="body">{@render body(section, live)}</div>
+			</section>
+		{/snippet}
 		<div class="flat" style:clip-path={curled ? `inset(0 ${depth}px 0 0)` : undefined}>
 			<div class="strip" style:transform={native ? undefined : `translateX(${-at}px)`}>
-				{#each layout.stretches as stretch (stretch.section.id)}
-					<section aria-label={stretch.section.title}>
-						{#if native}
-							<div class="track" style:left="{stretch.x}px" style:width="{stretch.w}px">
-								<div class={{ stuck: !stretch.section.lead || layout.tall }}>
-									{@render heading(stretch, true, layout.tall)}
-								</div>
-							</div>
-						{:else}
-							<div class="heading" style:left="{stretch.x + stick(stretch)}px">
-								{@render heading(stretch, true, layout.tall)}
-							</div>
-						{/if}
-						{#snippet tiles()}
-							{#each layout.tiles.filter((box) => box.section === stretch.section.id) as box (box.id)}
-								{@render tile(box, true, naming && crosses(box, at, at + width) && inView(box))}
-							{/each}
-						{/snippet}
-						{#if stretch.below}
-							<div
-								class="shaft"
-								data-shaft={stretch.section.id}
-								style:left="{stretch.tilesX - EDGE}px"
-								style:top="{layout.top - EDGE}px"
-								style:width="{stretch.x + stretch.w - stretch.tilesX + EDGE + 140}px"
-								style:height="{layout.height - layout.top + EDGE}px"
-								onscroll={(event) => (drops[stretch.section.id] = event.currentTarget.scrollTop)}
-								{@attach (shaft) => {
-									shaft.scrollTop = untrack(() => drops[stretch.section.id] ?? 0);
-								}}
-							>
-								<div
-									class="strip"
-									style:left="{EDGE - stretch.tilesX}px"
-									style:top="{EDGE - layout.top}px"
-								>
-									{@render tiles()}
-								</div>
-								<div
-									class="depth"
-									style:height="{layout.height - layout.top + EDGE + stretch.below * row}px"
-								></div>
-							</div>
-						{:else}
-							{@render tiles()}
-						{/if}
-					</section>
+				{#each sections as { section, x } (section.id)}
+					{@render chapter(section, x, true)}
 				{/each}
 			</div>
 		</div>
@@ -324,10 +244,11 @@
 			<!-- Copies for the eye only. Pressing the bend pulls more of the wall round. -->
 			<div
 				class="bend"
+				style:view-transition-name="bend"
+				style:opacity={opacity(stride - ((at + width * 0.05) % stride) + width * 0.05)}
 				style:width="{depth}px"
-				style:view-transition-name={naming ? 'bend' : undefined}
 				aria-hidden="true"
-				onclick={() => glide(at + (width - depth) * 0.7)}
+				onclick={() => navigate(SECTIONS[Math.min(current + 1, SECTIONS.length - 1)].id)}
 			>
 				{#each slices as slice (slice.offset)}
 					{const from = $derived(at + width - depth + slice.offset)}
@@ -340,20 +261,8 @@
 						style:filter={slice.blur ? `blur(${slice.blur}px)` : undefined}
 					>
 						<div class="strip" style:transform="translateX({-from}px)">
-							{#each layout.stretches.filter( (stretch) => crosses(stretch, from, to) ) as stretch (stretch.section.id)}
-								<div class="heading" style:left="{stretch.x + stick(stretch)}px">
-									{@render heading(stretch, false, layout.tall)}
-								</div>
-							{/each}
-							{#each layout.tiles.filter((box) => crosses(box, from, to) && inView(box)) as box (`${box.section}-${box.id}`)}
-								{#if deep.has(box.section)}
-									<!-- Cut where the section's own scroller cuts, just under its title. -->
-									<div class="strip" style:clip-path="inset({layout.top - EDGE}px -99999px 0)">
-										{@render tile(lowered(box), false, false)}
-									</div>
-								{:else}
-									{@render tile(box, false, false)}
-								{/if}
+							{#each sections.filter(({ x }) => x < to && x + span > from) as { section, x } (section.id)}
+								{@render chapter(section, x, false)}
 							{/each}
 						</div>
 					</div>
@@ -379,6 +288,8 @@
 	.view {
 		position: sticky;
 		left: 0;
+		height: 100%;
+		min-height: calc(var(--above) + var(--name) + var(--head) * 1.2 + 30.5rem);
 		overflow: clip;
 	}
 	.flat {
@@ -390,47 +301,90 @@
 		inset: 0 auto 0 0;
 		width: 0;
 	}
-	.heading {
+	section {
 		position: absolute;
-		top: calc(var(--top) - var(--head) * 1.1 - var(--gap));
-		width: max-content;
+		inset-block: calc(var(--above) + var(--name) + clamp(1rem, 3.5vh, 3rem))
+			clamp(1.25rem, 5.5vh, 5rem);
+		width: var(--span);
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: clamp(1.25rem, 3.8vh, 3.75rem);
 	}
-	.shaft {
-		position: absolute;
-		overflow: hidden auto;
-		overscroll-behavior-y: contain;
-		scrollbar-width: none;
-	}
-	.depth {
-		position: relative;
-		width: 1px;
-		visibility: hidden;
+	.body {
+		container-type: size;
 	}
 	.name {
 		z-index: 1;
 		position: absolute;
-		top: calc(var(--above) - var(--name) * 0.1);
+		top: var(--above);
+		left: var(--left);
+		width: calc(100vw - 2 * var(--left));
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 	}
 	.native .view {
 		position: relative;
 		overflow: visible;
+		padding-top: var(--above);
 	}
 	.native .name {
 		position: sticky;
-		left: var(--left);
-		width: max-content;
 	}
-	.native .view {
-		padding-top: calc(var(--above) - var(--name) * 0.1);
+	nav {
+		display: flex;
+		align-items: center;
+		gap: clamp(0.375rem, 1vw, 1rem);
 	}
-	.track {
-		position: absolute;
-		top: calc(var(--top) - var(--head) * 1.1 - var(--gap));
+	.position {
+		margin-right: 0.65rem;
+		font:
+			clamp(0.875rem, 1.2vw, 1.125rem) 'Departure Mono',
+			monospace;
 	}
-	.stuck {
-		position: sticky;
-		left: var(--left);
-		width: max-content;
+	.position span {
+		color: var(--mute);
+	}
+	button {
+		display: grid;
+		place-items: center;
+		width: clamp(2.5rem, 3.6vw, 3.5rem);
+		aspect-ratio: 1;
+		border: 1.5px solid currentColor;
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	button svg {
+		width: 55%;
+	}
+	button:disabled {
+		color: var(--line);
+		cursor: default;
+	}
+	button:enabled:is(:hover, :focus-visible) {
+		color: var(--ember);
+	}
+	button:active {
+		scale: 0.94;
+	}
+	@media (max-width: 48rem) {
+		.position {
+			display: none;
+		}
+	}
+	@media (max-width: 47.5rem) {
+		.view {
+			min-height: calc(var(--above) + max(2.5rem, var(--name)) + var(--head) * 1.2 + 36rem);
+		}
+		section {
+			inset-block: calc(var(--above) + max(2.5rem, var(--name)) + 1.25rem) 1.5rem;
+			gap: 1.25rem;
+		}
+	}
+	@media (max-width: 22rem) {
+		.view {
+			min-height: 44rem;
+		}
 	}
 	.bend {
 		position: absolute;

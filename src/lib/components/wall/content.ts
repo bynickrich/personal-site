@@ -1,108 +1,20 @@
 /** Everything worth arguing about when judging how this feels. Times are in milliseconds. */
-export const FEEL = { open: 400, turn: 500, hold: 3500, tilt: 7, curl: true };
+export const FEEL = { open: 400, turn: 620, tilt: 7, curl: true };
 export type Feel = typeof FEEL;
 
 export type Tone = 'quiet' | 'next' | 'paper' | 'ink' | 'empty' | 'photo' | 'bare';
 
-export interface Section {
-	id: string;
-	title: string;
-	/**
-	 * Tile maps, drawn like grid-template-areas: three rows on wide screens, four on tall ones.
-	 * Give a section more rows than that and it scrolls down on its own.
-	 */
-	wide: string[];
-	tall: string[];
-	/** Room for the intro beside the tiles, on wide screens only. */
-	lead?: boolean;
-}
+export const SECTIONS = [
+	{ id: 'home', title: 'Design engineer' },
+	{ id: 'katas', title: 'Katas' },
+	{ id: 'ai', title: 'How I work with AI' },
+	{ id: 'learning', title: 'How I learn' },
+	{ id: 'work', title: 'Work' },
+	{ id: 'about', title: 'About' },
+	{ id: 'contact', title: 'Contact' }
+] as const;
 
-/**
- * On wide screens a section is never more than five tiles across, about the width of Home. It fits on
- * one screen with the next one showing, so nobody has to remember what's off to the side.
- */
-export const SECTIONS: Section[] = [
-	{
-		id: 'home',
-		title: 'Design engineer',
-		lead: true,
-		wide: ['hero hero ai', 'hero hero about', 'editor editor contact'],
-		tall: ['hero hero', 'hero hero', 'ai about', 'editor contact']
-	},
-	{
-		id: 'katas',
-		title: 'Katas',
-		wide: [
-			'k1 k2 k2 k8 k8',
-			'k3 k3 k4 k8 k8',
-			'k5 k6 k7 k10 k10',
-			'k9 k9 togo k11 k11',
-			'k9 k9 togo k11 k11'
-		],
-		tall: [
-			'k1 k5',
-			'k2 k2',
-			'k3 k3',
-			'k6 k7',
-			'k8 k8',
-			'k8 k8',
-			'k4 k9',
-			'k4 k9',
-			'k10 k10',
-			'k11 k11',
-			'k11 k11',
-			'togo togo'
-		]
-	},
-	{
-		id: 'ai',
-		title: 'How I work with AI',
-		wide: ['rule rule thread thread thread', 'rule rule thread thread thread', 'h1 h1 h2 h2 h2'],
-		tall: [
-			'rule rule thread thread',
-			'rule rule thread thread',
-			'h1 h1 thread thread',
-			'h2 h2 thread thread'
-		]
-	},
-	{
-		id: 'learning',
-		title: 'How I learn',
-		wide: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip'],
-		tall: ['ladder ladder map map', 'ladder ladder map map', 'h3 h3 slip slip', 'h3 h3 slip slip']
-	},
-	{
-		id: 'work',
-		title: 'Work',
-		wide: [
-			'datapoint datapoint datapoint zentra zentra',
-			'datapoint datapoint datapoint zentra zentra',
-			'dpline dpline pin zline zline'
-		],
-		tall: [
-			'datapoint datapoint zentra zentra',
-			'datapoint datapoint zentra zentra',
-			'dpline dpline zline zline',
-			'waiting pin words words'
-		]
-	},
-	{
-		id: 'about',
-		title: 'About',
-		wide: [
-			'me me record record clock',
-			'me me record record school',
-			'strengths strengths strengths strengths strengths'
-		],
-		tall: ['me me s1 s1', 'me me s2 s2', 'record record s3 s3', 'record record clock school']
-	},
-	{
-		id: 'contact',
-		title: 'Contact',
-		wide: ['hello hello', 'hello hello', 'github start'],
-		tall: ['hello hello', 'hello hello', 'github github', 'start start']
-	}
-];
+export type Section = (typeof SECTIONS)[number];
 
 export interface Kata {
 	id: string;
@@ -347,15 +259,6 @@ let { variant = 'common', children, ...rest }: Props = $props();
 
 export const KATAS: Kata[] = KATA_LIST.map((kata, index) => ({ ...kata, number: index + 1 }));
 
-/** The hint ladder from svelte-practice/AGENTS.md. */
-export const RUNGS = [
-	{ name: 'A question', text: 'It points me at the right area.' },
-	{ name: 'The concept', text: 'It names the idea and links the docs.' },
-	{ name: 'The shape', text: 'The order of steps, with no real syntax.' },
-	{ name: 'A cousin', text: 'The same idea, worked out somewhere else.' },
-	{ name: 'One line, with blanks', text: 'return () => ____(id)' }
-] as const;
-
 /** Topics at each level in svelte-practice/PROGRESS.md, 21 December 2026. */
 export const SKILLS = [
 	{ level: 3, label: 'From memory', count: 39 },
@@ -371,41 +274,4 @@ export const RECORD = [
 	{ from: '2021', role: 'UI/UX Designer', place: 'Quality Counts' },
 	{ from: '2020', role: 'Product engagements', place: 'Thermo Fisher, AWS, Wells Fargo, OKCoin' },
 	{ from: '2016', role: 'Product Designer', place: 'Allegion' }
-] as const;
-
-export const STRENGTHS = [
-	{
-		id: 's1',
-		title: 'Product judgment',
-		text: 'I figure out what needs to be built, who it needs to work for, and which decisions matter most.'
-	},
-	{
-		id: 's2',
-		title: 'Systems thinking',
-		text: 'When the same problem keeps coming up, I turn the answer into shared patterns, components and docs.'
-	},
-	{
-		id: 's3',
-		title: 'Frontend craft',
-		text: 'I work in production code, where I can sweat the interaction details, accessibility and responsive behavior.'
-	}
-] as const;
-
-/** How Nick works with AI, in their own messages from 21 December 2026. Spelling included. */
-export const HABITS = [
-	{
-		id: 'h1',
-		title: 'I judge it running',
-		said: 'Its moving back and forth like crazy even after trying tabular nums'
-	},
-	{
-		id: 'h2',
-		title: 'I steer by reference, flaws included',
-		said: 'it did not feel like it worked on a large screen IE why windows 8 people had feelings lol'
-	},
-	{
-		id: 'h3',
-		title: 'I argue with the answer',
-		said: 'That would break if you delete a lap though is what I am saying'
-	}
 ] as const;

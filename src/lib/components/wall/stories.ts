@@ -1,7 +1,7 @@
 import { dev } from '$app/env';
 import type { Snippet } from 'svelte';
 
-import { KATAS, SECTIONS, type Kata, type Section, type Tone } from './content';
+import { KATAS, SECTIONS, type Kata, type Tone } from './content';
 
 /**
  * A story is a page you scroll down, made of chapters. One chapter is one Svelte file:
@@ -26,7 +26,7 @@ export interface Chapter {
 	caption?: string;
 	tones: Partial<Record<string, Tone>>;
 	parts: Record<string, unknown>;
-	tiles?: Pick<Section, 'wide' | 'tall'>;
+	tiles?: { wide: string[]; tall: string[] };
 	/** Only a plan so far. Shown while developing, never on the built site. */
 	draft?: string;
 }

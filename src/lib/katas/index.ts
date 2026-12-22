@@ -2,7 +2,7 @@ import type { Component } from 'svelte';
 
 /**
  * Drop-in slots. Nothing to register:
- *   katas/<id>/Kata.svelte     replaces the poster on the wall and the big tile on its page
+ *   katas/<id>/Kata.svelte     replaces the poster on its page
  *   katas/<id>/writeup/*.svelte  one file per chapter of the write-up. Copy ./_template to start
  *
  * The bend draws extra copies of a tile as it rounds the corner, so keep a kata's state in a

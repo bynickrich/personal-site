@@ -15,6 +15,28 @@
 		{ place: 'ones', digit: text[1] }
 	]);
 
+	// Only the real stepper starts the roll, and only once it has come into view.
+	let visible = $state(false);
+	const watch = (node: HTMLElement) => {
+		if (!live) return;
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				visible = entry.intersectionRatio >= 0.5;
+			},
+			{ threshold: 0.5 }
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	};
+	// Both digits roll together, 00 11 22 to 99. Any press takes over.
+	const roll = () => {
+		if (!visible || !count.running || prefersReducedMotion.current || count.value >= count.max)
+			return;
+		const wait = count.value === 0 ? 500 : 190 + 190 * (count.value / count.max) ** 3;
+		const timer = setTimeout(() => (count.value = Math.min(count.value + 11, count.max)), wait);
+		return () => clearTimeout(timer);
+	};
+
 	// Same keys as kata 9, but only while a button has focus, so arrows still scroll the page.
 	const onkeydown = (event: KeyboardEvent): void => {
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -26,7 +48,7 @@
 	};
 </script>
 
-<div class="stepper" role="group" aria-label="Kata 9, a stepper">
+<div class="stepper" role="group" aria-label="Kata 9, a stepper" {@attach watch} {@attach roll}>
 	<div class="readout" aria-hidden="true">
 		{#each digits as { place, digit } (place)}
 			<span class="cell">
@@ -43,7 +65,7 @@
 		{/each}
 	</div>
 	{#if live}<output class="spoken">
-			{count.running && count.value < count.max ? '' : count.value}
+			{!prefersReducedMotion.current && count.running && count.value < count.max ? '' : count.value}
 		</output>{/if}
 	<div class="buttons">
 		<button

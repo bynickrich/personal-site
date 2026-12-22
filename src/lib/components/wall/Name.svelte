@@ -14,7 +14,13 @@
 </script>
 
 <!-- Always there, always the way back up. -->
-<a {href} data-sveltekit-keepfocus aria-label={label} style:scale style:view-transition-name={as}>
+<a
+	{href}
+	data-sveltekit-reset="false"
+	aria-label={label}
+	style:scale
+	style:view-transition-name={as}
+>
 	{text}
 </a>
 

@@ -3,13 +3,10 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 
 	import type { Tone } from './content';
-	import type { Box } from './layout';
 
 	interface Props {
-		/** Where it sits on the wall. */
-		box?: Box;
-		/** Or its area in a page's grid. */
-		area?: string;
+		/** Its area in a page's grid. */
+		area: string;
 		/** What this tile is across pages. A tile and the page it opens share one. */
 		id?: string;
 		tone?: Tone;
@@ -18,36 +15,22 @@
 		detail?: string;
 		/** Set when something inside can be pressed: the link then sits behind the controls. */
 		busy?: boolean;
-		/** Shows the back face. Only used by tiles that have one. */
-		turned?: boolean;
 		tilt?: number;
-		/** False for the copies drawn inside the bend. */
-		live?: boolean;
-		named?: boolean;
 		stage?: boolean;
-		/** Lets the label fly off to become the next page's heading. */
-		flying?: boolean;
 		children: Snippet;
-		back?: Snippet;
 	}
 
 	let {
-		box,
 		area,
-		id = box?.id ?? area,
+		id = area,
 		tone = 'quiet',
 		href,
 		label,
 		detail = href ? '→' : undefined,
 		busy = false,
-		turned = false,
 		tilt = 0,
-		live = true,
-		named = false,
 		stage = false,
-		flying = false,
-		children,
-		back
+		children
 	}: Props = $props();
 
 	const group = $derived(stage ? 'tile stage' : 'tile');
@@ -83,32 +66,17 @@
 <svelte:window onpointerup={release} onpointercancel={release} />
 
 <div
-	class={['tile', tone, { busy, label, placed: area }]}
-	data-turn={area && id}
-	data-stage={(area && stage) || undefined}
-	style:left={box && `${box.x}px`}
-	style:top={box && `${box.y}px`}
-	style:width={box && `${box.w}px`}
-	style:height={box && `${box.h}px`}
+	class={['tile', tone, { busy, label }]}
+	data-turn={id}
+	data-stage={stage || undefined}
 	style:grid-area={area}
 	style:transform
-	style:view-transition-name={named ? `tile-${id}` : undefined}
 	style:view-transition-class={group}
 >
-	<div class={['strip', back && 'two', turned && 'turned']}>
-		<div class="face" aria-hidden={turned}>{@render children()}</div>
-		{#if back}<div class="face" aria-hidden={!turned}>{@render back()}</div>{/if}
-	</div>
+	<div class="face">{@render children()}</div>
 	{#if href}
-		<a
-			class="foot"
-			{href}
-			rel={outside}
-			draggable="false"
-			data-sveltekit-keepfocus
-			onpointerdown={live ? lean : undefined}
-		>
-			<span style:view-transition-name={live && flying ? 'title' : undefined}>{label}</span>
+		<a class="foot" {href} rel={outside} draggable="false" onpointerdown={lean}>
+			<span>{label}</span>
 			<span>{detail}</span>
 		</a>
 	{:else if label}
@@ -118,15 +86,12 @@
 
 <style>
 	.tile {
-		position: absolute;
+		position: relative;
+		height: 100%;
 		overflow: hidden;
 		background: var(--face);
 		color: var(--paper);
 		transition: transform 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
-	}
-	.placed {
-		position: relative;
-		height: 100%;
 	}
 	.tile:active {
 		transition-duration: 90ms;
@@ -164,24 +129,11 @@
 		color: var(--ink);
 	}
 
-	.strip {
-		height: 100%;
-	}
-	.two {
-		height: 200%;
-		transition: transform var(--turn) cubic-bezier(0.1, 0.9, 0.2, 1);
-	}
-	.turned {
-		transform: translateY(-50%);
-	}
 	.face {
 		position: relative;
 		height: 100%;
 		padding: var(--pad);
 		container-type: size;
-	}
-	.two .face {
-		height: 50%;
 	}
 	.label .face {
 		padding-bottom: calc(var(--pad) + 2rem);
@@ -209,7 +161,7 @@
 	a.foot:focus-visible {
 		outline: none;
 	}
-	.busy .strip :global(:is(button, input, textarea, select, summary, a, label, [tabindex])) {
+	.busy .face :global(:is(button, input, textarea, select, summary, a, label, [tabindex])) {
 		position: relative;
 		z-index: 1;
 	}

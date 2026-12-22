@@ -1,70 +1,124 @@
-<script lang="ts">
+<script lang="ts" module>
 	import { SKILLS } from './content';
 
-	const squares = SKILLS.flatMap(({ level, count }) =>
-		Array.from({ length: count }, (_, index) => ({ id: `${level}-${index}`, level }))
-	);
+	// One path per level, even in the bend, with one square per topic.
+	const columns = 18;
+	const total = SKILLS.reduce((sum, skill) => sum + skill.count, 0);
+	const rows = Math.ceil(total / columns);
+	const paths = SKILLS.map(({ level, count }, index) => {
+		const start = SKILLS.slice(0, index).reduce((sum, skill) => sum + skill.count, 0);
+		const d = Array.from({ length: count }, (_, i) => {
+			const cell = i + start;
+			return `M${(cell % columns) * 10 + 1} ${Math.floor(cell / columns) * 10 + 1}h8v8h-8Z`;
+		}).join('');
+		return { level, d };
+	});
 </script>
 
 <div class="map">
-	<h2>{squares.length} things to learn</h2>
-	<div class="grid" aria-hidden="true">
-		{#each squares as { id, level } (id)}<i data-level={level}></i>{/each}
+	<div class="caption">
+		<h3>{total} Svelte skills</h3>
+		<time datetime="2026-12-21">21 Dec 2026</time>
 	</div>
+	<svg viewBox="0 0 {columns * 10} {rows * 10}" preserveAspectRatio="none" aria-hidden="true">
+		{#each paths as { level, d } (level)}
+			<path {d} data-level={level} />
+		{/each}
+	</svg>
 	<ul role="list">
 		{#each SKILLS as { level, label, count } (level)}
-			<li><i data-level={level} aria-hidden="true"></i><span>{label}</span><span>{count}</span></li>
+			<li><i data-level={level} aria-hidden="true"></i>{label}<b>{count}</b></li>
 		{/each}
 	</ul>
 </div>
 
 <style>
 	.map {
-		display: flex;
-		height: 100%;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	.grid {
-		--size: clamp(0.5rem, calc((100cqw - 3rem) / 12), 1.15rem);
 		display: grid;
+		height: 100%;
+		grid-template-rows: auto 1fr auto;
+		padding-block: 4cqh;
+		gap: 5cqh;
+	}
+	.caption {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+	h3 {
+		font-size: clamp(1.125rem, 6cqw, 2.5rem);
+		letter-spacing: -0.04em;
+		line-height: 1.05;
+	}
+	time {
+		font:
+			clamp(0.6875rem, 3cqw, 1rem) 'Departure Mono',
+			monospace;
+		color: var(--mute);
+		text-transform: uppercase;
+	}
+	svg {
+		width: 100%;
+		height: 100%;
 		min-height: 0;
-		flex: 1;
-		grid-template-columns: repeat(auto-fill, var(--size));
-		grid-auto-rows: var(--size);
-		gap: 0.25rem;
-		overflow: clip;
-	}
-	/* Wide and short on phones, so the squares shrink to keep all of them in view. */
-	@container (min-width: 16rem) {
-		.grid {
-			--size: calc((100cqw - 5rem) / 20);
-		}
-	}
-	i {
-		box-shadow: inset 0 0 0 1px var(--mute);
-	}
-	[data-level='1'] {
-		background: #6b665e;
-		box-shadow: none;
-	}
-	[data-level='2'] {
-		background: var(--mute);
-		box-shadow: none;
 	}
 	[data-level='3'] {
-		background: var(--paper);
-		box-shadow: none;
+		color: var(--ember);
+	}
+	[data-level='2'] {
+		color: var(--paper);
+	}
+	[data-level='1'] {
+		color: var(--mute);
+	}
+	[data-level='0'] {
+		color: var(--line);
+	}
+	path {
+		fill: currentColor;
+	}
+	path[data-level='0'] {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
 	}
 	li {
 		display: grid;
-		grid-template-columns: 1.25rem 1fr auto;
+		grid-template-columns: 1.5em 1fr auto;
 		align-items: center;
 		color: var(--dim);
-		line-height: 1.375rem;
+		font-size: clamp(0.9375rem, 3.85cqw, 1.5rem);
+		line-height: 1.65;
 	}
-	li i {
-		width: 0.625rem;
-		height: 0.625rem;
+	b {
+		font-family: 'Departure Mono', monospace;
+		font-size: 0.92em;
+		font-weight: 400;
+		color: var(--paper);
+	}
+	i {
+		width: 0.75em;
+		height: 0.75em;
+		background: currentColor;
+	}
+	i[data-level='0'] {
+		border: 1px solid;
+		background: none;
+	}
+	@container (height < 24rem) {
+		.map {
+			padding-block: 2cqh;
+			gap: 4cqh;
+		}
+		ul {
+			display: grid;
+			grid-template-columns: 1.2fr 1fr;
+			column-gap: 6cqw;
+		}
+		li {
+			grid-template-columns: 1.25em 1fr auto;
+			font-size: clamp(0.8125rem, 4.5cqw, 1rem);
+		}
 	}
 </style>

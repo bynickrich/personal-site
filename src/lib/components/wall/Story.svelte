@@ -117,7 +117,15 @@
 	{/if}
 {/snippet}
 
-<div class="page" bind:this={page}>
+<div
+	class="page"
+	{@attach (node) => {
+		page = node;
+		return () => {
+			page = undefined;
+		};
+	}}
+>
 	<div class="top" bind:clientHeight={topHeight}>
 		<Name text={parent} href={link(story.parent)} label="Back to {parent}" as="landmark" {scale} />
 	</div>
@@ -127,11 +135,7 @@
 			{#each siblings(story) as sibling, index (sibling.id)}
 				{const here = $derived(sibling.id === story.id)}
 				<li>
-					<a
-						href={link(sibling.id)}
-						data-sveltekit-keepfocus
-						aria-current={here ? 'page' : undefined}
-					>
+					<a href={link(sibling.id)} aria-current={here ? 'page' : undefined}>
 						<span>{index + 1}</span><b>{sibling.title}</b>
 					</a>
 					{#if here && story.chapters.length}
@@ -337,7 +341,7 @@
 	}
 	.flip {
 		height: 200%;
-		transition: transform 620ms cubic-bezier(0.1, 0.9, 0.2, 1);
+		transition: transform var(--turn) cubic-bezier(0.1, 0.9, 0.2, 1);
 	}
 	.flip.turned {
 		transform: translateY(-50%);
