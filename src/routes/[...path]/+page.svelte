@@ -296,9 +296,15 @@
 			</div>
 		</Tile>
 	{:else if box.id === 'work'}
-		<Tile {...shared} href={link('work')} label="Work" turned={turned === 'work'} tilt={feel.tilt}>
-			<h2>Selected work</h2>
-			{#snippet back()}<h2>DataPoint and Zentra</h2>{/snippet}
+		<Tile
+			{...shared}
+			href={link('work')}
+			label="Case studies"
+			turned={turned === 'work'}
+			tilt={feel.tilt}
+		>
+			<h2>DataPoint and Zentra</h2>
+			{#snippet back()}<h2>Two products, from research to release</h2>{/snippet}
 		</Tile>
 	{:else if box.id === 'about'}
 		<Tile

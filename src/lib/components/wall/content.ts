@@ -31,7 +31,7 @@ export const SECTIONS: Section[] = [
 	},
 	{
 		id: 'work',
-		title: 'Work',
+		title: 'Case studies',
 		wide: [
 			'datapoint datapoint datapoint zentra zentra',
 			'datapoint datapoint datapoint zentra zentra',
