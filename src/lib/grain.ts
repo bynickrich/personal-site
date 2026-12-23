@@ -6,7 +6,7 @@ import type { Attachment } from 'svelte/attachments';
  * need no blend mode, which would make the browser redo the whole screen whenever anything moved.
  */
 const TILE = 256; // device pixels
-const STRENGTH = 0.02; // the strongest speck's alpha, matched to the Figma frames by measuring both
+const STRENGTH = 0.046; // Fine ink texture, visible on both paper and black stock.
 
 const fract = (value: number): number => value - Math.floor(value);
 
