@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 176">
+  <defs>
+    <pattern id="matrix" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="2.2" fill="#101010"/>
+    </pattern>
+  </defs>
+  <path fill="#66c3ff" d="M0 83h128v93H0z"/>
+  <path fill="#ffda42" d="M95 0h145v131H95z"/>
+  <path fill="#141416" d="M95 83h33v48H95zM95 0h8v45h-8zM0 128h7v48H0z"/>
+  <path fill="url(#matrix)" d="M0 0h84v49H48v32H0zM144 131h96v45h-96z"/>
+  <!-- A quarter turn takes the same three-way junction from one colour plate to the other. -->
+  <path id="junction" fill="#131313" d="M155 23a12 12 0 1 0-12 12 12 12 0 0 1 12 12 12 12 0 0 0 12 12 12 12 0 0 1 0 24 12 12 0 1 0 12 12 12 12 0 0 1 12-12 12 12 0 0 0 0-24 12 12 0 0 1 0-24 12 12 0 1 0-12-12 12 12 0 0 1-24 0Z"/>
+  <use href="#junction" transform="translate(90 40) rotate(90) scale(.54)"/>
+</svg>

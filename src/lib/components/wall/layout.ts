@@ -44,7 +44,8 @@ export const plan = (sections: Section[], width: number, height: number, bend: n
 		? Math.min(72, (width - 32) / 7.2)
 		: Math.min(Math.max(72, Math.min(height * 0.125, 144)), (width - 160) / 7.2);
 	const head = tall ? 26 : Math.max(24, Math.min(height * 0.038, 40));
-	const top = (tall ? 12 : 20) + name * 0.77 + (tall ? 14 : 22) + head * 1.1 + gap;
+	const above = width <= 1184 || width <= 1.5 * height ? 52 : 20;
+	const top = above + name * 0.77 + (tall ? 14 : 22) + head * 1.1 + gap;
 	// Enough that a section with more rows shows the top of the next one.
 	const bottom = tall ? 36 : Math.min(48, height * 0.045);
 	const free = (height - top - bottom - gap * (rows - 1)) / rows;

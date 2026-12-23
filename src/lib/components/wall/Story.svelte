@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { flushSync, type Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -16,13 +16,16 @@
 		tilt: number;
 		/** True while the title is on its way to or from a tile. */
 		flying: boolean;
+		/** The live stepper can also be opened straight from Home. */
+		fromHome?: boolean;
 		page?: HTMLElement;
 		/** The big tile at the top of a kata. */
 		stage: Snippet;
 	}
-	let { story, link, tilt, flying, page = $bindable(), stage }: Props = $props();
+	let { story, link, tilt, flying, fromHome = false, page = $bindable(), stage }: Props = $props();
 
 	const parent = $derived(SECTIONS.find(({ id }) => id === story.parent)?.title ?? '');
+	const back = $derived(fromHome ? 'Home' : parent);
 	/** Demos and pictures are numbered through the whole page, like figures in a book. */
 	const numbers = $derived.by(() => {
 		const all = story.chapters.flatMap((chapter) => [
@@ -33,11 +36,49 @@
 	});
 
 	/** The picture open at full size, if any. */
-	let viewer = $state<HTMLDialogElement>();
-	let viewing = $state<Figure>();
-	const view = (figure: Figure): void => {
-		viewing = figure;
-		viewer?.showModal();
+	let viewing = $state.raw<Figure>();
+	let zooming = $state.raw<Figure>();
+	let zoom: ViewTransition | undefined;
+
+	// Don't leave the viewer or its transition attached when history takes us to another story.
+	const mountPage: Attachment<HTMLElement> = (node) => {
+		page = node;
+		return () => {
+			zoom?.skipTransition();
+			if (page === node) page = undefined;
+		};
+	};
+
+	const view = (figure?: Figure): void => {
+		const viewer = page?.querySelector<HTMLDialogElement>(':scope > dialog');
+		const update = (): void => {
+			if (!viewer?.isConnected) return;
+			if (!figure) viewer.close();
+			// Mount the Close button before showModal chooses where focus goes.
+			flushSync(() => (viewing = figure));
+			if (figure) {
+				viewer.showModal();
+				viewer.scrollTop = 0;
+			}
+		};
+		if (
+			!document.startViewTransition ||
+			prefersReducedMotion.current ||
+			document.documentElement.dataset.move
+		) {
+			update();
+			return;
+		}
+
+		// Only the selected thumbnail takes part. The name travels back on dismissal.
+		flushSync(() => (zooming = figure ?? viewing));
+		const transition = document.startViewTransition(update);
+		zoom = transition;
+		void transition.finished.then(() => {
+			if (zoom !== transition) return;
+			zooming = undefined;
+			zoom = undefined;
+		});
 	};
 
 	const TONES: Tone[] = ['paper', 'ink', 'next'];
@@ -131,9 +172,15 @@
 	{/if}
 {/snippet}
 
-<div class="page" bind:this={page}>
+<div class={['page', { zooming }]} {@attach mountPage}>
 	<div class="top" bind:clientHeight={topHeight}>
-		<Name text={parent} href={link(story.parent)} label="Back to {parent}" as="landmark" {scale} />
+		<Name
+			text={back}
+			href={link(fromHome ? 'home' : story.parent)}
+			label="Back to {back}"
+			as="landmark"
+			{scale}
+		/>
 	</div>
 
 	<nav class="rail" aria-label={parent}>
@@ -143,7 +190,7 @@
 				<li>
 					<a
 						href={link(sibling.id)}
-						data-sveltekit-keepfocus
+						data-sveltekit-reset="false"
 						aria-current={here ? 'page' : undefined}
 					>
 						<span>{index + 1}</span><b>{sibling.title}</b>
@@ -243,8 +290,17 @@
 						{#each chapter.figures as figure (figure.src)}
 							<figure class={['shot', figure.size ?? 'wide', { peek: figure.peek }]}>
 								<figcaption><b>{numbers.get(figure)}</b><span>{figure.caption}</span></figcaption>
-								<button type="button" class="frame" onclick={() => view(figure)}>
+								<button
+									type="button"
+									class="frame"
+									onclick={(event) => {
+										// Pointer activation does not always focus the button. Give the dialog a return target.
+										event.currentTarget.focus({ preventScroll: true });
+										view(figure);
+									}}
+								>
 									<img
+										class={{ shared: zooming === figure && !viewing }}
 										src={figure.src}
 										alt={figure.alt}
 										width={figure.width}
@@ -276,20 +332,26 @@
 
 	<dialog
 		class="viewer"
-		bind:this={viewer}
 		closedby="any"
 		aria-label={viewing?.caption}
-		onclose={() => (viewing = undefined)}
+		oncancel={(event) => {
+			event.preventDefault();
+			view();
+		}}
 		onkeydown={(event) => {
 			// Escape closes the picture, not the page behind it.
-			if (event.key !== 'Escape') return;
-			event.preventDefault();
-			viewer?.close();
+			if (event.key === 'Escape') event.stopPropagation();
 		}}
 	>
 		{#if viewing}
-			<form method="dialog"><button>Close</button></form>
-			<img src={viewing.src} alt={viewing.alt} width={viewing.width} height={viewing.height} />
+			<div class="tools"><button type="button" onclick={() => view()}>Close</button></div>
+			<img
+				class={{ shared: !!zooming }}
+				src={viewing.src}
+				alt={viewing.alt}
+				width={viewing.width}
+				height={viewing.height}
+			/>
 			<p>{viewing.caption}</p>
 		{/if}
 	</dialog>
@@ -563,7 +625,7 @@
 	.viewer::backdrop {
 		background: rgb(0 0 0 / 0.8);
 	}
-	.viewer form {
+	.viewer .tools {
 		position: sticky;
 		top: 0;
 		display: flex;
@@ -590,6 +652,41 @@
 	.viewer p {
 		padding: 0.75rem 1rem 1rem;
 		color: var(--dim);
+	}
+
+	/* Leave the page in place while only the picture changes size. */
+	.zooming,
+	.zooming .top {
+		view-transition-name: none;
+	}
+	.zooming .top :global(a) {
+		/* The landmark is named inline for navigation. */
+		view-transition-name: none !important;
+	}
+	.shared {
+		view-transition-name: picture;
+	}
+	:global {
+		:root:has(.page.zooming):not([data-move])::view-transition-group(*) {
+			animation-delay: 0s;
+			animation-duration: 340ms;
+		}
+		:root:has(.page.zooming):not([data-move])::view-transition-old(root) {
+			display: block;
+			animation: vt-out 240ms both;
+		}
+		/* Use the full picture throughout so a cropped preview can reveal its lower edge. */
+		::view-transition-old(picture),
+		::view-transition-new(picture) {
+			height: 100%;
+			object-fit: cover;
+			object-position: top;
+			animation: none;
+		}
+		:root:has(.viewer[open])::view-transition-old(picture),
+		:root:not(:has(.viewer[open]))::view-transition-new(picture) {
+			display: none;
+		}
 	}
 
 	.play {

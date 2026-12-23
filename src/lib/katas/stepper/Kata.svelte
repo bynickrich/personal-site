@@ -4,6 +4,7 @@
 	import { fly } from 'svelte/transition';
 
 	import type { KataProps } from '../index';
+	import Dial from './Dial.svelte';
 	import { count } from './state.svelte';
 
 	let { live }: KataProps = $props();
@@ -27,41 +28,45 @@
 </script>
 
 <div class="stepper" role="group" aria-label="Kata 9, a stepper">
-	<div class="readout" aria-hidden="true">
-		{#each digits as { place, digit } (place)}
-			<span class="cell">
-				{#key digit}
-					<span
-						class="digit"
-						in:fly={{ y: `${count.direction * 100}%`, opacity: 1, duration, easing: cubicOut }}
-						out:fly={{ y: `${count.direction * -100}%`, opacity: 1, duration, easing: cubicOut }}
-					>
-						{digit}
-					</span>
-				{/key}
-			</span>
-		{/each}
-	</div>
-	{#if live}<output class="spoken">
-			{count.running && count.value < count.max ? '' : count.value}
-		</output>{/if}
-	<div class="buttons">
-		<button
-			{onkeydown}
-			onclick={() => count.step(-1)}
-			aria-disabled={count.value <= 0}
-			aria-label="Decrease"
-		>
-			−
-		</button>
-		<button
-			{onkeydown}
-			onclick={() => count.step(1)}
-			aria-disabled={count.value >= count.max}
-			aria-label="Increase"
-		>
-			+
-		</button>
+	<span class="title" aria-hidden="true">Stepper</span>
+	<div class="instrument">
+		<Dial />
+		<div class="readout" aria-hidden="true">
+			{#each digits as { place, digit } (place)}
+				<span class="cell">
+					{#key digit}
+						<span
+							class="digit"
+							in:fly={{ y: `${count.direction * 100}%`, opacity: 1, duration, easing: cubicOut }}
+							out:fly={{ y: `${count.direction * -100}%`, opacity: 1, duration, easing: cubicOut }}
+						>
+							{digit}
+						</span>
+					{/key}
+				</span>
+			{/each}
+		</div>
+		{#if live}<output class="spoken">
+				{count.running && count.value < count.max ? '' : count.value}
+			</output>{/if}
+		<div class="buttons">
+			<button
+				{onkeydown}
+				onclick={() => count.step(-1)}
+				aria-disabled={count.value <= 0}
+				aria-label="Decrease"
+			>
+				−
+			</button>
+			<button
+				{onkeydown}
+				onclick={() => count.step(1)}
+				aria-disabled={count.value >= count.max}
+				aria-label="Increase"
+			>
+				+
+			</button>
+		</div>
 	</div>
 </div>
 
@@ -73,14 +78,33 @@
 		flex: 1;
 		flex-direction: column;
 	}
-	.readout {
-		display: flex;
+	.title {
+		display: none;
+	}
+	@container (min-height: 27rem) and (max-aspect-ratio: 11/10) {
+		.title {
+			display: block;
+			margin-left: -0.05em;
+			font-size: min(28cqw, 20cqh);
+			font-weight: 730;
+			line-height: 1;
+			letter-spacing: -0.055em;
+		}
+	}
+	.instrument {
+		position: relative;
 		flex: 1;
 		min-height: 0;
-		align-items: center;
-		justify-content: center;
+		container-type: size;
+	}
+	.readout {
+		position: absolute;
+		top: calc(50% + 15.5cqmin);
+		left: 50%;
+		translate: -50% -50%;
+		display: flex;
 		font-family: 'Departure Mono', monospace;
-		font-size: min(64cqw, 70cqh);
+		font-size: 14cqmin;
 		line-height: 1;
 	}
 	.cell {
@@ -102,26 +126,27 @@
 		clip-path: inset(50%);
 	}
 	.buttons {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
+		position: absolute;
+		inset: auto 0 0;
+		display: flex;
+		justify-content: space-between;
 	}
 	button {
-		height: max(2.5rem, 18cqh);
-		background: var(--key, var(--ink));
-		color: var(--paper);
+		width: clamp(2.75rem, 14cqmin, 4rem);
+		aspect-ratio: 1;
+		border: 1px solid currentColor;
+		color: inherit;
 		font-size: 1.75rem;
-		font-weight: 700;
+		line-height: 1;
 		cursor: pointer;
 		touch-action: manipulation;
-		transition: transform 160ms cubic-bezier(0.1, 0.9, 0.2, 1);
 	}
-	button:active:not([aria-disabled='true']) {
-		transform: translateY(4px);
-		transition-duration: 40ms;
+	button:where(:hover, :active):not([aria-disabled='true']) {
+		background: var(--paper);
+		color: var(--ink);
 	}
 	button[aria-disabled='true'] {
-		opacity: 0.35;
+		opacity: 0.46;
 		cursor: default;
 	}
 	button:focus-visible {

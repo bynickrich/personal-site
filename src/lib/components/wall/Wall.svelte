@@ -9,6 +9,7 @@
 
 	interface Props {
 		sections: Section[];
+		destination: string;
 		curl: boolean;
 		scroller?: HTMLElement;
 		/** How far down each section that scrolls has gone. Kept outside, so it survives a page. */
@@ -23,6 +24,7 @@
 
 	let {
 		sections,
+		destination,
 		curl,
 		scroller = $bindable(),
 		drops = $bindable(),
@@ -117,6 +119,21 @@
 			behavior: smooth && !prefersReducedMotion.current ? 'smooth' : 'instant'
 		});
 
+	// The index and vertical arrows follow the section that fills most of the flat part.
+	const here = $derived.by(() => {
+		// Several whole sections can fit on an ultrawide screen. Prefer the chosen one at rest.
+		const chosen = layout.stretches.find(({ section }) => section.id === destination);
+		if (chosen && Math.abs(Math.min(overflow, chosen.x - layout.left) - at) < 1) return chosen;
+		if (at < 1) return layout.stretches[0];
+		if (at > overflow - 1) return layout.stretches[layout.stretches.length - 1];
+		const seen = ({ x, w }: Stretch): number =>
+			Math.min(x + w, at + width - depth) - Math.max(x, at);
+		return layout.stretches.reduce((best, stretch) =>
+			seen(stretch) > seen(best) ? stretch : best
+		);
+	});
+	export const currentSection = (): string => here.section.id;
+
 	/** How far along the wall you are. */
 	export const position = (): number => at;
 	/** Jump without animating. Safe inside a view transition, where scroll events are paused. */
@@ -206,12 +223,6 @@
 		if (event.target instanceof Element && event.target.closest('input, textarea, [role]')) return;
 		const page = (width - depth) * 0.7;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			// The section that fills most of the flat part. The last one never reaches the left edge.
-			const seen = ({ x, w }: Stretch): number =>
-				Math.min(x + w, at + width - depth) - Math.max(x, at);
-			const here = layout.stretches.reduce((best, stretch) =>
-				seen(stretch) > seen(best) ? stretch : best
-			);
 			const shaft = here?.below ? shaftOf(here.section.id) : null;
 			if (!here || !shaft) return;
 			event.preventDefault();
@@ -279,7 +290,9 @@
 		<div
 			class="name"
 			style:left="{layout.left}px"
-			style:translate={prefersReducedMotion.current ? undefined : `${-at * 0.3}px 0`}
+			style:translate={prefersReducedMotion.current
+				? undefined
+				: `${(-layout.left * 0.72 * at) / (at + width)}px 0`}
 		>
 			{@render name()}
 		</div>
@@ -440,6 +453,9 @@
 	}
 	.track {
 		position: absolute;
+		/* Leave the next heading a clear margin without creating a sticky scroll container. */
+		overflow: clip;
+		padding-right: var(--left);
 		top: calc(var(--top) - var(--head) * 1.1 - var(--gap));
 	}
 	.stuck {

@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { browser, dev } from '$app/env';
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page as route } from '$app/state';
 	import { onMount, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 
+	import intersection from '#lib/assets/intersection.svg';
 	import Clock from '#lib/components/wall/Clock.svelte';
 	import {
 		DONE,
@@ -19,7 +21,6 @@
 	import type { Box, Stretch } from '#lib/components/wall/layout.js';
 	import Mark from '#lib/components/wall/Mark.svelte';
 	import Name from '#lib/components/wall/Name.svelte';
-	import Plan from '#lib/components/wall/Plan.svelte';
 	import { findStory, pathTo, PROJECTS, readPath, STORIES } from '#lib/components/wall/stories.js';
 	import Story from '#lib/components/wall/Story.svelte';
 	import Tile from '#lib/components/wall/Tile.svelte';
@@ -29,6 +30,8 @@
 	import { boil, grain } from '#lib/grain.js';
 	import { kataComponent } from '#lib/katas/index.js';
 	import { count } from '#lib/katas/stepper/state.svelte.js';
+
+	import '#lib/styles/editions.css';
 	import datapoint from '#lib/work/images/datapoint-after.webp';
 	import pin from '#lib/work/images/datapoint-pin.webp';
 	import turning from '#lib/work/images/dp-tile-turning.webp';
@@ -39,7 +42,7 @@
 
 	const INTRO = 'I design interfaces and ship them in code.';
 	/** One tile moves at a time: null is a beat where everything rests. */
-	const BEATS = [null, 'work', null, 'about'] as const;
+	const BEATS = [null, 'work'] as const;
 	const TONES: Record<string, 'paper' | 'ink' | 'quiet'> = {
 		k1: 'paper',
 		k4: 'ink',
@@ -58,7 +61,7 @@
 	let naming = $state(false);
 	/** The page you scroll down, when there is one. */
 	let page = $state<HTMLElement>();
-	/** The story whose name flies between its tile and its page. */
+	/** The tile whose name flies between the wall and its page. */
 	let flying = $state<string>();
 	/** The section whose name stays put through a change. */
 	let mark = $state<string>();
@@ -67,6 +70,11 @@
 	let drops = $state<Record<string, number>>({});
 
 	const story = $derived(findStory(data.id));
+	const current = $derived(wall?.currentSection() ?? data.id);
+	// Stepper has two doors. Keep the origin in history so Back and Forward use the right one.
+	const fromHome = $derived(
+		browser && data.id === 'stepper' && route.url.searchParams.get('from') === 'home'
+	);
 	const pageTitle = $derived.by(() => {
 		const name = story?.title ?? SECTIONS.find((section) => section.id === data.id)?.title;
 		return data.id === 'home' ? 'Nick Richardson' : `${name} | Nick Richardson`;
@@ -117,16 +125,29 @@
 			return;
 		}
 		if (!leaving) left = wall?.position();
+		const hero = opening
+			? to === 'stepper' && navigation.to?.url.searchParams.get('from') === 'home'
+			: fromHome;
+		const source = opening ?? leaving;
+		const tile = hero ? 'hero' : source?.tile;
+		const section = hero ? 'home' : source?.parent;
 		const swap = async (): Promise<void> => {
 			resting = false;
 			await tick();
-			if (wall && leaving) {
-				// Up one level puts you back at the tile you opened. The name always goes to the start.
-				const rest = left ?? wall.sectionAt(leaving.parent);
-				const there = to === leaving.parent ? wall.showing(leaving.tile, rest) : wall.sectionAt(to);
+			if (wall && tile && section) {
+				// Scrolling the wall doesn't change its URL, so Back follows the tile you pressed.
+				const returning = to === section || navigation.type === 'popstate';
+				const rest = left ?? wall.sectionAt(section);
+				const there = returning ? wall.showing(tile, rest) : wall.sectionAt(to);
 				await wall.place(there);
-				if (to === leaving.parent) wall.lower(leaving.tile);
+				if (returning) wall.lower(tile);
 				await tick();
+				if (returning) {
+					scroller
+						?.querySelector<HTMLAnchorElement>(`.flat [data-piece="${tile}"] a.foot`)
+						?.focus({ preventScroll: true });
+					return;
+				}
 			}
 			document.getElementById(`title-${to}`)?.focus({ preventScroll: true });
 		};
@@ -141,8 +162,8 @@
 		const move = sideways ? (back ? 'previous' : 'next') : 'deeper';
 		root.dataset.move = move;
 		naming = !sideways;
-		flying = sideways ? undefined : (opening?.id ?? leaving?.id);
-		mark = opening?.parent ?? leaving?.parent;
+		flying = sideways ? undefined : tile;
+		mark = section;
 		const { promise, resolve: ready } = Promise.withResolvers<void>();
 		await new Promise(requestAnimationFrame);
 		const old = page ?? scroller;
@@ -221,7 +242,7 @@
 	{#if Live}
 		<Live {live} />
 	{:else}
-		<div class="poster" style:--digits={String(item.number).length}>
+		<div class="poster" data-kata={item.number} style:--digits={String(item.number).length}>
 			<span class="number" aria-hidden="true">{item.number}</span>
 			{#if brief}<p>{item.brief}</p>{/if}
 		</div>
@@ -239,7 +260,7 @@
 			tone={TONES[box.id]}
 			href={link(item.id)}
 			label={item.name}
-			flying={flying === item.id}
+			flying={flying === box.id}
 			tilt={feel.tilt}
 			busy={!!kataComponent(item.id)}
 		>
@@ -256,7 +277,7 @@
 			tone={project.id === 'zentra' ? 'paper' : 'photo'}
 			href={link(project.id)}
 			label={project.name}
-			flying={flying === project.id}
+			flying={flying === box.id}
 			tilt={feel.tilt}
 		>
 			{#if project.id === 'zentra'}<Mark />{:else}<img class="shot" src={datapoint} alt="" />{/if}
@@ -309,9 +330,16 @@
 			<p>People couldn’t read the icons, so I gave the important ones labels.</p>
 		</Tile>
 	{:else if box.id === 'hero'}
-		<!-- The proof, not a door: a kata you can use right here. It opens nothing, so it has no arrow. -->
 		{const Stepper = $derived(kataComponent('stepper'))}
-		<Tile {...shared} tone="paper" busy label="Kata 09 · Stepper" detail="↑ ↓">
+		<Tile
+			{...shared}
+			tone="ink"
+			busy
+			href="{link('stepper')}?from=home"
+			label="Kata 09 · Stepper"
+			flying={flying === box.id}
+			tilt={feel.tilt}
+		>
 			<div class="hero">
 				<div class="fill">
 					{#if Stepper}<Stepper {live} />{/if}
@@ -328,25 +356,33 @@
 			tilt={feel.tilt}
 		>
 			<div class="sheet">
-				<p class="tag">01 · DataPoint</p>
-				<div class="drawing"><Plan /></div>
+				<span class="project-name">DataPoint</span>
+				<span class="project-index">01</span>
+				<div class="drawing"><img src={intersection} alt="" /></div>
 			</div>
 			{#snippet back()}
 				<div class="sheet">
-					<p class="tag">02 · Zentra</p>
+					<span class="project-name">Zentra</span>
+					<span class="project-index">02</span>
 					<div class="drawing mark"><Mark /></div>
 				</div>
 			{/snippet}
 		</Tile>
 	{:else if box.id === 'katas'}
-		<Tile {...shared} href={link('katas')} label="Katas · {DONE} of {TOTAL}" tilt={feel.tilt}>
+		<Tile {...shared} href={link('katas')} label="Katas" tilt={feel.tilt}>
+			<div class="total">{DONE}<span>/{TOTAL}</span></div>
 			<!-- One cell per kata: the count is something you can see, not a number to read. -->
 			<ol class="tally" aria-hidden="true">
-				{#each { length: TOTAL } as _, i (i)}<li class={{ done: i < DONE }}></li>{/each}
+				{#each { length: TOTAL } as _, i (i)}<li
+						class={{ done: i < DONE }}
+						style:--i={i}
+					></li>{/each}
 			</ol>
 		</Tile>
 	{:else if box.id === 'say'}
-		<Tile {...shared} tone="bare"><p class="say">{INTRO}</p></Tile>
+		<Tile {...shared} tone="bare" href={link('about')} label="About" tilt={feel.tilt}>
+			<p class="say">{INTRO}</p>
+		</Tile>
 	{:else if box.id === 'togo'}
 		<Tile {...shared} tone="empty">
 			<h2>{TOTAL - KATAS.length} to go</h2>
@@ -418,12 +454,12 @@
 >
 	{#if story}
 		{#key story.id}
-			<Story {story} {link} tilt={feel.tilt} flying={flying === story.id} bind:page>
+			<Story {story} {link} {fromHome} tilt={feel.tilt} flying={!!flying} bind:page>
 				{#snippet stage()}
 					{#if story.kata}
 						<Tile
 							area="stage"
-							id={story.tile}
+							id={fromHome ? 'hero' : story.tile}
 							tone={TONES[story.tile]}
 							label={kataComponent(story.id) ? undefined : `Kata ${story.kata.number}`}
 							stage
@@ -435,8 +471,20 @@
 			</Story>
 		{/key}
 	{:else}
+		<nav class="index" aria-label="Sections">
+			{#each SECTIONS as { id } (id)}
+				<a
+					href={link(id)}
+					aria-current={current === id ? 'location' : undefined}
+					data-sveltekit-reset="false"
+				>
+					{id[0].toUpperCase() + id.slice(1)}
+				</a>
+			{/each}
+		</nav>
 		<Wall
 			sections={SECTIONS}
+			destination={data.id}
 			curl={feel.curl}
 			{naming}
 			{heading}
@@ -471,14 +519,14 @@
 	}
 
 	.site {
-		--ground: #1b1a18;
-		--ink: #0a0a0a;
-		--face: #3a3834;
+		--ground: #171716;
+		--ink: #0d0d0e;
+		--face: #363635;
 		--line: #6b665e;
 		--mute: #a39e94;
 		--dim: #d3cfc6;
-		--paper: #e3e0da;
-		--ember: #ff5a1f;
+		--paper: #f4f1e9;
+		--ember: #ff5728;
 		--pad: 0.875rem;
 		/* The name always fits: it's about 7.2 times as wide as it is tall. */
 		--above: 0.75rem;
@@ -562,46 +610,6 @@
 	.big:focus {
 		outline: none;
 	}
-	/* Until a kata moves in, its number fills the tile and wide or tall tiles add the brief. */
-	.poster {
-		display: flex;
-		height: 100%;
-		justify-content: space-between;
-		gap: 1rem;
-	}
-	.number {
-		margin: 0.03em 0 0 -0.06em;
-		font-family: 'Departure Mono', monospace;
-		font-size: min(142cqh, 150cqw / var(--digits), 48rem);
-		letter-spacing: -0.04em;
-		line-height: 0.64;
-	}
-	.poster p {
-		display: none;
-	}
-	@container (min-width: 17rem) and (min-height: 7.5rem) {
-		.poster .number {
-			font-size: min(142cqh, 76cqw / var(--digits), 48rem);
-		}
-		.poster p {
-			display: block;
-			width: 46cqw;
-			margin: 0;
-		}
-	}
-	@container (max-aspect-ratio: 11/10) and (min-height: 15rem) and (min-width: 9rem) {
-		.poster {
-			flex-direction: column;
-		}
-		.poster .number {
-			font-size: min(80cqh, 150cqw / var(--digits), 48rem);
-		}
-		.poster p {
-			display: block;
-			width: auto;
-			margin: 0;
-		}
-	}
 	/* Chapters live in their own files, so these two are shared with them. */
 	.site :global(.huge) {
 		max-width: 7em;
@@ -668,10 +676,6 @@
 		line-height: 1.3;
 		text-wrap: pretty;
 	}
-	/* Alone on its page, the number takes the whole tile. */
-	.poster:not(:has(p)) .number {
-		font-size: min(142cqh, 150cqw / var(--digits));
-	}
 	/* Short tiles can't pin the text to the bottom without running into the headline. */
 	@container (max-height: 12rem) {
 		.site :global(.huge:has(+ .lead)) {
@@ -698,63 +702,10 @@
 		white-space: pre-wrap;
 	}
 
-	.say {
-		display: flex;
-		height: 100%;
-		align-items: flex-end;
-		color: var(--paper);
-		font-size: clamp(1.5rem, 3.6vh, 2.25rem);
-		font-weight: 700;
-		letter-spacing: -0.03em;
-		line-height: 1.05;
-		text-wrap: balance;
-	}
-	.tally {
-		display: grid;
-		margin-top: calc(var(--pad) + 0.75rem);
-		grid-template-columns: repeat(20, 1fr);
-		gap: 3px;
-		max-width: 100%;
-		padding: 0;
-		list-style: none;
-	}
-	.tally li {
-		aspect-ratio: 1;
-		border: 1px solid var(--line);
-	}
-	.tally .done {
-		border-color: var(--paper);
-		background: var(--paper);
-	}
-	/* The drawing fills the tile; the tag sits on top of it, like a note on a sheet. */
+	/* Each side of the rotating work tile names the project it shows. */
 	.sheet {
 		position: relative;
 		height: 100%;
-	}
-	.sheet .tag {
-		color: var(--mute);
-		font-family: 'Departure Mono', monospace;
-		font-size: 0.8125rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-	.drawing {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-	}
-	.drawing :global(svg) {
-		width: 100%;
-		height: 100%;
-	}
-	.drawing.mark {
-		inset: 12% 0;
-		color: var(--paper);
-	}
-	.sheet .tag {
-		position: relative;
-		z-index: 1;
 	}
 	.hero {
 		display: flex;
@@ -819,6 +770,13 @@
 		}
 		.site :global(.lead) {
 			font-size: clamp(1rem, 2.4vh, 1.375rem);
+		}
+	}
+
+	/* Same clearance as plan() when the section index sits above the name. */
+	@media (max-width: 74rem), (max-aspect-ratio: 3/2) {
+		.site:not(.reading) {
+			--above: 3.25rem;
 		}
 	}
 

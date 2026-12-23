@@ -86,6 +86,7 @@
 
 <div
 	class={['tile', tone, { busy, info, label, placed: area }]}
+	data-piece={box?.id ?? id}
 	data-turn={area && id}
 	data-stage={(area && stage) || undefined}
 	style:left={box && `${box.x}px`}
@@ -107,7 +108,7 @@
 			{href}
 			rel={outside}
 			draggable="false"
-			data-sveltekit-keepfocus
+			data-sveltekit-reset={box && !href.includes('#') ? 'false' : undefined}
 			onpointerdown={live ? lean : undefined}
 		>
 			<span style:view-transition-name={live && flying ? 'title' : undefined}>{label}</span>

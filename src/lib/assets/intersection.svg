@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 222" fill="none" stroke="#191814" stroke-linejoin="round">
+  <title>DataPoint — an intersection, traffic counts and a map pin</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .map { animation: lift 850ms cubic-bezier(.15,.8,.2,1) 300ms backwards }
+      .pin { animation: drop 550ms cubic-bezier(.15,.8,.2,1) 800ms backwards }
+      .route { stroke-dasharray: 1; animation: draw 900ms ease-out 550ms backwards }
+    }
+    @keyframes lift { from { transform: translateY(35px) } }
+    @keyframes drop { from { transform: translateY(-16px); opacity: 0 } }
+    @keyframes draw { from { stroke-dashoffset: 1 } }
+  </style>
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 4 0" stroke-width=".8"/>
+    </pattern>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".75" stroke="none" fill="#191814"/>
+    </pattern>
+    <g id="block">
+      <path d="M-75-75H-19V-29Q-19-19-29-19H-75Z" fill="url(#dots)"/>
+      <path d="M-75-16H-28Q-16-16-16-28V-75M-75-1H-30M-1-75V-30" stroke-width="1"/>
+      <path d="M-75-8H-32M-8-75V-32" stroke-dasharray="5 3" stroke-width=".8"/>
+      <path d="M-29-13V-3M-25-13V-3M-21-13V-3" stroke-width="2"/>
+    </g>
+  </defs>
+  <!-- The bottom plate, with a hatched cut edge and broken projection lines. -->
+  <g stroke-width="1.6">
+    <path fill="#ff5b12" d="M19 141 160 74 301 141V149L160 216 19 149Z"/>
+    <path fill="url(#hatch)" d="M160 208 301 141V149L160 216Z"/>
+    <path fill="#ff5b12" d="M19 141 160 74 301 141 160 208Z"/>
+    <path d="M160 208V216M29 141 160 79 291 141 160 203Z" stroke-width="1"/>
+    <path d="M19 141V103M301 141V103M160 208V170" stroke-width="1" stroke-dasharray="3 3"/>
+  </g>
+  <g class="map">
+    <path d="M19 103 160 36 301 103V108L160 175 19 108Z" fill="#ffeed2" stroke-width="1.75"/>
+    <path d="M19 103 160 170V175L19 108Z" fill="url(#dots)"/>
+    <g transform="translate(160 103) matrix(.94 .447 -.94 .447 0 0)" stroke-width="1.5">
+      <path fill="#ffeed2" d="M-75-75H75V75H-75Z"/>
+      <use href="#block"/><use href="#block" transform="rotate(90)"/>
+      <use href="#block" transform="rotate(180)"/><use href="#block" transform="rotate(270)"/>
+      <g stroke="#ff5200" stroke-width="4">
+        <path class="route" pathLength="1" d="M-69 6H-8Q6 6 6 19V63"/>
+        <path class="route" pathLength="1" d="M-69 6H60"/>
+        <path d="M53-1 60 6 53 13M-1 56 6 63 13 56"/>
+      </g>
+    </g>
+    <path d="M19 103 160 36 301 103 160 170Z" stroke-width="1.7"/>
+  </g>
+  <g class="pin" stroke-width="2">
+    <path d="M160 102C152 87 130 59 130 41a30 30 0 0 1 60 0c0 18-22 46-30 61Z" fill="#ff5b12"/>
+    <circle cx="160" cy="41" r="12" fill="#ffeed2"/>
+    <path d="M138 37a22 22 0 0 1 18-18" stroke-width="1.1"/>
+  </g>
+  <g stroke-width="1.4">
+    <path d="M183 31 201 13H240M76 88 49 49H12M234 159 260 186H301"/>
+    <g fill="#191814"><circle cx="183" cy="31" r="2.4"/><circle cx="76" cy="88" r="2.4"/><circle cx="234" cy="159" r="2.4"/></g>
+  </g>
+  <g font-family="monospace" font-size="14" font-weight="bold" fill="#191814" stroke="none">
+    <text x="222" y="10">01</text><text x="12" y="45">02</text><text x="282" y="182">03</text>
+  </g>
+</svg>
